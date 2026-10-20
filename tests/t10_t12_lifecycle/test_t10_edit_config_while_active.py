@@ -115,7 +115,7 @@ back to CSS position (`.fc`, `.seg`, `nth-child`); the per-port line-rate
 row lookup uses a start-anchored regex to survive the "UNIT" column added
 to the wizard's Ports table.
 
-REWRITTEN 2026-10-11 on the shared pages/ library (NTG 5.0.9): the 4.0
+REWRITTEN 2026-10-11 on the shared libraries/ library (NTG 5.0.9): the 4.0
 click sequence described above (manual Reserve, "Available", Apply,
 positional selectors) is gone; the scenario and its assertions are kept.
 Runs are recorded on the summary sheet (traffic_engine fixture).
@@ -123,7 +123,7 @@ Runs are recorded on the summary sheet (traffic_engine fixture).
 import pytest
 from playwright.sync_api import Page
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 from tests.t10_t12_lifecycle.known_issues import LIVE_RUN_INTERRUPTED
 
 TESTBED_NAME = "T10-EditLive"

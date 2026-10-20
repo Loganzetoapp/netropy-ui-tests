@@ -6,7 +6,7 @@ Selector note: same data-tip based icon scoping as test_t4_create_testbed.py
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T4-Validation-DeleteMe"
 

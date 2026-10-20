@@ -6,7 +6,7 @@ traffic it has room for.
 Stateful: one run on Ports 3/4 through Engine 2."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import SPEC, TESTBED
 
 PATH = WanPathSpec("t17-cap-600", a_to_b=Impairment(bandwidth_mbps=600))

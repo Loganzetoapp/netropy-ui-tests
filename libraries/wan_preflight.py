@@ -22,10 +22,10 @@ import time
 from dataclasses import asdict
 from typing import Dict, Optional
 
-from pages import settings
-from pages.dashboard_page import DashboardPage
-from pages.errors import PortsBusyError, SystemBadStateError
-from pages.wan_emulator_page import EngineState
+from libraries import settings
+from libraries.dashboard_page import DashboardPage
+from libraries.errors import PortsBusyError, SystemBadStateError
+from libraries.wan_emulator_page import EngineState
 
 # Path names the suite's own tests create (WanPathSpec names).
 # Endpoints (T21) are named after their path, so the same prefixes cover them.

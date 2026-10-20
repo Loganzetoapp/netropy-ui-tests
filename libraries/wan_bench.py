@@ -9,7 +9,7 @@ NTG what it saw).
     wan_bench.check_delay(run, base, PATH)             # or check_loss / check_bandwidth / ...
     wan_bench.assert_ok()
 
-Other ways to run (one check_* method each, listed in pages/README.md):
+Other ways to run (one check_* method each, listed in libraries/README.md):
     wan_bench.impaired_with_change(TESTBED, SPEC, PATH, THEN, after_s=20)  # T19b: edit mid-run
     wan_bench.routed(TESTBED, SPEC, {0: UDP_PATH, 1: TCP_PATH})            # T21: a path per stream
     path = wan_bench.read_preset("Cellular", "LTE", "t20-lte")             # T20: preset -> spec
@@ -32,11 +32,11 @@ from dataclasses import dataclass, field, replace
 from statistics import median
 from typing import Callable, Dict, List, Optional, Tuple
 
-from pages import settings
-from pages.traffic_engine import RunResult, TrafficEngine
-from pages.wan_emulator_page import WanEmulatorPage
-from pages.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
-from pages.wan_preflight import WanPreflight
+from libraries import settings
+from libraries.traffic_engine import RunResult, TrafficEngine
+from libraries.wan_emulator_page import WanEmulatorPage
+from libraries.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
+from libraries.wan_preflight import WanPreflight
 from run_metrics import SEQUENCE_KEY
 
 # Tolerances from docs/wan-integration-plan.md §7.3 (still to be confirmed
@@ -208,7 +208,7 @@ class WanBench:
         self._ready = False
 
     def _preflight(self, testbed: str, spec) -> None:
-        """Pre-run checks and set-up (pages/wan_preflight.py), once per test."""
+        """Pre-run checks and set-up (libraries/wan_preflight.py), once per test."""
         if not self._ready:
             WanPreflight(self.emulator, self.api, self.metrics, self.lease).run(testbed, spec)
             self._ready = True
@@ -319,7 +319,7 @@ class WanBench:
         except NotModelled as exc:
             raise AssertionError(
                 f"preset {group} / {preset} uses settings WanPathSpec can't describe yet: {exc}. "
-                "Add them to Impairment (pages/wan_path_spec.py) to test this preset."
+                "Add them to Impairment (libraries/wan_path_spec.py) to test this preset."
             ) from None
         self.metrics.record["preset"] = {"group": group, "preset": str(preset),
                                          "spec": spec.describe(self.engine_index)}

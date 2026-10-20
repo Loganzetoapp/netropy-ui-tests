@@ -15,7 +15,7 @@ Stateful: generates real traffic.
 """
 import pytest
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 from tests.t10_t12_lifecycle.known_issues import VXLAN_START_IDLE
 
 

@@ -1,4 +1,4 @@
-# `pages/`: the shared test library
+# `libraries/`: the shared test library
 
 Every selector for the NTG and the WAN emulator lives here. When the UI
 changes, fix it here once, run `pytest tests/t0_library` to confirm, and
@@ -8,7 +8,7 @@ every test picks it up.
 
 ```python
 import pytest
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 
 SPEC = TestbedSpec(
     ports={3: PortSpec(rate=1, ip="10.0.30.1", cidr=29),       # rate in Gbps unless unit=
@@ -40,7 +40,7 @@ Speaker 1's script style also works unchanged:
 ## Add a WAN emulator test
 
 ```python
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 
 PATH = WanPathSpec("t15-delay", a_to_b=Impairment(delay_ms=50))   # b_to_a defaults to the same
 

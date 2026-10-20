@@ -7,7 +7,7 @@ run here is a system failure.
 Stateful: one run on Ports 3/4 through Engine 2."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import LONG_SPEC, TESTBED
 
 PATH = WanPathSpec("t19-outage", a_to_b=Impairment(outage_s=2, outage_every_s=10))

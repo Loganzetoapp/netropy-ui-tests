@@ -17,12 +17,12 @@ import re
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from pages import settings
-from pages.base_page import port_number
-from pages.dashboard_page import DashboardPage
-from pages.testbed_editor_page import TestbedEditorPage
-from pages.testbed_spec import TestbedSpec
-from pages.traffic_engine import TrafficEngine
+from libraries import settings
+from libraries.base_page import port_number
+from libraries.dashboard_page import DashboardPage
+from libraries.testbed_editor_page import TestbedEditorPage
+from libraries.testbed_spec import TestbedSpec
+from libraries.traffic_engine import TrafficEngine
 
 
 class CreateTestbedPage:

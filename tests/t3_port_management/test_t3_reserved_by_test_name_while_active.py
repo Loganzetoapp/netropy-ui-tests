@@ -19,7 +19,7 @@ Test Name reflect activation, not run state), so the test still doesn't
 need to wait for a run to finish — it just can't claim "no traffic is
 ever generated" as a resource-usage guarantee like it used to.
 
-REWRITTEN 2026-10-11 on pages/ (5.0.9): an active testbed's ports read
+REWRITTEN 2026-10-11 on libraries/ (5.0.9): an active testbed's ports read
 Status "Active" (not 4.0's "Reserved"), Reserved By the account, and Test
 Name the testbed.
 """
@@ -28,7 +28,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import PortSpec, StreamSpec, TestbedSpec, settings
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
 
 NAME = "T3-ActiveCols"
 SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},

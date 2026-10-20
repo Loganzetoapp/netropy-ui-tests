@@ -34,7 +34,7 @@ started via Start -> "Testbed is Inactive" -> Continue.
 """
 import pytest
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 
 TESTBED_NAME = "T10-DefaultAddr"
 # Line rate and addressing deliberately left at the editor's defaults.

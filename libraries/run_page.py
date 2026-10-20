@@ -2,8 +2,8 @@ import re
 
 from playwright.sync_api import Page, expect
 
-from pages.base_page import BasePage
-from pages.errors import SystemBadStateError
+from libraries.base_page import BasePage
+from libraries.errors import SystemBadStateError
 
 # Shown on Statistics when the testbed is active but nothing is running.
 # 5.0 can accept Start, look live for a while, then fall back to this with

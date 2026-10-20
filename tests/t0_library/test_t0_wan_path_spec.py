@@ -3,8 +3,8 @@ fields each impairment types, the emulator's own limits, and reading a
 stored path back into a spec (WanPathSpec.from_saved, used by T20)."""
 import pytest
 
-from pages.wan_bench import burst_queue_ms, loss_tolerance_pp
-from pages.wan_path_spec import A_TO_B, B_TO_A, Impairment, NotModelled, WanPathSpec
+from libraries.wan_bench import burst_queue_ms, loss_tolerance_pp
+from libraries.wan_path_spec import A_TO_B, B_TO_A, Impairment, NotModelled, WanPathSpec
 
 EVERYTHING = WanPathSpec(
     "t0-lib-all",

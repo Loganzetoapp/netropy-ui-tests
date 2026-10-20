@@ -68,7 +68,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, PortSpec, StreamSpec, TestbedSpec
+from libraries import DashboardPage, PortSpec, StreamSpec, TestbedSpec
 
 TESTBED_NAME = "T10-RapidCycle"
 # 5/120/5 = 130s: room to interrupt twice well clear of the natural end.

@@ -52,7 +52,7 @@ no longer mean "max". UDP only: a 2026-09-30 email reports TCP/HTTP
 """
 import pytest
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 
 TESTBED_NAME = "T10-FailPath"
 # Default line rate = each port's max; 64 B frames: as hard as the box can be pushed.

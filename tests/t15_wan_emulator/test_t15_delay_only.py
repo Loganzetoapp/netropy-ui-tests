@@ -7,7 +7,7 @@ traffic engine, delay first. Stateful: real traffic on Ports 3/4 and a
 reconfigured Engine 2 on the shared emulator (restored afterwards)."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import SPEC, TESTBED
 
 PATH = WanPathSpec("t15-delay", a_to_b=Impairment(delay_ms=50))

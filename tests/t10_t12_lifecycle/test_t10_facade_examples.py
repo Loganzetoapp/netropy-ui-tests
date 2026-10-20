@@ -1,6 +1,6 @@
 """T10 — Speaker 1's example scripts (t15_tests.zip, 2026-10-11), run through
 their CreateTestbedPage API unchanged in shape: the config block plus the
-same call sequence. The facade (pages/create_TE_testbed_page.py) supplies
+same call sequence. The facade (libraries/create_TE_testbed_page.py) supplies
 the safety the originals lacked: ports held by others are never released,
 no fixed sleeps, and start_test() fails unless the run PASSes with real
 traffic. Each run lands on the summary sheet.
@@ -14,7 +14,7 @@ Stateful: generates real traffic.
 import pytest
 from playwright.sync_api import Page
 
-from pages import CreateTestbedPage
+from libraries import CreateTestbedPage
 
 PAIR_NETWORKS = {
     "a": {"ip": "30.20.20.2", "mask": "30", "destination_ip": "40.0.0.12"},

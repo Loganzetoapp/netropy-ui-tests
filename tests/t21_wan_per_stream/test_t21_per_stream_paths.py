@@ -8,7 +8,7 @@ Stateful: one run on Ports 3/4 through Engine 2 (endpoints, not Default
 Actions)."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import TESTBED, TWO_STREAM_SPEC
 
 ROUTES = {

@@ -9,7 +9,7 @@ be preferable; worth requesting from the frontend team (see T4 plan note).
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T4-Create-DeleteMe"
 

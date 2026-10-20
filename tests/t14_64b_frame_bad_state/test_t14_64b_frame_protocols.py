@@ -46,7 +46,7 @@ Never run without the user explicitly asking (CLAUDE.md).
 import pytest
 from playwright.sync_api import Page
 
-from pages import DashboardPage, PortSpec, StreamSpec, SystemBadStateError, TestbedSpec, UnitHealth
+from libraries import DashboardPage, PortSpec, StreamSpec, SystemBadStateError, TestbedSpec, UnitHealth
 
 RATE_MBPS = 500
 FRAME_BYTES = 64
@@ -107,7 +107,7 @@ def _run_case(page: Page, engine, request, protocol: str, name: str, frame: int)
         health.assert_healthy(context=f"before {protocol} {frame}B")
         engine.create(name, spec)
         # engine.start/wait already turn a failed start or a lost run into a
-        # SystemBadStateError when the unit is unhealthy (pages/unit_health.py).
+        # SystemBadStateError when the unit is unhealthy (libraries/unit_health.py).
         engine.start(name)
         result = engine.wait(name, spec)
         print(f"[T14] {protocol} {frame}B saved run: {result.row_text!r}")

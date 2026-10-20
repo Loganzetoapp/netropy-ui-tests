@@ -17,7 +17,7 @@ is a genuine environmental limitation, not a shortcut: worth relaying
 to Travis if a second test account ever becomes available, so the
 literal cross-user scenario can be covered.
 
-On pages/ (2026-10-11): the second tab is a second context from the same saved session.
+On libraries/ (2026-10-11): the second tab is a second context from the same saved session.
 """
 import json
 
@@ -25,7 +25,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from conftest import SESSION_STORAGE_FILE, STATE_FILE
-from pages import DashboardPage, settings
+from libraries import DashboardPage, settings
 
 
 @pytest.fixture

@@ -11,7 +11,7 @@ uppercase via CSS — same trap as other badges in this app.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage, TestbedEditorPage
 
 NAME = "T8-MixRebalance-DeleteMe"
 

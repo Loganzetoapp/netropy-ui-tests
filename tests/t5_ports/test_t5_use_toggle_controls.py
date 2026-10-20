@@ -12,7 +12,7 @@ whole file is hardware_free even though it drives the wizard.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T5-UseToggle-DeleteMe"
 

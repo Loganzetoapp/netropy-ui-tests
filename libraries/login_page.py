@@ -1,7 +1,7 @@
 from playwright.sync_api import Page, expect
 
-from pages import settings
-from pages.base_page import BasePage
+from libraries import settings
+from libraries.base_page import BasePage
 
 
 class LoginPage(BasePage):

@@ -3,7 +3,7 @@ import re
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from pages.base_page import BasePage, port_label, port_number
+from libraries.base_page import BasePage, port_label, port_number
 
 # NTG 5.0 default "auto" activation: Start on an inactive testbed opens this
 # confirm, then Continue runs deactivate-conflicts -> activate -> start. The

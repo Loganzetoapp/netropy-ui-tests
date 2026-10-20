@@ -8,7 +8,7 @@ drops the table entirely in favor of an SVG-based diagram.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T5-RosterTopology-DeleteMe"
 

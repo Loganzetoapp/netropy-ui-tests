@@ -10,7 +10,7 @@ the count is read from the tab. The Start click never enters this test.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage, TestbedEditorPage
 
 NAME = "T7-DelStreams"
 

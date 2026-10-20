@@ -7,7 +7,7 @@ lost-run finding (netropy-ui-findings.md).
 Stateful: one run on Ports 3/4 through Engine 2."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import SLOW_SPEC, TESTBED
 
 PATH = WanPathSpec("t19-drain", a_to_b=Impairment(delay_ms=2000))

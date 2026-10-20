@@ -19,7 +19,7 @@ of the dashboard's Findings tab).
 
 ## Observed 2026-10-11 on NTG 5.0.9 / WAN emulator 5.1.5 (not yet reproduced as tests)
 
-Seen while mapping the UI and building `pages/`. None was clicked through
+Seen while mapping the UI and building `libraries/`. None was clicked through
 to confirm, because each would act on someone else's testbed or on shared hardware.
 
 1. **Ownership is enforced inconsistently in the UI.** Logged in as `test`,

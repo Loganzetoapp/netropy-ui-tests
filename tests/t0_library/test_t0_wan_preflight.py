@@ -1,14 +1,14 @@
-"""T0: the WAN bench's pre-run decisions (pages/wan_preflight.py) on
+"""T0: the WAN bench's pre-run decisions (libraries/wan_preflight.py) on
 stand-in emulator objects, no hardware: idle -> go; our own leftover ->
 cleaned up; someone else's setup -> skip while traffic flows, skip or
 borrow when idle (WAN_BORROW_IDLE_ENGINE), and a borrowed setup is put
 back exactly, or left alone if someone changed the engine since."""
 import pytest
 
-from pages import settings
-from pages.errors import PortsBusyError
-from pages.wan_emulator_page import EngineState
-from pages.wan_preflight import EngineLease, WanPreflight
+from libraries import settings
+from libraries.errors import PortsBusyError
+from libraries.wan_emulator_page import EngineState
+from libraries.wan_preflight import EngineLease, WanPreflight
 
 THEIRS = EngineState(True, {"port-a": "Default Path", "port-b": "Default Path"})
 IDLE = EngineState(False, {"port-a": "Bypass", "port-b": "Bypass"})
@@ -70,7 +70,7 @@ def _preflight(emulator, rate=0, lease=None):
 
 @pytest.fixture(autouse=True)
 def _no_sample_wait(monkeypatch):
-    monkeypatch.setattr("pages.wan_preflight._TRAFFIC_SAMPLE_GAP_S", 0)
+    monkeypatch.setattr("libraries.wan_preflight._TRAFFIC_SAMPLE_GAP_S", 0)
 
 
 @pytest.mark.hardware_free

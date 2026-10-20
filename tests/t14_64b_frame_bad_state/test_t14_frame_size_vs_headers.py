@@ -34,7 +34,7 @@ Stateful: generates real traffic.
 import pytest
 from playwright.sync_api import Page
 
-from pages import PortSpec, StreamSpec, TestbedSpec, UnitHealth
+from libraries import PortSpec, StreamSpec, TestbedSpec, UnitHealth
 
 # (picker label, testbed name, frame bytes, header minimum incl. FCS)
 CASES = [

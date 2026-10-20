@@ -11,7 +11,7 @@ behavior, same as T5/T6).
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage, TestbedEditorPage
 
 NAME = "T7-FrameSizeBounds-DeleteMe"
 

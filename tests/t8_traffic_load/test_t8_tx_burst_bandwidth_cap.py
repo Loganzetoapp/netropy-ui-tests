@@ -16,7 +16,7 @@ Confirmed by exploration:
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage, TestbedEditorPage
 
 NAME = "T8-TxBurst-DeleteMe"
 

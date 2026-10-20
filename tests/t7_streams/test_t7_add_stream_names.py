@@ -8,7 +8,7 @@ automatically ("udp-1"), and a second Add Stream increments to "udp-2".
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage, TestbedEditorPage
 
 NAME = "T7-AddStream-DeleteMe"
 

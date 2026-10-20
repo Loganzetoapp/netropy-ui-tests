@@ -3,9 +3,9 @@ import re
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from pages import settings
-from pages.base_page import BasePage, port_label, port_number
-from pages.errors import PortsBusyError
+from libraries import settings
+from libraries.base_page import BasePage, port_label, port_number
+from libraries.errors import PortsBusyError
 
 
 class DashboardPage(BasePage):
@@ -152,7 +152,7 @@ class DashboardPage(BasePage):
         """A fresh draft `name` (any old one removed) open in the editor,
         with `ports` enabled and step `step` expanded; returns the editor.
         For hardware-free tests: a draft reserves nothing."""
-        from pages.testbed_editor_page import TestbedEditorPage
+        from libraries.testbed_editor_page import TestbedEditorPage
 
         self.remove_testbed(name)
         self.create_testbed(name, activatable=False)
@@ -195,7 +195,7 @@ class DashboardPage(BasePage):
             self.page.wait_for_timeout(1_000)  # poll interval
 
     def start_from_tile(self, name: str, timeout: int = 90_000) -> None:
-        from pages.testbed_editor_page import TestbedEditorPage
+        from libraries.testbed_editor_page import TestbedEditorPage
 
         TestbedEditorPage(self.page).start(self.tile_button(name, "Start"), timeout)
 

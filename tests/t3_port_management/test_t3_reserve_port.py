@@ -4,12 +4,12 @@ Port state is global on shared hardware: this test must release what it
 reserves, even on failure, so the fixture teardown always attempts a
 release.
 
-On pages/ (2026-10-11).
+On libraries/ (2026-10-11).
 """
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage, settings
+from libraries import DashboardPage, settings
 
 
 @pytest.fixture

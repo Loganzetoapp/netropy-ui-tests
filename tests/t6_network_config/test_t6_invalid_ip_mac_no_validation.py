@@ -11,7 +11,7 @@ routed around; not asserting a validation behavior that doesn't exist.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T6-InvalidInput-DeleteMe"
 

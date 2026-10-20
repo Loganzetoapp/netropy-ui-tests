@@ -1,4 +1,4 @@
-"""T0: the WAN emulator half of pages/. Builds a path through the form and
+"""T0: the WAN emulator half of libraries/. Builds a path through the form and
 reads back, through the emulator's API, that every field was stored as
 typed; edits it; builds one from a preset; and creates an endpoint. Paths
 are never applied to traffic (no Default Action, Emulation untouched), so
@@ -9,9 +9,9 @@ off."""
 import pytest
 from playwright.sync_api import Page
 
-from pages import settings
-from pages.wan_emulator_page import WanEmulatorPage
-from pages.wan_path_spec import EndpointSpec, Impairment, WanPathSpec
+from libraries import settings
+from libraries.wan_emulator_page import WanEmulatorPage
+from libraries.wan_path_spec import EndpointSpec, Impairment, WanPathSpec
 from wan_api import WanApi
 
 # Every Impairment field, different per direction, so a swapped direction

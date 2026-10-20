@@ -1,4 +1,4 @@
-# Shared test library (`pages/`): current state and implementation plan
+# Shared test library (`libraries/`): current state and implementation plan
 
 **Owner:** Logan · **Written:** 2026-10-11 · **Status:** proposal. The open questions in §6 need answers from Speaker 1 / Travis.
 
@@ -63,7 +63,7 @@ All three are test maintenance, not product bugs.
 ## 3. Target design
 
 ```
-pages/                         ← repo root, as decided in the meeting
+libraries/                         ← repo root, as decided in the meeting
   __init__.py                  exports the classes below
   base_page.py                 BasePage: page, toasts(), go_home(), wait helpers (expect only, no sleeps)
   login_page.py                LoginPage.login() — reads .env; used by the session fixture AND T1 tests
@@ -80,7 +80,7 @@ pages/                         ← repo root, as decided in the meeting
 ```
 
 **Ground rules for the library** (CLAUDE.md, plus lessons from the last month):
-1. **Selectors live only in `pages/`.** Tests never call `page.get_by_*`, except for a test's own one-off assertion. Every selector is role-based and scoped to a row, card or step; no `nth()` on lists; no CSS chains. Where no stable hook exists, use one documented fallback with a `# needs data-testid` comment, and collect these for the data-testid ask.
+1. **Selectors live only in `libraries/`.** Tests never call `page.get_by_*`, except for a test's own one-off assertion. Every selector is role-based and scoped to a row, card or step; no `nth()` on lists; no CSS chains. Where no stable hook exists, use one documented fallback with a `# needs data-testid` comment, and collect these for the data-testid ask.
 2. **No `wait_for_timeout`.** Every action ends with an `expect()` on its result: the toggle is checked, the value committed, the tile gone.
 3. **Set, don't toggle.** `set_port_enabled(n, True)` reads the state first.
 4. **Never touch what we don't own.** `DashboardPage.port_owner(n)` reads Reserved-by/Test-name. Release only if the port is ours *and* on our testbed. If it's held by anyone else, **skip the test** with "Port 3 in use by 'TE' (admin)"; never release. Only delete testbeds whose name this test generated.
@@ -116,13 +116,13 @@ Each phase ends with a gate. Nothing stateful runs without Logan's explicit go-a
 | Phase | Work | Gate |
 |---|---|---|
 | **0. Baseline** | Commit the pending 5.0 migration as-is. Get Speaker 1's missing files. Confirm the account (`test` vs `admin`) and which port pairs are cabled on .212. | clean `git status`; answers to §6 |
-| **1. Library core** (hardware-free) | Build `pages/` per §3. Port the *working* logic from `conftest.py` (`start_testbed`, `wait_for_run_to_finish`, `remove_testbed`, health). Fix the new-build selectors: mask by value, the new Load Profile mode picker, the step tabs. Wrap Speaker 1's API as the facade. | **Library self-tests**: a new `tests/t0_library/` (hardware_free). Each page method runs once on a draft testbed (enable ports, set addressing, add streams, set load profile, save, discard, delete) with no reservation and no traffic. 3 consecutive passes. |
-| **2. Switch conftest to the library** | The conftest helpers become one-line shims calling `pages/`, so all existing tests go through the library immediately. Fix the 3 hardware-free failures. | `pytest -m hardware_free` 71/71, 3× back-to-back (stability run) |
-| **3. Migrate hardware-free tests** | One area at a time (T4 → T9): delete each file's private `_helpers`, call `pages/`. Remove the duplicate `*_all.py` files in T1–T3, if Travis agrees. | each area: 3 consecutive passes; net line count down |
+| **1. Library core** (hardware-free) | Build `libraries/` per §3. Port the *working* logic from `conftest.py` (`start_testbed`, `wait_for_run_to_finish`, `remove_testbed`, health). Fix the new-build selectors: mask by value, the new Load Profile mode picker, the step tabs. Wrap Speaker 1's API as the facade. | **Library self-tests**: a new `tests/t0_library/` (hardware_free). Each page method runs once on a draft testbed (enable ports, set addressing, add streams, set load profile, save, discard, delete) with no reservation and no traffic. 3 consecutive passes. |
+| **2. Switch conftest to the library** | The conftest helpers become one-line shims calling `libraries/`, so all existing tests go through the library immediately. Fix the 3 hardware-free failures. | `pytest -m hardware_free` 71/71, 3× back-to-back (stability run) |
+| **3. Migrate hardware-free tests** | One area at a time (T4 → T9): delete each file's private `_helpers`, call `libraries/`. Remove the duplicate `*_all.py` files in T1–T3, if Travis agrees. | each area: 3 consecutive passes; net line count down |
 | **4. Stateful, one golden test first** ⚠ needs go-ahead | Speaker 1's `test_udp_1500` rewritten on the library, ports 3/4, 1 Gbps, 10 s. It proves create → start → verdict → cleanup → metrics on the real box. | 3 consecutive passes; box left clean (no testbeds, ports free) |
 | **5. Stateful, the rest** ⚠ | Lifecycle 8 → stop/deactivate/rapid → T14 → T15 → Speaker 1's 3 other examples. Then the 11 unconverted 4.0 tests, each rewritten on the library *or* retired if it duplicates another. | per test: 3 passes, or a reported product bug |
 | **6. Crash detection and summary everywhere** | `UnitHealth` wired into `start`/`finish`; metrics for every stateful test. Plug in Speaker 1's status command when it arrives. | a forced failed start is recorded as `failure_kind=system` |
-| **7. Handoff** | `pages/README.md` (how to add a testbed in ~20 lines), a CLAUDE.md rule ("new tests use `pages/`; no selectors in tests"), and code sent back to Speaker 1. | Speaker 1 / Mike can add a test without reading Playwright docs |
+| **7. Handoff** | `libraries/README.md` (how to add a testbed in ~20 lines), a CLAUDE.md rule ("new tests use `libraries/`; no selectors in tests"), and code sent back to Speaker 1. | Speaker 1 / Mike can add a test without reading Playwright docs |
 
 **Order rationale:** hardware-free first, because it is safe anytime and exercises ~80% of the same editor code. One golden stateful test before the rest, because every stateful failure costs a box cycle on shared hardware.
 

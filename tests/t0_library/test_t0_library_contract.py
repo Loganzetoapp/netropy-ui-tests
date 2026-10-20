@@ -1,4 +1,4 @@
-"""T0 — library self-tests: every pages/ method that drives the editor runs
+"""T0 — library self-tests: every libraries/ method that drives the editor runs
 once against the real UI, so a UI change shows up here as "library: X
 broken" instead of as 30 unrelated stateful failures.
 
@@ -12,11 +12,11 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from ntg_api import NtgApi
-from pages import (
+from libraries import (
     CreateTestbedPage, DashboardPage, PortSpec, StreamSpec, TestbedEditorPage, TestbedSpec,
     TrafficEngine,
 )
-from pages import settings
+from libraries import settings
 
 NAME = "T0-Lib-Draft"
 

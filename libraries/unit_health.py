@@ -4,10 +4,10 @@ the testbed's datapath state). Never reads live /stats (that can crash the
 Controller on a stopped test; see ntg_api.py)."""
 from playwright.sync_api import Page
 
-from pages import settings
-from pages.base_page import BasePage
-from pages.dashboard_page import DashboardPage
-from pages.errors import SystemBadStateError
+from libraries import settings
+from libraries.base_page import BasePage
+from libraries.dashboard_page import DashboardPage
+from libraries.errors import SystemBadStateError
 
 # Top-bar indicators (polled every 5 s from the Controller's health check).
 _UNHEALTHY_TOPBAR = ("offline", "controller offline", "RECOVERY")

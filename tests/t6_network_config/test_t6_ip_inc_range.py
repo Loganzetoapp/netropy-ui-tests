@@ -10,7 +10,7 @@ next octet: 10.0.0.2 -> 10.0.2.115).
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T6-IPInc-DeleteMe"
 

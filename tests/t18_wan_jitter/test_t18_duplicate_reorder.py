@@ -7,7 +7,7 @@ plan flags this as a likely bug area.
 Stateful: one run per case on Ports 3/4 through Engine 2."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import SPEC, TESTBED
 
 CASES = {

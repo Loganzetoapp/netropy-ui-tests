@@ -18,7 +18,7 @@ several activations. Confirmed by exploration:
 - Delete run has `aria-label="Delete run"` — no confirm dialog observed
   for a single run's icon delete (unlike testbed/profile delete).
 
-REWRITTEN 2026-10-11 on the shared pages/ library (NTG 5.0.9): the 4.0
+REWRITTEN 2026-10-11 on the shared libraries/ library (NTG 5.0.9): the 4.0
 click sequence described above (manual Reserve, "Available", Apply,
 positional selectors) is gone; the scenario and its assertions are kept.
 Runs are recorded on the summary sheet (traffic_engine fixture).
@@ -28,7 +28,7 @@ import json
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 
 NAME = "T12-RunHistory"
 SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},

@@ -61,7 +61,7 @@ wizard controls have no accessible name/role/data-testid and fall back
 to CSS position (`.fc`, `.seg`, `nth-child`). See those files' docstrings
 for the full rationale; not repeated here.
 
-REWRITTEN 2026-10-11 on the shared pages/ library (NTG 5.0.9): the 4.0
+REWRITTEN 2026-10-11 on the shared libraries/ library (NTG 5.0.9): the 4.0
 click sequence described above (manual Reserve, "Available", Apply,
 positional selectors) is gone; the scenario and its assertions are kept.
 Runs are recorded on the summary sheet (traffic_engine fixture).
@@ -69,7 +69,7 @@ Runs are recorded on the summary sheet (traffic_engine fixture).
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 
 TESTBED_A_NAME = "T10-Concur-A"
 TESTBED_B_NAME = "T10-Concur-B"

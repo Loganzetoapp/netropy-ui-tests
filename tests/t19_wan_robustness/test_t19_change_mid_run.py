@@ -7,7 +7,7 @@ was made.
 Stateful: one run on Ports 3/4 through Engine 2."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import LONG_SPEC, TESTBED
 
 BEFORE = WanPathSpec("t19-step", a_to_b=Impairment(delay_ms=10))

@@ -31,10 +31,10 @@ from typing import Dict
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from pages import settings
-from pages.base_page import BasePage
-from pages.errors import PortsBusyError
-from pages.wan_path_spec import EndpointSpec, WanPathSpec
+from libraries import settings
+from libraries.base_page import BasePage
+from libraries.errors import PortsBusyError
+from libraries.wan_path_spec import EndpointSpec, WanPathSpec
 
 # Default Action and Emulation changes save asynchronously, with no
 # feedback. Reloading too soon aborts the save, and two changes in quick

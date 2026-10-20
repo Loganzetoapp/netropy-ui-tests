@@ -9,7 +9,7 @@ port as each side's default peer.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T5-PeerPort-DeleteMe"
 

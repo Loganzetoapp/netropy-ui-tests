@@ -27,7 +27,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 
 TESTBED_NAME = "T10-StopMidRun"
 # 3/60/3 = 66s, a long hold so Stop lands solidly mid-run.

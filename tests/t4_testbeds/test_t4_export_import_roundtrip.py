@@ -23,7 +23,7 @@ import json
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import DashboardPage
+from libraries import DashboardPage
 
 NAME = "T4-ExportImport-DeleteMe"
 

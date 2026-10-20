@@ -127,14 +127,14 @@ Hardware was left clean regardless — Port 3 and Port 4 both returned to
 Available and the T10-XLayer testbed was deleted by this test's own
 teardown (confirmed directly on the dashboard after the run).
 
-REWRITTEN 2026-10-11 on the shared pages/ library (NTG 5.0.9): the 4.0
+REWRITTEN 2026-10-11 on the shared libraries/ library (NTG 5.0.9): the 4.0
 click sequence described above (manual Reserve, "Available", Apply,
 positional selectors) is gone; the scenario and its assertions are kept.
 Runs are recorded on the summary sheet (traffic_engine fixture).
 """
 import pytest
 
-from pages import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec
 from tests.t10_t12_lifecycle.known_issues import VXLAN_START_IDLE
 
 TESTBED_NAME = "T10-XLayer"

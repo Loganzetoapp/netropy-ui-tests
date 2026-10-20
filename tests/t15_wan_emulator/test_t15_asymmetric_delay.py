@@ -6,7 +6,7 @@ the emulator's source-to-destination is NTG Port 3 -> 4.
 Stateful: real traffic on Ports 3/4 through Engine 2."""
 import pytest
 
-from pages.wan_path_spec import Impairment, WanPathSpec
+from libraries.wan_path_spec import Impairment, WanPathSpec
 from tests.t15_wan_emulator.specs import SPEC, TESTBED
 
 PATH = WanPathSpec("t15-asym", a_to_b=Impairment(delay_ms=10), b_to_a=Impairment(delay_ms=80))

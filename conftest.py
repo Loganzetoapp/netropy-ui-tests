@@ -31,16 +31,16 @@ SESSION_STORAGE_FILE = pathlib.Path(__file__).parent / ".auth_session_storage.js
 # Default timeout for expect() assertions (ms)
 expect.set_options(timeout=10_000)
 
-# The page objects in pages/ hold every selector; the helpers below are
+# The page objects in libraries/ hold every selector; the helpers below are
 # thin shims kept so existing tests' imports keep working. New tests use
-# pages/ (or the traffic_engine fixture) directly.
-from pages import settings as _settings
-from pages.dashboard_page import DashboardPage
-from pages.errors import PortsBusyError, SystemBadStateError  # noqa: F401  (re-exported)
-from pages.login_page import LoginPage
-from pages.run_page import RunPage
-from pages.testbed_editor_page import START_POPUP_TITLE, TestbedEditorPage  # noqa: F401
-from pages.unit_health import UnitHealth
+# libraries/ (or the traffic_engine fixture) directly.
+from libraries import settings as _settings
+from libraries.dashboard_page import DashboardPage
+from libraries.errors import PortsBusyError, SystemBadStateError  # noqa: F401  (re-exported)
+from libraries.login_page import LoginPage
+from libraries.run_page import RunPage
+from libraries.testbed_editor_page import START_POPUP_TITLE, TestbedEditorPage  # noqa: F401
+from libraries.unit_health import UnitHealth
 
 MAX_ACTIVATABLE_TESTBED_NAME_LEN = _settings.MAX_TESTBED_NAME_LEN
 
@@ -243,10 +243,10 @@ def dashboard(page: Page) -> Page:
 @pytest.fixture
 def wan_page(browser) -> Page:
     """A logged-in page on the WAN emulator chained between NTG Port 3 and
-    Port 4 (pages/wan_emulator_page.py). Its own browser context, so it
+    Port 4 (libraries/wan_emulator_page.py). Its own browser context, so it
     never shares state with the NTG `page`. Skips when WAN_EMULATOR_URL is
     unset."""
-    from pages.wan_emulator_page import WanEmulatorPage
+    from libraries.wan_emulator_page import WanEmulatorPage
 
     if not _settings.WAN_URL:
         pytest.skip("WAN_EMULATOR_URL not set in .env")
@@ -261,9 +261,9 @@ def wan_page(browser) -> Page:
 def wan_engine_lease(browser):
     """Someone else's idle Engine 2 setup that WAN tests borrowed this
     session (only with WAN_BORROW_IDLE_ENGINE=true), put back when the
-    session ends. See pages/wan_preflight.py."""
-    from pages.wan_emulator_page import WanEmulatorPage
-    from pages.wan_preflight import EngineLease
+    session ends. See libraries/wan_preflight.py."""
+    from libraries.wan_emulator_page import WanEmulatorPage
+    from libraries.wan_preflight import EngineLease
 
     lease = EngineLease()
     yield lease
@@ -281,10 +281,10 @@ def wan_engine_lease(browser):
 @pytest.fixture
 def wan_bench(traffic_engine, wan_page: Page, run_metrics, wan_engine_lease, request):
     """NTG Port 3 -> emulator Engine 2 -> NTG Port 4 as one bench
-    (pages/wan_bench.py). Pre-run checks (pages/wan_preflight.py) run
+    (libraries/wan_bench.py). Pre-run checks (libraries/wan_preflight.py) run
     before its first run: busy ports or an Engine 2 in use skip the test."""
-    from pages.wan_bench import WanBench
-    from pages.wan_emulator_page import WanEmulatorPage
+    from libraries.wan_bench import WanBench
+    from libraries.wan_emulator_page import WanEmulatorPage
     from wan_api import WanApi
 
     return WanBench(traffic_engine, WanEmulatorPage(wan_page),
@@ -324,11 +324,11 @@ def clean_up(dashboard: Page, request):
 
 @pytest.fixture
 def traffic_engine(dashboard: Page, run_metrics, request):
-    """The high-level library (pages/traffic_engine.py) on a logged-in
+    """The high-level library (libraries/traffic_engine.py) on a logged-in
     dashboard, recording onto this test's summary sheet. Teardown removes
     every testbed it created, and only those. Ports held by someone else
     make the test skip (see pytest_runtest_makereport), never steal."""
-    from pages.traffic_engine import TrafficEngine
+    from libraries.traffic_engine import TrafficEngine
 
     engine = TrafficEngine(dashboard, run_metrics)
     yield engine

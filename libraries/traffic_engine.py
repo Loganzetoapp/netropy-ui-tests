@@ -10,13 +10,13 @@ from typing import Optional
 
 from playwright.sync_api import Page
 
-from pages import settings
-from pages.dashboard_page import DashboardPage
-from pages.errors import SystemBadStateError
-from pages.run_page import RunPage
-from pages.testbed_editor_page import TestbedEditorPage
-from pages.testbed_spec import TestbedSpec
-from pages.unit_health import UnitHealth
+from libraries import settings
+from libraries.dashboard_page import DashboardPage
+from libraries.errors import SystemBadStateError
+from libraries.run_page import RunPage
+from libraries.testbed_editor_page import TestbedEditorPage
+from libraries.testbed_spec import TestbedSpec
+from libraries.unit_health import UnitHealth
 
 # How long a run may take beyond its configured length: activation,
 # the post-run tail, and saving.

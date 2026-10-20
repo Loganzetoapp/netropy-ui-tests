@@ -176,7 +176,7 @@ rather than treated as hung; a hard `page.goto()`/back-nav mid-transition
 is known to crash this SPA's routing, so the app's own "← Dashboard"
 button is used to navigate back wherever possible.
 
-REWRITTEN 2026-10-11 on the shared pages/ library (NTG 5.0.9): the 4.0
+REWRITTEN 2026-10-11 on the shared libraries/ library (NTG 5.0.9): the 4.0
 click sequence described above (manual Reserve, "Available", Apply,
 positional selectors) is gone; the scenario and its assertions are kept.
 Runs are recorded on the summary sheet (traffic_engine fixture).
@@ -184,8 +184,8 @@ Runs are recorded on the summary sheet (traffic_engine fixture).
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages import PortSpec, StreamSpec, TestbedSpec
-from pages.testbed_editor_page import START_POPUP_TITLE
+from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries.testbed_editor_page import START_POPUP_TITLE
 from tests.t10_t12_lifecycle.known_issues import DOUBLE_CLICK_STATS_STUCK
 
 TESTBED_NAME = "T10-DblClick"
