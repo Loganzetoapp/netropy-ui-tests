@@ -122,14 +122,16 @@ class CreateTestbedPage:
         library opens steps directly), so this is a no-op."""
 
     def network_config(self, ports, port_networks):
+        # 5.0.14: "destination_ip" is implied: streams address the peer's host.
+        ips = {cfg["ip"] for cfg in port_networks.values()}
         for p in ports:
             cfg = port_networks[p]
-            self.editor.set_port_address(p, cfg["ip"], cfg["mask"])
-        for p in ports:
-            cfg = port_networks[p]
-            self.editor.set_port_address(
-                p, cfg["ip"], cfg["mask"], dst_ip=cfg.get("destination_ip"), gateway_ip=cfg.get("gateway_ip")
+            dst = cfg.get("destination_ip")
+            assert not dst or dst in ips, (
+                f"Port {p}: destination_ip {dst} is no port's IP; since 5.0.14 a stream "
+                "can only address a host in the testbed"
             )
+            self.editor.set_port_address(p, cfg["ip"], cfg["mask"], gateway_ip=cfg.get("gateway_ip"))
 
     def stream_config(self, streams):
         index = 0

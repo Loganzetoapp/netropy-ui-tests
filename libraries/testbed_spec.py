@@ -8,11 +8,11 @@ from typing import Dict, List, Optional, Tuple
 class PortSpec:
     rate: Optional[float] = None          # line rate, in `unit`; None = leave the default
     unit: str = "Gbps"                    # Gbps / Mbps / Kbps
-    direction: str = "bidirectional"      # bidirectional / tx only / rx only
-    peer: Optional[int] = None            # None = the editor's auto-peering
+    direction: str = "bidirectional"      # bidirectional / tx only / rx only (sets stream direction)
+    peer: Optional[int] = None            # the port its streams go to; None = the other port
     ip: Optional[str] = None              # source IP; None = the editor's default
-    cidr: Optional[int] = None            # 25..32 on 5.0.9
-    dst_ip: Optional[str] = None          # None = peer's source IP when both ports have one
+    cidr: Optional[int] = None            # 16..32 on 5.0.14
+    dst_ip: Optional[str] = None          # must be the peer's ip: streams address the peer's host
     gateway_ip: Optional[str] = None      # next hop = gateway instead of dest MAC
 
     @property
@@ -54,10 +54,3 @@ class TestbedSpec:
     @property
     def port_numbers(self) -> List[int]:
         return sorted(self.ports)
-
-    def destination_for(self, port: int) -> Optional[str]:
-        spec = self.ports[port]
-        if spec.dst_ip:
-            return spec.dst_ip
-        peer = spec.peer or next((p for p in self.ports if p != port), None)
-        return self.ports[peer].ip if peer is not None else None

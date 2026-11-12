@@ -16,10 +16,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage, TestbedEditorPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T8-EditAll-DeleteMe"
+NAME = "T8-EditAll"
 
 
+@removed_in_5014("the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields)")
 @pytest.mark.hardware_free
 def test_t8_inline_pencil_click_becomes_editable(dashboard: Page, clean_up):
     page = dashboard
@@ -41,6 +43,7 @@ def test_t8_inline_pencil_click_becomes_editable(dashboard: Page, clean_up):
     expect(inline_input).to_have_attribute("placeholder", "100")
 
 
+@removed_in_5014("the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields)")
 @pytest.mark.hardware_free
 def test_t8_edit_all_opens_stream_bandwidth_modal(dashboard: Page, clean_up):
     page = dashboard

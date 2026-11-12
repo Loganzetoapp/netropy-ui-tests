@@ -10,10 +10,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage, TestbedEditorPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T7-FrameSizeApply-DeleteMe"
+NAME = "T7-FrameApply"
 
 
+@removed_in_5014("the Streams step's frame size \"Apply to all\"")
 @pytest.mark.hardware_free
 def test_t7_frame_size_apply_to_all_then_per_row_edit_sticks(dashboard: Page, clean_up):
     page = dashboard

@@ -66,6 +66,8 @@ class TrafficEngine:
 
     def configure(self, spec: TestbedSpec) -> None:
         ed = self.editor
+        ed._directions.clear()
+        ed._peers.clear()
         ed.open_step(1)
         for n in spec.port_numbers:
             ed.set_port_enabled(n, True)
@@ -76,15 +78,16 @@ class TrafficEngine:
                 ed.set_peer(n, p.peer)
             if p.rate is not None:
                 ed.set_line_rate(n, p.rate, p.unit)
-        addressed = [n for n, p in spec.ports.items() if p.ip]
-        for n in addressed:
-            p = spec.ports[n]
-            ed.set_port_address(n, p.ip, p.cidr or 32)
-        for n in addressed:
-            p = spec.ports[n]
-            dst = spec.destination_for(n)
-            if dst or p.gateway_ip:
-                ed.set_port_address(n, p.ip, p.cidr or 32, dst_ip=dst, gateway_ip=p.gateway_ip)
+        for n, p in spec.ports.items():
+            # 5.0.14: a stream addresses its destination host; there is no
+            # separate destination IP to point anywhere else.
+            others = {q.ip for m, q in spec.ports.items() if m != n}
+            assert not p.dst_ip or p.dst_ip in others, (
+                f"Port {n}: dst_ip {p.dst_ip} is no other port's IP; since 5.0.14 a stream "
+                "can only address a host in the testbed"
+            )
+            if p.ip:
+                ed.set_port_address(n, p.ip, p.cidr or 32, gateway_ip=p.gateway_ip)
         for s in spec.streams:
             ed.add_stream(s.protocol, quantity=s.quantity, name=s.name)
         if spec.frame_size:

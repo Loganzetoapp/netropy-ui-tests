@@ -12,10 +12,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage, TestbedEditorPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T7-StreamState-DeleteMe"
+NAME = "T7-StreamState"
 
 
+@removed_in_5014("the per-stream enabled/disabled STATE pill")
 @pytest.mark.hardware_free
 def test_t7_stream_disabled_state_persists_across_navigation(dashboard: Page, clean_up):
     page = dashboard

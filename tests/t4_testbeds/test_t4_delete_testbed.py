@@ -12,7 +12,7 @@ from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
 
-NAME = "T4-Delete-DeleteMe"
+NAME = "T4-Delete"
 
 
 @pytest.mark.hardware_free
@@ -20,9 +20,10 @@ def test_t4_delete_from_card_removes_tile(dashboard: Page, clean_up):
     page = dashboard
     DashboardPage(page).create_testbed(NAME, activatable=False)
 
-    tile = DashboardPage(page).testbed_entry(NAME)
-    tile.locator('[data-tip="Delete"] button').click()
-    page.get_by_role("button", name="Delete", exact=True).click()
+    board = DashboardPage(page)
+    tile = board.testbed_entry(NAME)
+    board.tile_icon(NAME, "Delete").click()
+    board.confirm_button("Delete").click()
     expect(tile).to_have_count(0, timeout=10000)
 
 

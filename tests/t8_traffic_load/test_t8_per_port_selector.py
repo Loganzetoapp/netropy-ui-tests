@@ -10,10 +10,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage, TestbedEditorPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T8-PerPortSelector-DeleteMe"
+NAME = "T8-PerPortSel"
 
 
+@removed_in_5014("the Traffic profile donut and its per-port selector (shares are listed per port)")
 @pytest.mark.hardware_free
 def test_t8_per_port_selector_shows_that_ports_own_mix(dashboard: Page, clean_up):
     page = dashboard

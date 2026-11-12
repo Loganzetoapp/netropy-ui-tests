@@ -9,14 +9,21 @@ Clicking it opens a confirm dialog ("Clone '<name>' — New testbed name:
 pre-filled with "<name>-copy" and editable. This test accepts the
 pre-filled default and confirms via the dialog's own "Clone" button.
 """
+import re
+
 import pytest
 from playwright.sync_api import Page, expect
 
-NAME = "T4-Duplicate-DeleteMe"
+from libraries import DashboardPage
+
+NAME = "T4-Dup"  # + "-copy" must fit the 16-char name limit
 
 
 def _tiles(page: Page, name: str = NAME):
-    return page.locator(".tb-tile").filter(has_text=name)
+    # Exactly this test's testbed and its clone: the box is shared, so never
+    # a substring match that could take someone else's testbed.
+    exact = re.compile(rf"^{re.escape(name)}(-copy)?$")
+    return page.locator(".tb-tile").filter(has=page.get_by_text(exact))
 
 
 def _delete_all(page: Page, name: str = NAME):
@@ -25,7 +32,7 @@ def _delete_all(page: Page, name: str = NAME):
     while tiles.count() > 0:
         before = tiles.count()
         tiles.last.locator('[data-tip="Delete"] button').click()
-        page.get_by_role("button", name="Delete", exact=True).click()
+        DashboardPage(page).confirm_button("Delete").click()
         expect(tiles).to_have_count(before - 1, timeout=10000)
 
 
@@ -40,10 +47,7 @@ def clean_up(dashboard: Page):
 def test_t4_duplicate_testbed_creates_card_with_distinct_uid(dashboard: Page, clean_up):
     page = dashboard
 
-    page.get_by_role("button", name="✚ Create Testbed", exact=True).click()
-    page.get_by_placeholder("e.g. web-perf-01").fill(NAME)
-    page.get_by_role("button", name="Traffic Engine", exact=True).click()
-    page.get_by_role("button", name="Create draft", exact=True).click()
+    DashboardPage(page).create_testbed(NAME)
     expect(_tiles(page)).to_have_count(1, timeout=10000)
 
     original_uid = (
@@ -53,9 +57,9 @@ def test_t4_duplicate_testbed_creates_card_with_distinct_uid(dashboard: Page, cl
     )
 
     _tiles(page).first.locator('[data-tip="Clone (without ports)"] button').click()
-    name_input = page.get_by_role("textbox")
+    name_input = DashboardPage(page).clone_name_field()
     expect(name_input).to_have_value(f"{NAME}-copy", timeout=10000)
-    page.get_by_role("button", name="Clone", exact=True).click()
+    DashboardPage(page).confirm_button("Clone").click()
 
     expect(_tiles(page)).to_have_count(2, timeout=10000)
 

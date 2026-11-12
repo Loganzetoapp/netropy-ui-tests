@@ -1,38 +1,27 @@
-"""T6 — Encap dropdown renders its options.
+"""T6 — Tagging (5.0.9's "Encap") options render.
 
-Confirmed by exploration: None / VLAN / QinQ, in that order. Selecting
-VLAN or QinQ enables the VLAN/Outer/PCP fields next to it (confirmed
-disabled while Encap is None) — asserted here as a light smoke check,
-not a full VLAN-tagging behavior suite.
+5.0.14 (probe 2026-10-26): a host's "More" panel has a Tagging group of
+buttons: None / 802.1Q / QinQ / MPLS, None pressed. Picking 802.1Q shows
+the VLAN ID (default 100) and Priority (PCP) fields. A light smoke check,
+not a full VLAN-tagging suite.
 """
 import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
 
-NAME = "T6-Encap-DeleteMe"
+NAME = "T6-Encap"
 
 
 @pytest.mark.hardware_free
 def test_t6_encap_dropdown_options_render(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=2, network_view="Cards")
-    port1 = page.locator(".ne-pcard").first
-    encap_select = port1.locator(".ne-grp", has_text="Tagging").locator("select")
+    ed = DashboardPage(dashboard).open_draft(NAME, ports=(1, 2), step=2)
+    panel = ed.host_details(1)
+    tagging = panel.get_by_role("group", name="Tagging")
+    assert tagging.get_by_role("button").all_inner_texts() == ["None", "802.1Q", "QinQ", "MPLS"]
+    expect(tagging.get_by_role("button", name="None")).to_have_attribute("aria-pressed", "true")
+    expect(panel.get_by_role("textbox", name="VLAN ID")).to_have_count(0)
 
-    expect(encap_select).to_have_value("none")
-    assert encap_select.locator("option").all_inner_texts() == ["None", "VLAN", "QinQ"]
-
-    page.get_by_role("tab", name="Table", exact=False).click()
-    table_row1 = page.locator("table tbody tr").first
-    vlan_input = table_row1.locator("td").nth(13).locator("input")
-    expect(vlan_input).to_be_disabled()
-
-    page.get_by_role("tab", name="Cards", exact=False).click()
-    expect(encap_select).to_be_visible()
-    encap_select.select_option("vlan")
-
-    page.get_by_role("tab", name="Table", exact=False).click()
-    table_row1 = page.locator("table tbody tr").first
-    vlan_input = table_row1.locator("td").nth(13).locator("input")
-    expect(vlan_input).to_be_enabled()
+    tagging.get_by_role("button", name="802.1Q").click()
+    expect(panel.get_by_role("textbox", name="VLAN ID")).to_have_value("100")
+    expect(panel.get_by_role("combobox", name="Priority (PCP)")).to_have_value("0")

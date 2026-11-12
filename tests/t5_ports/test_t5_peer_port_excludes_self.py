@@ -10,10 +10,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T5-PeerPort-DeleteMe"
+NAME = "T5-PeerPort"
 
 
+@removed_in_5014("per-port Peer Port select (a stream's source/destination hosts replace it)")
 @pytest.mark.hardware_free
 def test_t5_peer_port_options_exclude_self(dashboard: Page, clean_up):
     page = dashboard

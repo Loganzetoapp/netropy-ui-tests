@@ -23,10 +23,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T5-NextInvalid-DeleteMe"
+NAME = "T5-NextInvalid"
 
 
+@removed_in_5014("per-port Peer Port, so 'bidirectional port with no peer' can't be set")
 @pytest.mark.hardware_free
 def test_t5_next_disabled_when_bidirectional_peer_is_none(dashboard: Page, clean_up):
     page = dashboard

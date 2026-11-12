@@ -25,7 +25,7 @@ from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
 
-NAME = "T4-ExportImport-DeleteMe"
+NAME = "T4-ExportImport"
 
 
 def _testbeds_import_input(page: Page):
@@ -36,10 +36,7 @@ def _testbeds_import_input(page: Page):
 def test_t4_export_then_import_recreates_equivalent_testbed(dashboard: Page, clean_up, tmp_path):
     page = dashboard
 
-    page.get_by_role("button", name="✚ Create Testbed", exact=True).click()
-    page.get_by_placeholder("e.g. web-perf-01").fill(NAME)
-    page.get_by_role("button", name="Traffic Engine", exact=True).click()
-    page.get_by_role("button", name="Create draft", exact=True).click()
+    DashboardPage(page).create_testbed(NAME)
     expect(DashboardPage(page).testbed_entry(NAME)).to_have_count(1, timeout=10000)
 
     tile = DashboardPage(page).testbed_entry(NAME)

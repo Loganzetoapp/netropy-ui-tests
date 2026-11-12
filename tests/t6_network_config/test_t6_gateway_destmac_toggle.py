@@ -10,10 +10,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T6-GatewayToggle-DeleteMe"
+NAME = "T6-GatewayTgl"
 
 
+@removed_in_5014("the Gateway / Dest MAC next-hop toggle (Gateway is now None / Static / ARP)")
 @pytest.mark.hardware_free
 def test_t6_gateway_destmac_toggle_preserves_each_value(dashboard: Page, clean_up):
     page = dashboard

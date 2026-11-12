@@ -1,0 +1,317 @@
+{
+  "run_id": "20261027T004553Z",
+  "run_code": "RUN-211",
+  "timestamp": "2026-10-27T00:45:53Z",
+  "git_sha": "e7c054d",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.212",
+  "target_version": "5.0.14",
+  "duration": 162.174,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 3.709,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 1.118,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate_direction[chromium]",
+      "outcome": "pass",
+      "duration": 6.624,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 7.341,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "pass",
+      "duration": 5.062,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 6.86,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "pass",
+      "duration": 7.555,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "pass",
+      "duration": 1.866,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_form_round_trip[chromium]",
+      "outcome": "pass",
+      "duration": 9.521,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_edit_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 9.156,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_preset_creates_a_path[chromium]",
+      "outcome": "pass",
+      "duration": 6.967,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_endpoint_create_and_delete[chromium]",
+      "outcome": "pass",
+      "duration": 12.734,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_testbed.py::test_t4_create_testbed_adds_card_and_increments_counter[chromium]",
+      "outcome": "pass",
+      "duration": 2.133,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_disabled_until_module_picked[chromium]",
+      "outcome": "pass",
+      "duration": 1.772,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_duplicate_name_is_rejected[chromium]",
+      "outcome": "pass",
+      "duration": 3.303,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "fail",
+      "duration": 1.86,
+      "failure_message": "playwright._impl._errors.Error: Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Delete\", exact=True) resolved to 3 elements:\n    1) <button class=\"row-trash\" aria-label=\"Delete\">\u2026</button> aka get_by_role(\"row\", name=\"Expand details Charter No\").get_by_label(\"Delete\")\n    2) <button class=\"row-trash\" aria-label=\"Delete\">\u2026</button> aka get_by_role(\"row\", name=\"Expand details Charter Test\").get_by_label(\"Delete\")\n    3) <button class=\"btn btn-sm btn-danger\">\u2026</button> aka ",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-delete-testbed-py-test-t4-delete-from-card-removes-tile-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "error",
+      "duration": 30.138,
+      "failure_message": "failed on teardown with \"playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".tb-tile\").filter(has=get_by_text(\"T4-Delete\", exact=True)).locator(\"[data-tip=\\\"Delete\\\"] button\")\n    - locator resolved to <button>\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>\u2026</d",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-delete-testbed-py-test-t4-delete-from-card-removes-tile-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_inside_edit_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 4.184,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "fail",
+      "duration": 1.685,
+      "failure_message": "playwright._impl._errors.Error: Locator.click: Error: strict mode violation: get_by_role(\"button\", name=\"Clone\", exact=True) resolved to 3 elements:\n    1) <button aria-label=\"Clone\">\u2026</button> aka get_by_role(\"row\", name=\"Expand details Charter No\").get_by_label(\"Clone\")\n    2) <button aria-label=\"Clone\">\u2026</button> aka get_by_role(\"row\", name=\"Expand details Charter Test\").get_by_label(\"Clone\")\n    3) <button class=\"btn btn-sm btn-navy\">Clone</button> aka get_by_text(\"Clone\", exact=True)\n\nCall ",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-duplicate-testbed-py-test-t4-duplicate-testbed-creates-card-with-distinct-uid-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "error",
+      "duration": 30.078,
+      "failure_message": "failed on teardown with \"playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".tb-tile\").filter(has=get_by_text(re.compile(r\"^T4\\-Dup(-copy)?$\"))).last.locator(\"[data-tip=\\\"Delete\\\"] button\")\n    - locator resolved to <button>\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n   ",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-duplicate-testbed-py-test-t4-duplicate-testbed-creates-card-with-distinct-uid-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_export_import_roundtrip.py::test_t4_export_then_import_recreates_equivalent_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 6.805,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_import_malformed_file.py::test_t4_import_malformed_json_shows_error_no_broken_card[chromium]",
+      "outcome": "pass",
+      "duration": 1.177,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_new_impairments_type_their_fields_method_first",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_impairment_refuses_what_the_emulator_refuses",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_frame_changing_impairments_are_known",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_reads_back_as_the_same_spec",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_with_unmodelled_settings_says_which",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_enabled_inbound_link_tightens_the_cap",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_uniform_delay_with_reordering_round_trips",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_loss_tolerance_widens_only_for_small_runs",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_burst_queueing_matches_the_lte_measurement",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_idle_engine_goes_ahead",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_cleans_up_our_own_leftovers",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_never_touches_a_setup_with_traffic",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_skips_an_idle_setup_unless_borrowing_is_on",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_borrows_and_the_lease_puts_it_back",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_lease_leaves_a_changed_engine_alone",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_deletes_our_endpoints_before_their_paths",
+      "outcome": "pass",
+      "duration": 0.023,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

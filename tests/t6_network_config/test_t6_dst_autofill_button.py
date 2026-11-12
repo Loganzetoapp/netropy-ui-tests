@@ -16,10 +16,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T6-Autofill-DeleteMe"
+NAME = "T6-Autofill"
 
 
+@removed_in_5014("per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host)")
 @pytest.mark.hardware_free
 def test_t6_dst_ip_autofill_is_manual_not_live(dashboard: Page, clean_up):
     page = dashboard
@@ -41,6 +43,7 @@ def test_t6_dst_ip_autofill_is_manual_not_live(dashboard: Page, clean_up):
     expect(port2_dst_ip).to_have_value("10.0.0.99")  # pulled in on click
 
 
+@removed_in_5014("per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host)")
 @pytest.mark.hardware_free
 def test_t6_dst_mac_autofill_is_manual_not_live(dashboard: Page, clean_up):
     page = dashboard

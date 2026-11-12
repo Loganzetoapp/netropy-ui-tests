@@ -1,14 +1,10 @@
-"""T8 — Load profile ramp: disabled-state text, and ramp-up+hold+ramp-down math.
+"""T8 — Run length: Until stopped by default, and the ramp math.
 
-Confirmed by exploration (5.0.9, 2026-10-11):
-- The Load profile toggle is off by default and reads
-  "Disabled | Runs until Manual Stop" (5.0.7: "Disabled — traffic runs at
-  full rate"), with no ramp inputs shown.
-- Enabling it ("Ramp enabled") reveals Ramp up / Hold time / Ramp down
-  inputs (each with a sec/min unit select) and a line reading "Total run
-  time = ramp-up + hold + ramp-down = <a> + <b> + <c> = <total>s", which
-  recomputes live as the inputs change (10/60/10=80s -> 20/60/10=90s).
-- NTG 5.0 removed 4.0's Iterations field, so this no longer covers it.
+5.0.14 (probe 2026-10-26): step 4's "How long traffic runs" radios are
+Until stopped (checked by default, no ramp fields), Fixed time and Ramp.
+"Run for" is ramp up + hold + ramp down (10 / 40 / 10 -> 60). A ramp
+takes its seconds from Hold, so changing Ramp up leaves Run for alone
+(Hold shrinks); changing Hold changes Run for.
 """
 import pytest
 from playwright.sync_api import Page, expect
@@ -26,25 +22,29 @@ def editor(dashboard: Page):
     board.open_editor(NAME)
     ed.enable_ports([1, 2])
     ed.add_stream("UDP")
-    ed.open_step(4)
+    ed.open_load_profile()
     yield ed
     board.remove_testbed(NAME)
 
 
 @pytest.mark.hardware_free
 def test_t8_ramp_disabled_by_default(dashboard: Page, editor):
-    expect(editor.load_profile_checkbox()).not_to_be_checked()
-    expect(dashboard.get_by_text("Disabled | Runs until Manual Stop")).to_be_visible()
+    expect(editor.run_length("Until stopped")).to_be_checked()
     expect(editor.ramp_field("Ramp up")).to_have_count(0)
 
 
 @pytest.mark.hardware_free
 def test_t8_ramp_math_updates_total_run_time(dashboard: Page, editor):
-    editor.set_load_profile_enabled(True)
-    expect(dashboard.get_by_text("Ramp enabled")).to_be_visible()
-    expect(editor.total_run_time()).to_contain_text("10 + 60 + 10 = 80s")
+    editor.set_ramp(10, 40, 10)  # asserts Run for = 60 itself
+    expect(editor.run_length("Ramp")).to_be_checked()
 
     ramp_up = editor.ramp_field("Ramp up")
     ramp_up.fill("20")
     ramp_up.press("Tab")
-    expect(editor.total_run_time()).to_contain_text("20 + 60 + 10 = 90s")
+    expect(editor.ramp_field("Hold")).to_have_value("30")
+    expect(editor.total_run_time()).to_have_value("60")
+
+    hold = editor.ramp_field("Hold")
+    hold.fill("50")
+    hold.press("Tab")
+    expect(editor.total_run_time()).to_have_value("80")

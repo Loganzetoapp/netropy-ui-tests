@@ -16,6 +16,9 @@ class DashboardPage(BasePage):
         super().__init__(page)
         self.create_button = page.get_by_role("button", name="✚ Create Testbed", exact=True)
         self.testbeds_card = page.locator(".card").filter(has_text="Testbeds")
+        self.profiles_card = page.locator(".card").filter(
+            has=page.get_by_role("heading", name=re.compile(r"^Network Profiles"))
+        )
 
     # --- navigation ---------------------------------------------------
     def open(self) -> None:
@@ -27,8 +30,10 @@ class DashboardPage(BasePage):
         self.close_modals()
         self.dismiss_toasts()
         port_status = self.page.get_by_text("Port Status")
-        back = self.page.get_by_role("button", name="← Dashboard")
-        if back.is_visible():
+        # The editor has two (page header + the sticky "Testbed" bar); take
+        # whichever is on screen.
+        back = self.page.get_by_role("button", name="← Dashboard").filter(visible=True).first
+        if back.count() and back.is_visible():
             back.click()
             # Unsaved edits prompt for Discard; otherwise the dashboard appears.
             discard = self.page.get_by_role("button", name="Discard", exact=True)
@@ -132,18 +137,38 @@ class DashboardPage(BasePage):
         never also matches "T10-AB"). The page fixture pins card view."""
         return self.page.locator(".tb-tile").filter(has=self.page.get_by_text(name, exact=True))
 
+    def create_dialog(self):
+        """The Create Testbed dialog (open it with create_button)."""
+        return self.page.get_by_role("dialog").filter(has_text="Create Testbed")
+
+    def create_name_field(self):
+        return self.create_dialog().get_by_role("textbox", name=re.compile(r"^Testbed name"))
+
     def create_testbed(self, name: str, activatable: bool = True):
         """Create an inactive Traffic Engine draft; returns its tile. With
         `activatable` (the default) the name must fit the 15-char limit
-        that activation needs; drafts that are never started may skip it."""
+        that activation needs; drafts that are never started may skip it,
+        up to the name field's own limit (it silently cuts longer input)."""
         assert not activatable or len(name) <= settings.MAX_TESTBED_NAME_LEN, (
             f"Testbed name {name!r} is over {settings.MAX_TESTBED_NAME_LEN} chars; "
             "the unit saves it but 502s on activate."
         )
+        assert len(name) <= settings.MAX_TESTBED_NAME_FIELD_LEN, (
+            f"Testbed name {name!r} is over {settings.MAX_TESTBED_NAME_FIELD_LEN} chars; "
+            "the Create Testbed name field cuts it short."
+        )
         self.create_button.click()
-        self.page.get_by_placeholder("e.g. web-perf-01").fill(name)
-        self.page.get_by_role("button", name="Traffic Engine", exact=True).click()
-        self.page.get_by_role("button", name="Create draft", exact=True).click()
+        # 5.0.14: pick the module first (it prefills a name like "TE-10"),
+        # then overwrite the name and Create.
+        dialog = self.create_dialog()
+        dialog.get_by_role("radiogroup", name="Module").get_by_role(
+            "radio", name="Traffic Engine", exact=True
+        ).click()
+        field = self.create_name_field()
+        field.fill(name)
+        expect(field).to_have_value(name)
+        dialog.get_by_role("button", name="Create", exact=True).click()
+        expect(dialog).to_be_hidden()
         tile = self.testbed_entry(name)
         expect(tile).to_have_count(1, timeout=10_000)
         return tile
@@ -205,12 +230,42 @@ class DashboardPage(BasePage):
         stop.click()
         expect(stop).to_have_count(0, timeout=timeout)
 
+    def confirm_panel(self, label: str):
+        """The open Delete / Clone confirm of a testbed tile: a plain div in
+        the Testbeds card (no role="dialog"), the innermost one holding
+        Cancel and `label`. Scoped to the card on purpose: 5.0.14's Network
+        Profiles rows have icon buttons named "Delete" and "Clone" too.
+        Matches nothing while no confirm is open."""
+        return self._confirm_in(self.testbeds_card, label)
+
+    def _confirm_in(self, card, label: str):
+        button = self.page.get_by_role("button", name=label, exact=True)
+        cancel = self.page.get_by_role("button", name="Cancel", exact=True)
+        return card.locator("div").filter(has=cancel).filter(has=button).last
+
+    def confirm_button(self, label: str):
+        return self.confirm_panel(label).get_by_role("button", name=label, exact=True)
+
+    def clone_name_field(self):
+        """The open Clone confirm's new-name field (prefilled "<name>-copy").
+        It sits outside the Cancel/Clone button row: take the innermost div
+        holding both the Clone button and a textbox."""
+        clone = self.page.get_by_role("button", name="Clone", exact=True)
+        return self.testbeds_card.locator("div").filter(has=clone).filter(
+            has=self.page.get_by_role("textbox")
+        ).last.get_by_role("textbox")
+
+    def tile_icon(self, name: str, tip: str):
+        """A tile's icon button ("Delete", "Clone (without ports)", "Export
+        config JSON"); they're named only by their wrapper's data-tip."""
+        return self.testbed_entry(name).locator(f'[data-tip="{tip}"] button')
+
     def clone_testbed(self, name: str, new_name: str):
         """The tile's "Clone (without ports)" icon -> name -> Clone."""
-        self.testbed_entry(name).locator('[data-tip*="Clone" i] button').click()
-        field = self.page.locator(".modal-overlay").get_by_role("textbox").first
+        self.tile_icon(name, "Clone (without ports)").click()
+        field = self.clone_name_field()
         field.fill(new_name)
-        self.page.get_by_role("button", name="Clone", exact=True).click()
+        self.confirm_button("Clone").click()
         tile = self.testbed_entry(new_name)
         expect(tile).to_have_count(1, timeout=15_000)
         return tile
@@ -232,16 +287,48 @@ class DashboardPage(BasePage):
         if stop.count():
             stop.click()
             expect(stop).to_have_count(0, timeout=30_000)
-        tile.locator('[data-tip="Delete"] button').click()
+        self.tile_icon(name, "Delete").click()
         # Active testbeds get "Deactivate / Delete" first; deactivate so the
         # ports are released cleanly, then delete the inactive draft.
         deactivate = self.page.get_by_role("button", name="Deactivate", exact=True)
-        # The confirm is a plain div; its Delete is the last "Delete" button.
-        delete = self.page.get_by_role("button", name="Delete", exact=True)
+        delete = self.confirm_button("Delete")
         expect(deactivate.or_(delete).first).to_be_visible(timeout=10_000)
         if deactivate.is_visible():
             deactivate.click()
             expect(deactivate).to_be_hidden(timeout=30_000)
-            tile.locator('[data-tip="Delete"] button').click()
-        delete.last.click()
+            self.tile_icon(name, "Delete").click()
+        delete.click()
         expect(tile).to_have_count(0, timeout=20_000)
+
+    # --- network profiles -----------------------------------------------
+    # The list is dashboard-global and shared: only ever touch a profile by
+    # its exact name.
+    def profile_row(self, name: str):
+        return self.profiles_card.get_by_role(
+            "row", name=re.compile(rf"^Expand details {re.escape(name)} ")
+        )
+
+    def export_profile(self, name: str):
+        """Click the row's "Export profile JSON"; returns the Download
+        ("<name>.netprofile.json")."""
+        with self.page.expect_download(timeout=10_000) as download:
+            self.profile_row(name).get_by_role("button", name="Export profile JSON").click()
+        return download.value
+
+    def import_profiles(self, path) -> None:
+        """Feed a .netprofile.json to the card's Import (a hidden file input)."""
+        self.profiles_card.locator('input[type="file"]').set_input_files(str(path))
+
+    def remove_profile(self, name: str) -> None:
+        """Delete profile `name` if it exists (row Delete -> confirm)."""
+        self.open()
+        row = self.profile_row(name)
+        if row.count() == 0:
+            return
+        row.get_by_role("button", name="Delete", exact=True).click()
+        # The confirm is a plain div in the card, beside rows whose icon
+        # buttons are also named "Delete".
+        self._confirm_in(self.profiles_card, "Delete").get_by_role(
+            "button", name="Delete", exact=True
+        ).click()
+        expect(row).to_have_count(0, timeout=10_000)

@@ -40,6 +40,55 @@ to confirm, because each would act on someone else's testbed or on shared hardwa
 4. **WAN emulator .213 Engine Log: "redundant power supply failure"**
    (Oct 06 00:32:49). This is a hardware warning for whoever owns the box.
 
+## Observed 2026-10-26 (NTG 5.0.14: testbed editor redesign)
+
+NTG .212 is now **build 5.0.14** (read from `/system`), updated without
+notice again. The Create Testbed dialog and all four editor steps were
+rebuilt; `libraries/` was rewritten for it (see its README, "Since NTG
+5.0.14"). What the new UI does, from probes on throwaway drafts:
+
+1. **Bandwidth edits on an already-saved testbed don't register.** Open a
+   saved testbed, unlock a port's Bandwidth and set it lower (e.g. 10 → 3
+   Gbps, or 3 Gbps → 2000 Mbps): Save stays disabled, "Unsaved changes"
+   never appears, and `/tests/<name>` keeps no `rate-mbps`. Typing a value
+   and pressing Enter reverts the field to the full link. The same edits on
+   a testbed with other unsaved changes are saved with them, so the
+   library's builds are right; editing only the rate of a saved testbed is
+   silently lost. Product bug, not worked around.
+2. **Bandwidth shows invalid values without flagging or applying them.**
+   "0", "-5", "15" (Gbps, on a 10 Gbps link) and "abc" stay in the field
+   after blur, no error, while the Link speed switch still says "bandwidth
+   uses all of it". IP, MAC and frame size do flag bad input now
+   (`aria-invalid` + an alert), so Bandwidth is the odd one out.
+   `test_t5_line_rate_validation.py` expects it to be flagged and fails.
+3. **/25 offers 128 hosts.** A host's Hosts maximum is the raw block size
+   (/25 → "/ 128", /24 → 256), counting the network and broadcast
+   addresses; 5.0.9 computed 126 usable. Question for Travis whether that's
+   intended. `test_t6_host_count_25_allows_126_hosts` keeps 126 and fails.
+4. **Name fields cut at 16 characters** (`maxlength=16`) with no message,
+   for testbeds and network profiles. Activation still needs 15 (502 above
+   that, 2026-09-09; not re-checked on 5.0.14), so the dialog lets you
+   create a 16-char testbed that may never activate. The old suite's long
+   draft names were cut short this way and then never cleaned up: 29 drafts
+   named like `T5-RateUnit-Dele` were left on .212 (deleted 2026-10-26 at Logan's OK).
+5. **Tile and profile confirms have no `role="dialog"`**, and the Network
+   Profiles rows' icon buttons are named just "Delete" / "Clone" (no
+   profile name), the same as the confirm's own buttons. A screen reader
+   can't tell which profile a "Delete" is for.
+6. Behavior changes (not bugs, tests updated): Create is disabled until a
+   module is picked and allowed with an empty name (it uses the suggested
+   "TE-N"); a duplicate name is only a toast; turning a port off and on
+   resets its Bandwidth ("off removes it and its hosts"); a share over 100%
+   is clamped to 100, not warned about; a duplicated stream is named
+   "udp-2", not "udp-1-copy"; "Show load as" replaces the unit toggle.
+7. Removed controls (tests skipped with `removed_in_5014`, pending a plan
+   decision): per-port Direction and Peer Port, Roster/Topology views,
+   step 2's Cards/Table views, DST IP / Dest MAC and their auto-fill
+   buttons, the Gateway / Dest MAC toggle, Interface Port ID and Distribute
+   across ports, frame size "Apply to all", the per-stream enabled pill,
+   the load donut and its port selector, the share pencil and "Edit all"
+   modal, and step 4's testbed-wide Bandwidth cap.
+
 ## Observed 2026-10-19 (NTG 5.0.12, WAN emulator .213)
 
 Found while building the T18–T21 WAN library (endpoints, presets, edits).
@@ -3097,3 +3146,34 @@ Action sequence:
 ```
 Screenshot: `webapp-artifacts/1508f15f-3f8d-462a-a788-a054f8e590c3/1/test-failed-1.png`
 Trace: `webapp-artifacts/1508f15f-3f8d-462a-a788-a054f8e590c3/1/trace.zip`
+
+### 2026-10-27 00:07 UTC — tests/t18_wan_jitter/test_t18_duplicate_reorder.py::test_t18_duplicates_and_reorders_never_miscounted
+
+**Status:** pending review
+
+Failure message: playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_placeholder("e.g. web-perf-01")
+
+Trace summary:
+```
+Page error (JS exception): Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.
+Action sequence:
+  BrowserContext.newPage({})
+  Frame.goto({'url': '/', 'timeout': 30000})
+  Frame.expect({'selector': 'internal:text="Port Status"i', 'expression': 'to.be.visible', 'timeout': 10000, 'isNot': False})
+  Frame.expect({'selector': '.card >> internal:has-text="Testbeds"i >> internal:text=/^\\d+ saved · \\d+ active$/', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.queryCount({'selector': '.modal-overlay'})
+  Frame.queryCount({'selector': '.toast button'})
+  Frame.isVisible({'selector': 'internal:role=button[name="← Dashboard"i]', 'strict': True, 'timeout': 30000})
+  Frame.isVisible({'selector': 'internal:text="Port Status"i', 'strict': True, 'timeout': 30000})
+  Frame.isVisible({'selector': 'internal:role=button[name="✚ Create Testbed"s]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:text="Port Status"i', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': '.card >> internal:has-text="Testbeds"i >> internal:text=/^\\d+ saved · \\d+ active$/', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.queryCount({'selector': '.tb-tile >> internal:has="internal:text=\\"T15-WAN\\"s"'})
+  Frame.click({'selector': 'internal:role=button[name="✚ Create Testbed"s]', 'strict': True, 'timeout': 30000})
+  Frame.fill({'selector': 'internal:attr=[placeholder="e.g. web-perf-01"i]', 'value': 'T15-WAN', 'strict': True, 'timeout': 30000})  FAILED: Timeout 30000ms exceeded.
+  Page.screenshot({'fullPage': False, 'type': 'png', 'timeout': 30000})
+```
+Screenshot: `webapp-artifacts/100a0f7a-974a-4855-af9b-bdf19533c20c/1/test-failed-1.png`
+Trace: `webapp-artifacts/100a0f7a-974a-4855-af9b-bdf19533c20c/1/trace.zip`

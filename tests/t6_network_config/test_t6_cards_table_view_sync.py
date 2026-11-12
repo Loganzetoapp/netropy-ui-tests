@@ -10,10 +10,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T6-CardsTable-DeleteMe"
+NAME = "T6-CardsTable"
 
 
+@removed_in_5014("step 2's Cards/Table views (one host table now)")
 @pytest.mark.hardware_free
 def test_t6_ip_edited_in_cards_view_appears_in_table_view(dashboard: Page, clean_up):
     page = dashboard

@@ -12,8 +12,8 @@ from libraries import PortSpec, StreamSpec, TestbedSpec
 
 SPEC = TestbedSpec(
     ports={3: PortSpec(rate=1, ip="10.0.30.1", cidr=29),       # rate in Gbps unless unit=
-           4: PortSpec(rate=1, ip="10.0.30.2", cidr=29)},      # dst_ip defaults to the peer's ip
-    streams=[StreamSpec("UDP", frame_size=1500)],             # Add Stream list label
+           4: PortSpec(rate=1, ip="10.0.30.2", cidr=29)},      # streams go to the other port's host
+    streams=[StreamSpec("UDP", frame_size=1500)],             # Add streams catalog name
     duration_s=30,                                            # or ramp=(up, hold, down)
 )
 
@@ -32,6 +32,21 @@ are set. Teardown deletes every testbed the test created, and only those.
 When a scenario needs to act mid-run (stop, edit, clone, ...), use the pieces directly:
 `traffic_engine.create(name, spec)`, `.start(name)`, `traffic_engine.dashboard.*`, then
 `traffic_engine.result(name, row)` to record the run. See `tests/t10_t12_lifecycle/`.
+
+### Since NTG 5.0.14 (editor redesign, 2026-10-26)
+
+* Port **direction** and **peer** belong to each stream now, not the port. `PortSpec(direction=
+  "tx only")` / `set_direction()` / `set_peer()` still work: they decide which way the streams
+  added afterwards run (`stream_route()`), and both ports bidirectional means "both ways".
+* A stream addresses its destination host, so there is no separate destination IP:
+  `PortSpec.dst_ip` must be the peer's `ip` (or left out). Gateways stay per port (`gateway_ip`).
+* Prefixes go from /16 to /32. Bandwidth units are Gbps / Mbps / bps (Kbps is converted).
+* Testbed and profile names: 16 characters at most in the field (it cuts longer names; the
+  library refuses them), 15 for a testbed that will be activated.
+* `set_duration()` is "Fixed time", `set_ramp()` is "Ramp" (Hold is set last: ramp seconds come
+  out of Hold).
+* Tests for controls 5.0.14 removed are skipped with `tests/removed_features.py`'s
+  `removed_in_5014(...)` marker, pending a test-plan decision.
 
 Speaker 1's script style also works unchanged:
 `CreateTestbedPage(page).create_testbed(...)` … `.start_test(duration)`

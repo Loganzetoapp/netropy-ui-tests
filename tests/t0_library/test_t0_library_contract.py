@@ -75,9 +75,12 @@ def test_t0_editor_ports_step_rate_direction(dashboard: Page, draft, api):
     ed.add_stream("UDP")
     ed.set_duration(5)
     ed.save()
-    _, ports = _stored(api, draft)
+    cfg, ports = _stored(api, draft)
     assert sorted(ports) == [1, 2], ports
     assert ports[1].get("rate-mbps") == 500, ports[1]
+    # 5.0.14: direction lives on the stream; tx only -> rx only is one way 1 -> 2.
+    legs = [(d["port-id"], d["peer-port-id"]) for d in cfg["stream"][0]["direction"]]
+    assert legs == [(1, 2)], legs
 
 
 @pytest.mark.hardware_free
@@ -125,8 +128,8 @@ def test_t0_editor_gateway_next_hop(dashboard: Page, draft, api):
     board.create_testbed(draft)
     board.open_editor(draft)
     ed.enable_ports([1, 2])
-    ed.set_port_address(1, "30.20.20.2", 30, dst_ip="40.0.0.12", gateway_ip="30.20.20.1")
-    ed.set_port_address(2, "40.0.0.12", 29, dst_ip="30.20.20.2", gateway_ip="40.0.0.9")
+    ed.set_port_address(1, "30.20.20.2", 30, gateway_ip="30.20.20.1")
+    ed.set_port_address(2, "40.0.0.12", 29, gateway_ip="40.0.0.9")
     ed.add_stream("UDP")
     ed.set_duration(5)
     ed.save()

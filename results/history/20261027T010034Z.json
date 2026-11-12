@@ -1,0 +1,69 @@
+{
+  "run_id": "20261027T010034Z",
+  "run_code": "RUN-213",
+  "timestamp": "2026-10-27T01:00:34Z",
+  "git_sha": "e7c054d",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.212",
+  "target_version": "5.0.14",
+  "duration": 63.778,
+  "tests": [
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_testbed.py::test_t4_create_testbed_adds_card_and_increments_counter[chromium]",
+      "outcome": "pass",
+      "duration": 5.154,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_disabled_until_module_picked[chromium]",
+      "outcome": "pass",
+      "duration": 2.833,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_duplicate_name_is_rejected[chromium]",
+      "outcome": "pass",
+      "duration": 4.166,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 4.487,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_inside_edit_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 4.636,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "fail",
+      "duration": 12.254,
+      "failure_message": "AssertionError: Locator expected to have Value 'T4-Dup-copy'\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 18:01:22 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.34 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime 4h 57m ",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-duplicate-testbed-py-test-t4-duplicate-testbed-creates-card-with-distinct-uid-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "error",
+      "duration": 30.095,
+      "failure_message": "failed on teardown with \"playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".tb-tile\").filter(has=get_by_text(re.compile(r\"^T4\\-Dup(-copy)?$\"))).last.locator(\"[data-tip=\\\"Delete\\\"] button\")\n    - locator resolved to <button>\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n   ",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-duplicate-testbed-py-test-t4-duplicate-testbed-creates-card-with-distinct-uid-chromium/test-failed-1.png",
+      "trace": null
+    }
+  ]
+}

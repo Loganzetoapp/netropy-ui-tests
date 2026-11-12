@@ -9,10 +9,12 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T5-RosterTopology-DeleteMe"
+NAME = "T5-RosterTopo"
 
 
+@removed_in_5014("the Ports step's Roster/Topology view tabs")
 @pytest.mark.hardware_free
 def test_t5_roster_and_topology_views_both_render(dashboard: Page, clean_up):
     page = dashboard

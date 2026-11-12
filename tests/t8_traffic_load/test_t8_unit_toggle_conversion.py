@@ -1,33 +1,27 @@
-"""T8 — Traffic profile unit toggle (%/Gbps/Mbps/bps) converts values.
+"""T8 — Traffic Load "Show load as" (%/Gbps/Mbps) converts values.
 
-Confirmed by exploration: a single 100%-share stream on a 10 Gbps
-line-rate port displays as "10 Gbps" when the unit is switched — the
-value converts rather than resetting/clearing, consistent with every
-other unit toggle already confirmed elsewhere in this suite (T5 line
-rate, T6 network config).
+5.0.14 (probe 2026-10-26): one stream on Auto over a 10 Gbps port shows
+100 (%), 10 as Gbps and 10000 as Mbps. The value converts rather than
+resetting, like the Bandwidth unit in step 1 (T5).
 """
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage
 
-NAME = "T8-UnitToggle-DeleteMe"
+NAME = "T8-UnitToggle"
 
 
 @pytest.mark.hardware_free
 def test_t8_unit_toggle_converts_share_value(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    TestbedEditorPage(page).open_load_profile()
+    ed = DashboardPage(dashboard).open_draft(NAME, ports=(1, 2))
+    ed.add_stream("UDP", both_ways=False)
+    share = ed.stream_share("udp-1")
+    expect(share).to_have_attribute("placeholder", "100")
 
-    share_btn = page.locator('div:has(> span:text-is("udp-1"))').locator(
-        'button[title="Click to edit share"]'
-    )
-    expect(share_btn).to_have_text("100%")
-
-    page.get_by_role("button", name="Gbps", exact=True).click()
-    expect(share_btn).to_have_text("10 Gbps")
-
-    page.get_by_role("button", name="%", exact=True).click()
-    expect(share_btn).to_have_text("100%")
+    ed.show_load_as("Gbps")
+    expect(share).to_have_attribute("placeholder", "10")
+    ed.show_load_as("Mbps")
+    expect(share).to_have_attribute("placeholder", "10000")
+    ed.show_load_as("%")
+    expect(share).to_have_attribute("placeholder", "100")

@@ -11,7 +11,7 @@ from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage
 
-NAME = "T4-Create-DeleteMe"
+NAME = "T4-Create"
 
 
 @pytest.mark.hardware_free
@@ -19,10 +19,7 @@ def test_t4_create_testbed_adds_card_and_increments_counter(dashboard: Page, cle
     page = dashboard
     before = DashboardPage(page).saved_count()
 
-    page.get_by_role("button", name="✚ Create Testbed", exact=True).click()
-    page.get_by_placeholder("e.g. web-perf-01").fill(NAME)
-    page.get_by_role("button", name="Traffic Engine", exact=True).click()
-    page.get_by_role("button", name="Create draft", exact=True).click()
+    DashboardPage(page).create_testbed(NAME)
 
     tile = DashboardPage(page).testbed_entry(NAME)
     expect(tile).to_have_count(1, timeout=10000)

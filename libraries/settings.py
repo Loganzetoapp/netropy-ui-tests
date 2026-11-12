@@ -22,3 +22,5 @@ WAN_BORROW_IDLE_ENGINE = os.environ.get("WAN_BORROW_IDLE_ENGINE", "").lower() in
 # The appliance saves a testbed name longer than this, then permanently
 # 502s on activate for it (project bugs, 2026-09-09).
 MAX_TESTBED_NAME_LEN = 15
+# 5.0.14's Create Testbed name field: maxlength 16, longer input is cut.
+MAX_TESTBED_NAME_FIELD_LEN = 16

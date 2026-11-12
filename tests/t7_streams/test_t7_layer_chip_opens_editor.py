@@ -1,43 +1,37 @@
-"""T7 — Layer chips (Ethernet/IPv4/UDP/Payload) open the stream's layer editor.
+"""T7 — A stream's protocol opens its protocol-stack editor.
 
-Confirmed by exploration: clicking a chip opens `.modal-overlay >
-.modal-box` titled "<stream-name> · <PROTOCOL>", with its own tab strip
-(`.layer-tabs button.layer-tab`, plain buttons — no `role="tab"`, active
-one carries class "on") pre-selecting the tab matching the chip clicked.
-The Ethernet tab shows per-field overrides (Source/Destination MAC,
-placeholder "inherit" — blank means inherit from the port's host); the
-`<label>` elements aren't associated to their `<input>` via for/id, so
-get_by_label() won't find them — scoped by the wrapping `.fg` div
-instead. Only a smoke check that the editor opens to the right tab and
-closes via Done — not a full field-by-field override suite per layer.
+5.0.9 had per-layer chips. 5.0.14 (probe 2026-10-26): the row's
+"Protocol UDP. Edit the protocol stack" button opens the dialog
+"Protocol stack of stream N": a frame layout (Eth / IPv4 / UDP /
+Payload), one button per layer (L2 Ethernet "Source A1 · destination
+B1", L3 IPv4, L4 UDP, Payload), the selected layer's fields, and Done.
+Only a smoke check that it opens on the stream's own hosts and closes.
 """
+import re
+
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage
 
-NAME = "T7-LayerChip-DeleteMe"
+NAME = "T7-LayerChip"
 
 
 @pytest.mark.hardware_free
-def test_t7_ethernet_chip_opens_editor_on_ethernet_tab(dashboard: Page, clean_up):
+def test_t7_protocol_opens_stack_editor(dashboard: Page, clean_up):
     page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    row = TestbedEditorPage(page).stream_rows().first
+    ed = DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
+    ed.add_stream("UDP")
 
-    row.locator('button.layer-chip[data-tip="Edit Ethernet"]').click()
+    ed.stream_button(0, "Protocol").click()
+    stack = page.get_by_role("dialog", name="Protocol stack of stream 1")
+    expect(stack).to_be_visible()
+    layout = stack.get_by_role("group", name=re.compile(r"^Frame layout"))
+    assert [t.split()[0] for t in layout.get_by_role("button").all_inner_texts()] == [
+        "Eth", "IPv4", "UDP", "Payload"
+    ]
+    expect(stack.get_by_role("button", name=re.compile(r"^L2 Ethernet Source A1 · destination B1"))).to_be_visible()
+    expect(stack.get_by_role("button", name=re.compile(r"^L4 UDP Ports 10000 to 20000"))).to_be_visible()
 
-    modal = page.locator(".modal-box")
-    expect(modal).to_be_visible()
-    expect(modal.locator(".modal-title")).to_have_text("udp-1 · UDP")
-    expect(modal.locator("button.layer-tab.on")).to_have_text("Ethernet")
-    expect(modal.get_by_text("overrides", exact=False)).to_be_visible()
-
-    source_mac = modal.locator(".fg", has_text="Source MAC").locator("input")
-    dest_mac = modal.locator(".fg", has_text="Destination MAC").locator("input")
-    expect(source_mac).to_have_attribute("placeholder", "inherit")
-    expect(dest_mac).to_have_attribute("placeholder", "inherit")
-
-    modal.get_by_role("button", name="Done", exact=True).click()
-    expect(modal).to_have_count(0)
+    stack.get_by_role("button", name="Done", exact=True).click()
+    expect(stack).to_be_hidden()

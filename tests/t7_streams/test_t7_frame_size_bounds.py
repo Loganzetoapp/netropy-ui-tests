@@ -1,53 +1,48 @@
 """T7 — Frame size bounds: below 64, above the jumbo max (9216), non-numeric.
 
-Unlike the wizard step-1 Line Rate field (T5) and step-2 IP/MAC fields
-(T6), this field DOES declare real `min="64" max="9216"` attributes —
-but, consistent with the app's general pattern, nothing enforces them:
-values below 64 and above 9216 are both accepted verbatim with no error
-and no clamping on blur. Documented as a gap, not routed around.
-Non-numeric text can't be typed at all (native `<input type="number">`
-behavior, same as T5/T6).
+5.0.9 accepted anything. 5.0.14 (probe 2026-10-26): the field is a text
+box (maxlength 4) whose tooltip says "at least 64 bytes", and it flags
+bad input with aria-invalid: 32 is flagged, "abc" becomes 0 and is
+flagged; 64 and 9216 are fine.
 """
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import DashboardPage, TestbedEditorPage
+from libraries import DashboardPage
 
-NAME = "T7-FrameSizeBounds-DeleteMe"
+NAME = "T7-FrameBounds"
 
 
-@pytest.mark.hardware_free
-def test_t7_frame_size_below_64_accepted_without_clamping(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    frame_input = TestbedEditorPage(page).stream_rows().first.locator("td:nth-child(5) input")
-
-    assert frame_input.get_attribute("min") == "64"
-    frame_input.fill("32")
-    frame_input.press("Tab")
-    expect(frame_input).to_have_value("32")
+def _frame_size(page, value):
+    ed = DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
+    ed.add_stream("UDP")
+    field = ed.stream_frame_size(0)
+    field.fill(value)
+    field.press("Tab")
+    return field
 
 
 @pytest.mark.hardware_free
-def test_t7_frame_size_above_9216_accepted_without_clamping(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    frame_input = TestbedEditorPage(page).stream_rows().first.locator("td:nth-child(5) input")
-
-    assert frame_input.get_attribute("max") == "9216"
-    frame_input.fill("50000")
-    frame_input.press("Tab")
-    expect(frame_input).to_have_value("50000")
+def test_t7_frame_size_below_64_is_flagged(dashboard: Page, clean_up):
+    field = _frame_size(dashboard, "32")
+    expect(field).to_have_attribute("aria-invalid", "true")
 
 
 @pytest.mark.hardware_free
-def test_t7_frame_size_rejects_non_numeric_keystrokes(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    frame_input = TestbedEditorPage(page).stream_rows().first.locator("td:nth-child(5) input")
+def test_t7_frame_size_above_9216_is_flagged(dashboard: Page, clean_up):
+    field = _frame_size(dashboard, "9300")
+    expect(field).to_have_attribute("aria-invalid", "true")
 
-    with pytest.raises(Exception):
-        frame_input.fill("abc")
+
+@pytest.mark.hardware_free
+def test_t7_frame_size_non_numeric_is_flagged(dashboard: Page, clean_up):
+    field = _frame_size(dashboard, "abc")
+    expect(field).to_have_value("0")
+    expect(field).to_have_attribute("aria-invalid", "true")
+
+
+@pytest.mark.hardware_free
+def test_t7_frame_size_jumbo_max_is_accepted(dashboard: Page, clean_up):
+    field = _frame_size(dashboard, "9216")
+    expect(field).to_have_value("9216")
+    expect(field).not_to_have_attribute("aria-invalid", "true")

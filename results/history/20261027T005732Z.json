@@ -1,0 +1,469 @@
+{
+  "run_id": "20261027T005732Z",
+  "run_code": "RUN-212",
+  "timestamp": "2026-10-27T00:57:32Z",
+  "git_sha": "e7c054d",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.212",
+  "target_version": "5.0.14",
+  "duration": 629.701,
+  "tests": [
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_testbed.py::test_t4_create_testbed_adds_card_and_increments_counter[chromium]",
+      "outcome": "error",
+      "duration": 13.201,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:48:33 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.29 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_disabled_until_module_picked[chromium]",
+      "outcome": "pass",
+      "duration": 1.835,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_duplicate_name_is_rejected[chromium]",
+      "outcome": "error",
+      "duration": 13.361,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:48:48 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25.4 % 20 cores \u00b7 load 5.47 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "fail",
+      "duration": 31.694,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".modal-overlay\").get_by_role(\"button\", name=\"Delete\", exact=True)",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-delete-testbed-py-test-t4-delete-from-card-removes-tile-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "error",
+      "duration": 30.131,
+      "failure_message": "failed on teardown with \"playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".tb-tile\").filter(has=get_by_text(\"T4-Delete\", exact=True)).locator(\"[data-tip=\\\"Delete\\\"] button\")\n    - locator resolved to <button>\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>\u2026</d",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-delete-testbed-py-test-t4-delete-from-card-removes-tile-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_inside_edit_removes_tile[chromium]",
+      "outcome": "error",
+      "duration": 11.409,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:50:02 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.35 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-delete-testbed-py-test-t4-delete-from-inside-edit-removes-tile-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "error",
+      "duration": 31.745,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".modal-overlay\").get_by_role(\"button\", name=\"Delete\", exact=True)\"",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-duplicate-testbed-py-test-t4-duplicate-testbed-creates-card-with-distinct-uid-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_export_import_roundtrip.py::test_t4_export_then_import_recreates_equivalent_testbed[chromium]",
+      "outcome": "fail",
+      "duration": 13.454,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:50:47 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.75 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime 4h 47m since Oct 26\n-",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-export-import-roundtrip-py-test-t4-export-then-import-recreates-equivalent-testbed-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_export_import_roundtrip.py::test_t4_export_then_import_recreates_equivalent_testbed[chromium]",
+      "outcome": "error",
+      "duration": 30.11,
+      "failure_message": "failed on teardown with \"playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".tb-tile\").filter(has=get_by_text(\"T4-ExportImport\", exact=True)).locator(\"[data-tip=\\\"Delete\\\"] button\")\n    - locator resolved to <button>\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <di",
+      "screenshot": "artifacts/tests-t4-testbeds-test-t4-export-import-roundtrip-py-test-t4-export-then-import-recreates-equivalent-testbed-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_import_malformed_file.py::test_t4_import_malformed_json_shows_error_no_broken_card[chromium]",
+      "outcome": "pass",
+      "duration": 1.213,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_unit_conversion.py::test_t5_line_rate_unit_dropdown_converts_value[chromium]",
+      "outcome": "error",
+      "duration": 14.393,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:51:33 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.9 % 20 cores \u00b7 load 5.5 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Up",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_zero_clears_on_blur[chromium]",
+      "outcome": "fail",
+      "duration": 32.512,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"tr\").nth(1).locator(\".toggle .track\")",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-zero-clears-on-blur-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_zero_clears_on_blur[chromium]",
+      "outcome": "error",
+      "duration": 10.409,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:52:16 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.42 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-zero-clears-on-blur-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_negative_clears_on_blur[chromium]",
+      "outcome": "error",
+      "duration": 11.288,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:52:27 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.32 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-negative-clears-on-blur-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_no_client_side_upper_bound[chromium]",
+      "outcome": "error",
+      "duration": 11.812,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:52:39 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.9 % 20 cores \u00b7 load 5.27 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upti",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-no-client-side-upper-bound-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_rejects_non_numeric_keystrokes[chromium]",
+      "outcome": "error",
+      "duration": 11.305,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:52:51 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.23 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-rejects-non-numeric-keystrokes-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_network_profile_dropdown.py::test_t5_network_profile_dropdown_default_state[chromium]",
+      "outcome": "error",
+      "duration": 12.928,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:53:04 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.18 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_next_disabled_on_invalid_config.py::test_t5_next_disabled_when_bidirectional_peer_is_none[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port, so 'bidirectional port with no peer' can't be set. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_peer_port_excludes_self.py::test_t5_peer_port_options_exclude_self[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port select (a stream's source/destination hosts replace it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_roster_topology_view_toggle.py::test_t5_roster_and_topology_views_both_render[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Ports step's Roster/Topology view tabs. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_toggle_off_on_retains_config.py::test_t5_toggle_off_then_on_resets_bandwidth[chromium]",
+      "outcome": "error",
+      "duration": 14.283,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:53:18 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 26%\n- text: 26.1 % 20 cores \u00b7 load 5.14 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_use_toggle_controls.py::test_t5_use_toggle_adds_and_removes_row_controls[chromium]",
+      "outcome": "error",
+      "duration": 15.02,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:53:33 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.8 % 20 cores \u00b7 load 5.11 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_cards_table_view_sync.py::test_t6_ip_edited_in_cards_view_appears_in_table_view[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 2's Cards/Table views (one host table now). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_ip_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_mac_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_encap_dropdown.py::test_t6_encap_dropdown_options_render[chromium]",
+      "outcome": "error",
+      "duration": 14.713,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:53:47 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.08 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_gateway_destmac_toggle.py::test_t6_gateway_destmac_toggle_preserves_each_value[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Gateway / Dest MAC next-hop toggle (Gateway is now None / Static / ARP). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_default_32_is_one_host[chromium]",
+      "outcome": "error",
+      "duration": 14.311,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:54:02 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.8 % 20 cores \u00b7 load 5.07 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_31_is_two_hosts[chromium]",
+      "outcome": "error",
+      "duration": 11.794,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:54:13 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.8 % 20 cores \u00b7 load 5.21 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upti",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-host-count-math-py-test-t6-host-count-31-is-two-hosts-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_25_allows_126_hosts[chromium]",
+      "outcome": "error",
+      "duration": 11.313,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:54:25 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.18 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-host-count-math-py-test-t6-host-count-25-allows-126-hosts-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_malformed_source_ip_is_flagged[chromium]",
+      "outcome": "error",
+      "duration": 14.481,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:54:39 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.45 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_out_of_range_octet_is_flagged[chromium]",
+      "outcome": "error",
+      "duration": 11.343,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:54:51 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.38 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-invalid-ip-mac-no-validation-py-test-t6-out-of-range-octet-is-flagged-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_bad_mac_format_is_flagged[chromium]",
+      "outcome": "error",
+      "duration": 11.361,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:55:02 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.48 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-invalid-ip-mac-no-validation-py-test-t6-bad-mac-format-is-flagged-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_defaults_to_one[chromium]",
+      "outcome": "error",
+      "duration": 14.609,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:55:16 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.68 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_changes_range_end_not_host_count[chromium]",
+      "outcome": "error",
+      "duration": 11.378,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:55:28 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.49 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-ip-inc-range-py-test-t6-ip-step-changes-range-end-not-host-count-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_add_stream_names.py::test_t7_add_stream_names_auto_increment[chromium]",
+      "outcome": "error",
+      "duration": 14.684,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:55:43 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.9 % 20 cores \u00b7 load 5.64 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_delete_streams_to_zero.py::test_t7_deleting_all_streams_disables_apply[chromium]",
+      "outcome": "error",
+      "duration": 11.315,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:55:54 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25.1 % 20 cores \u00b7 load 5.54 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upti",
+      "screenshot": "artifacts/tests-t7-streams-test-t7-delete-streams-to-zero-py-test-t7-deleting-all-streams-disables-apply-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_distribute_across_ports.py::test_t7_distribute_across_ports_alternate_vs_sequence[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-stream Interface Port ID and the All Ports / Alternate / Sequence buttons (a stream's source host sets its port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_duplicate_stream.py::test_t7_clone_stream_creates_distinct_named_copy[chromium]",
+      "outcome": "error",
+      "duration": 15.57,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:56:09 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.5 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upti",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_apply_to_all.py::test_t7_frame_size_apply_to_all_then_per_row_edit_sticks[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Streams step's frame size \"Apply to all\". Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_below_64_is_flagged[chromium]",
+      "outcome": "error",
+      "duration": 14.746,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:56:25 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.46 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_above_9216_is_flagged[chromium]",
+      "outcome": "error",
+      "duration": 11.296,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:56:36 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.36 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t7-streams-test-t7-frame-size-bounds-py-test-t7-frame-size-above-9216-is-flagged-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_non_numeric_is_flagged[chromium]",
+      "outcome": "error",
+      "duration": 11.322,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:56:47 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.45 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t7-streams-test-t7-frame-size-bounds-py-test-t7-frame-size-non-numeric-is-flagged-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_jumbo_max_is_accepted[chromium]",
+      "outcome": "error",
+      "duration": 11.54,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:56:59 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.46 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t7-streams-test-t7-frame-size-bounds-py-test-t7-frame-size-jumbo-max-is-accepted-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_layer_chip_opens_editor.py::test_t7_protocol_opens_stack_editor[chromium]",
+      "outcome": "error",
+      "duration": 15.163,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:57:14 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 27%\n- text: 26.8 % 20 cores \u00b7 load 5.44 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_stream_state_toggle.py::test_t7_stream_disabled_state_persists_across_navigation[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the per-stream enabled/disabled STATE pill. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py::test_t8_inline_pencil_click_becomes_editable[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py::test_t8_edit_all_opens_stream_bandwidth_modal[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_per_port_selector.py::test_t8_per_port_selector_shows_that_ports_own_mix[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Traffic profile donut and its per-port selector (shares are listed per port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_ramp_math_and_disabled_state.py::test_t8_ramp_disabled_by_default[chromium]",
+      "outcome": "error",
+      "duration": 11.64,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:57:25 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.9 % 20 cores \u00b7 load 5.37 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upti",
+      "screenshot": "artifacts/tests-t8-traffic-load-test-t8-ramp-math-and-disabled-state-py-test-t8-ramp-disabled-by-default-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_ramp_math_and_disabled_state.py::test_t8_ramp_math_updates_total_run_time[chromium]",
+      "outcome": "error",
+      "duration": 11.446,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:57:37 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.31 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t8-traffic-load-test-t8-ramp-math-and-disabled-state-py-test-t8-ramp-math-updates-total-run-time-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_over_100_warns.py::test_t8_share_over_100_percent_is_clamped[chromium]",
+      "outcome": "error",
+      "duration": 14.803,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:57:52 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.4 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upti",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_rebalances.py::test_t8_stream_mix_splits_evenly_on_add[chromium]",
+      "outcome": "error",
+      "duration": 15.272,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:58:07 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.38 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_rebalances.py::test_t8_editing_one_share_rebalances_the_other[chromium]",
+      "outcome": "error",
+      "duration": 11.325,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:58:18 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.63 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Uptime",
+      "screenshot": "artifacts/tests-t8-traffic-load-test-t8-stream-mix-rebalances-py-test-t8-editing-one-share-rebalances-the-other-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_tx_burst_bandwidth_cap.py::test_t8_tx_burst_defaults_to_max_and_rejects_zero[chromium]",
+      "outcome": "error",
+      "duration": 15.673,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:58:35 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 24.9 % 20 cores \u00b7 load 5.69 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used U",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_tx_burst_bandwidth_cap.py::test_t8_bandwidth_cap_not_yet_configurable[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 4's testbed-wide Bandwidth cap field (per-port Bandwidth in step 1 replaces it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_unit_toggle_conversion.py::test_t8_unit_toggle_converts_share_value[chromium]",
+      "outcome": "error",
+      "duration": 15.564,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G4\n- img\n- text: Oct 26, 2026 17:58:50 PDT\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Model NTG10G4 10G SN TESTDEVICE-NTG10G4-212\n- button \"Copy serial number\":\n  - img\n- text: CPU\n- img: 25%\n- text: 25 % 20 cores \u00b7 load 5.76 Memory\n- img: 52%\n- text: 65.1 / 125.8 GB 52% used Disk\n- img: 1%\n- text: 31 GB free 1% used Upt",
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

@@ -1,44 +1,40 @@
-"""T8 — TX burst and Bandwidth cap fields.
+"""T8 — TX Burst field.
 
-Confirmed by exploration:
-- TX burst (packets) has real `min="1" max="32"` attributes AND, unlike
-  almost every other numeric field tested in this suite (Line Rate,
-  IP/MAC, Frame size), actually enforces its max on blur: typing "100"
-  gets clamped down to "32". Placeholder reads "1 (blank = device
-  default, 32)" — blank means device default.
-- Bandwidth cap (Gbps) is currently disabled entirely, wrapped in a
-  `data-tip="Testbed-wide bandwidth cap is not configurable yet"` — a
-  known not-yet-implemented field, same as the "Connectivity
-  diagnostics" section below it (WORK IN PROGRESS). Not exercised
-  further; just confirmed disabled with its explanatory tooltip rather
-  than silently treated as broken.
+5.0.14 (probe 2026-10-26): "TX Burst in packets, 1 to 32" is a text box
+(maxlength 2) left blank for the device default, shown as placeholder 32,
+with − / + buttons; "+" is disabled at 32. 0 is rejected: the field keeps
+its previous value. 5.0.9's testbed-wide Bandwidth cap (disabled, "not
+configurable yet") is gone; per-port Bandwidth in step 1 caps what each
+port sends.
 """
 import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage, TestbedEditorPage
+from tests.removed_features import removed_in_5014
 
-NAME = "T8-TxBurst-DeleteMe"
+NAME = "T8-TxBurst"
 
 
 @pytest.mark.hardware_free
-def test_t8_tx_burst_clamps_to_declared_max(dashboard: Page, clean_up):
+def test_t8_tx_burst_defaults_to_max_and_rejects_zero(dashboard: Page, clean_up):
     page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    TestbedEditorPage(page).open_load_profile()
+    ed = DashboardPage(page).open_draft(NAME, ports=(1, 2))
+    ed.add_stream("UDP")
+    burst = ed.tx_burst()
+    expect(burst).to_have_value("")
+    expect(burst).to_have_attribute("placeholder", "32")
+    expect(page.get_by_role("button", name="One packet more")).to_be_disabled()
 
-    tx_burst = page.locator('input[max="32"]')
-    assert tx_burst.get_attribute("min") == "1"
-    expect(tx_burst).to_have_attribute(
-        "placeholder", "1 (blank = device default, 32)"
-    )
-
-    tx_burst.fill("100")
-    tx_burst.press("Tab")
-    expect(tx_burst).to_have_value("32")
+    burst.fill("5")
+    burst.press("Tab")
+    expect(burst).to_have_value("5")
+    burst.fill("0")
+    burst.press("Tab")
+    expect(burst).to_have_value("5")
 
 
+@removed_in_5014("step 4's testbed-wide Bandwidth cap field (per-port Bandwidth in step 1 replaces it)")
 @pytest.mark.hardware_free
 def test_t8_bandwidth_cap_not_yet_configurable(dashboard: Page, clean_up):
     page = dashboard
