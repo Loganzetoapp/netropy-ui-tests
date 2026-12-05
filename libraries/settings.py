@@ -18,9 +18,23 @@ WAN_PASS = os.environ.get("WAN_EMULATOR_PASS", "")
 # Let WAN tests borrow an Engine 2 that someone else left configured but
 # idle (no traffic), and put it back after the session (libraries/wan_preflight.py).
 WAN_BORROW_IDLE_ENGINE = os.environ.get("WAN_BORROW_IDLE_ENGINE", "").lower() in ("1", "true", "yes")
+# The bench's cabling: NTG port A -> emulator engine WAN_ENGINE -> NTG port B,
+# with the lower NTG port on the engine's first port (the path's source side).
+# Defaults are the original .212/.213 bench (Engine 2, Ports 3/4); the
+# .131/.132 bench (2026-10-30) is WAN_ENGINE=1, WAN_NTG_PORTS=1,2.
+WAN_ENGINE = int(os.environ.get("WAN_ENGINE") or 2)
+WAN_NTG_PORTS = tuple(sorted(int(p) for p in (os.environ.get("WAN_NTG_PORTS") or "3,4").split(",")))
+# The two ports hardware-free tests build their drafts on (a draft reserves
+# nothing, so any two ports the unit has will do).
+DRAFT_PORTS = tuple(sorted(int(p) for p in (os.environ.get("NTG_DRAFT_PORTS") or "1,2").split(",")))
 
 # The appliance saves a testbed name longer than this, then permanently
 # 502s on activate for it (project bugs, 2026-09-09).
 MAX_TESTBED_NAME_LEN = 15
-# 5.0.14's Create Testbed name field: maxlength 16, longer input is cut.
+# Session Strike tests (tests/t23_session_strike): the Server port and the
+# Client port of the two-port cases; the first is the lone Client of the
+# single-port cases, which connects to SS_TARGET_IP (an external server).
+SS_PORTS = tuple(int(p) for p in (os.environ.get("NTG_SS_PORTS") or "3,4").split(","))
+SS_TARGET_IP = os.environ.get("SS_TARGET_IP") or "10.10.10.100"
+# The Create Testbed name field (since 5.0.14): maxlength 16, longer input is cut.
 MAX_TESTBED_NAME_FIELD_LEN = 16

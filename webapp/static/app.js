@@ -4,6 +4,7 @@
 // testsView: what the Tests tab shows (area cards, one area, or matches).
 const state = {
   catalog: null, liveStatus: {}, livePill: {}, batchRunning: false, selectedTests: new Map(),
+  stopRequested: false, queuedAfter: 0, caseCounts: {},
   testsView: { area: null, query: "", filter: "all" },
   areaLabels: {}, // area id -> "T17 — WAN Bandwidth", for Back's label
 };
@@ -362,10 +363,15 @@ function renderTestRow(test, file) {
         ${renderLastResult(test.last_result)}
         <span class="pill" data-status-for="${escapeAttr(test.nodeid)}"></span>
         ${cases}
+        ${test.param_count !== null && test.param_count !== undefined
+          ? `<button type="button" class="btn-outline cases-btn" aria-expanded="false"
+              data-nodeid="${escapeAttr(test.nodeid)}">Cases</button>`
+          : ""}
         ${test.uses_wan ? `<span class="pill pill-wan">WAN</span>` : ""}
         ${safetyPill(test.safety_marker)}
         <button type="button" class="btn-primary run-btn" data-nodeid="${escapeAttr(test.nodeid)}"
-          data-marker="${test.safety_marker}">Run</button>
+          data-marker="${test.safety_marker}"${isParametrized(test) ? ` data-parametrized="1"` : ""}
+          >${isParametrized(test) ? rowRunLabel(test.nodeid) : "Run"}</button>
       </div>
     </div>`;
 }
@@ -403,14 +409,19 @@ function attachTestsBodyHandlers(body) {
   });
   body.querySelectorAll(".test-row").forEach((row) => {
     row.addEventListener("click", (e) => {
-      if (e.target.closest(".run-btn, .test-select, a")) return;
+      if (e.target.closest(".run-btn, .test-select, .cases-btn, a")) return;
       toggleDetail(row);
     });
   });
   body.querySelectorAll(".run-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      openRunModal(btn.dataset.nodeid, btn.dataset.marker, btn);
+      const ticked = btn.dataset.parametrized ? tickedCases(btn.dataset.nodeid) : [];
+      if (ticked.length) {
+        openRunSelectedModal(ticked, btn.dataset.marker === "stateful" ? ticked.length : 0, btn);
+      } else {
+        openRunModal(btn.dataset.nodeid, btn.dataset.marker, btn, Boolean(btn.dataset.parametrized));
+      }
     });
   });
   body.querySelectorAll(".run-all-btn").forEach((btn) => {
@@ -429,6 +440,12 @@ function attachTestsBodyHandlers(body) {
       }
     });
   });
+  body.querySelectorAll(".cases-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleCases(btn.closest(".test-row"), btn);
+    });
+  });
   body.querySelectorAll(".test-select").forEach((cb) => {
     cb.addEventListener("change", () => {
       const nodeid = cb.dataset.nodeid;
@@ -445,7 +462,30 @@ function attachTestsBodyHandlers(body) {
 // Reflects state.selectedTests onto the selection bar (count text,
 // visibility) — called on every checkbox change so the bar never lags
 // behind what's actually checked.
+// A parametrized test's row Run button runs its ticked cases ("Run 2
+// ticked"), or every case when none is ticked ("Run all"): ticking cases and
+// pressing the row's Run used to run all 70 (2026-11-02).
+function isParametrized(test) {
+  return test.param_count !== null && test.param_count !== undefined;
+}
+
+function tickedCases(nodeid) {
+  return Array.from(state.selectedTests.keys()).filter((k) => k.startsWith(nodeid + "["));
+}
+
+function rowRunLabel(nodeid) {
+  const n = tickedCases(nodeid).length;
+  return n ? `Run ${n} ticked` : "Run all";
+}
+
+function syncRowRunButtons() {
+  document.querySelectorAll(".run-btn[data-parametrized]").forEach((btn) => {
+    btn.textContent = rowRunLabel(btn.dataset.nodeid);
+  });
+}
+
 function updateSelectionBar() {
+  syncRowRunButtons();
   const bar = document.getElementById("selection-bar");
   if (!bar) return;
   const count = state.selectedTests.size;
@@ -459,7 +499,7 @@ function updateSelectionBar() {
 // bar goes away and the next selection starts clean.
 function clearTestSelection() {
   state.selectedTests.clear();
-  document.querySelectorAll(".test-select").forEach((cb) => (cb.checked = false));
+  document.querySelectorAll(".test-select, .case-select").forEach((cb) => (cb.checked = false));
   updateSelectionBar();
 }
 
@@ -474,6 +514,109 @@ function toggleDetail(row) {
   panel.className = "detail-panel";
   panel.textContent = row.dataset.fullDescription;
   row.after(panel);
+}
+
+// --- Cases of a parametrized test -------------------------------------------
+//
+// /api/cases lists them (pytest --collect-only, see webapp/cases.py). Each
+// case is its own nodeid ("...::test_x[chromium-UDP-1500B-1host]"), so a
+// ticked case joins state.selectedTests and "Run selected" runs just it,
+// and live status / dots key on it like on any test.
+
+async function toggleCases(row, btn) {
+  const open = row.parentElement.querySelector(
+    `.cases-panel[data-cases-for="${CSS.escape(btn.dataset.nodeid)}"]`);
+  if (open) {
+    open.remove();
+    btn.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const panel = document.createElement("div");
+  panel.className = "cases-panel";
+  panel.dataset.casesFor = btn.dataset.nodeid;
+  panel.textContent = "Listing the cases…";
+  const next = row.nextElementSibling;
+  (next && next.classList.contains("detail-panel") ? next : row).after(panel);
+  btn.setAttribute("aria-expanded", "true");
+  try {
+    const data = await fetchJSON(`/api/cases?nodeid=${encodeURIComponent(btn.dataset.nodeid)}`);
+    renderCasesPanel(panel, data);
+  } catch (err) {
+    panel.textContent = `Couldn't list the cases: ${err.message}`;
+  }
+}
+
+// "UDP 1500B" = every word; "UDP-1500B or HTTP-1500B" = either side. Case
+// is ignored, like pytest -k.
+function caseMatches(label, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const name = label.toLowerCase();
+  return q.split(/\s+or\s+/).some((part) =>
+    part.split(/\s+and\s+|\s+/).filter(Boolean).every((word) => name.includes(word)));
+}
+
+function renderCasesPanel(panel, data) {
+  panel.innerHTML = `
+    <div class="cases-toolbar">
+      <input type="search" class="filter-input cases-filter" aria-label="Filter the cases"
+        placeholder="Filter, e.g. UDP 1500B 1host  or  UDP-1500B or HTTP-1500B">
+      <span class="cases-count muted-cell"></span>
+      <button type="button" class="btn-outline cases-select-shown">Select shown</button>
+      <button type="button" class="btn-outline cases-unselect">Unselect all</button>
+    </div>
+    <div class="cases-list">
+      ${data.cases.map((c) => renderCaseRow(c, data.marker)).join("")}
+    </div>`;
+  state.caseCounts[data.nodeid] = data.cases.length;
+  const filter = panel.querySelector(".cases-filter");
+  const rows = Array.from(panel.querySelectorAll(".case-row"));
+  const applyFilter = () => {
+    let shown = 0;
+    rows.forEach((r) => {
+      const on = caseMatches(r.dataset.label, filter.value);
+      r.hidden = !on;
+      if (on) shown += 1;
+    });
+    panel.querySelector(".cases-count").textContent = `${shown} of ${rows.length} cases`;
+  };
+  filter.addEventListener("input", applyFilter);
+  applyFilter();
+  const setTicked = (cb, on) => {
+    cb.checked = on;
+    if (on) state.selectedTests.set(cb.dataset.nodeid, cb.dataset.marker);
+    else state.selectedTests.delete(cb.dataset.nodeid);
+  };
+  panel.querySelectorAll(".case-select").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      setTicked(cb, cb.checked);
+      updateSelectionBar();
+    });
+  });
+  panel.querySelector(".cases-select-shown").addEventListener("click", () => {
+    rows.filter((r) => !r.hidden).forEach((r) => setTicked(r.querySelector(".case-select"), true));
+    updateSelectionBar();
+  });
+  panel.querySelector(".cases-unselect").addEventListener("click", () => {
+    rows.forEach((r) => setTicked(r.querySelector(".case-select"), false));
+    updateSelectionBar();
+  });
+  data.cases.forEach((c) => applyLiveStatus(c.nodeid));
+}
+
+function renderCaseRow(c, marker) {
+  const checked = state.selectedTests.has(c.nodeid) ? " checked" : "";
+  return `
+    <label class="case-row" data-label="${escapeAttr(c.label)}">
+      <input type="checkbox" class="case-select" data-nodeid="${escapeAttr(c.nodeid)}"
+        data-marker="${escapeAttr(marker)}"${checked}>
+      ${renderResultDot({ name: c.label, nodeid: c.nodeid, last_result: c.last_result })}
+      <span class="case-name">${escapeHtml(c.label)}</span>
+      <span class="test-row-actions">
+        ${renderLastResult(c.last_result)}
+        <span class="pill" data-status-for="${escapeAttr(c.nodeid)}"></span>
+      </span>
+    </label>`;
 }
 
 // --- Live run status ---------------------------------------------------------
@@ -525,10 +668,12 @@ function dotForStatus(status) {
 // (openRunAllModal — no repeat count, every test runs once, calls
 // runAllInGroup), and "selected" (openRunSelectedModal — repeat count
 // applies to EACH selected test, calls runSelectedTests).
-// Which box a run points at. Presets come from /api/targets (see
-// webapp/targets.py); "Custom…" takes any IP/URL. The choice is remembered
-// per browser so it sticks across runs, and is validated again server-side.
-const TARGET_STORAGE_KEY = "netropy-dash-target";
+// Which box a run points at: "From .env", a saved box (managed from the
+// dialog's "Manage boxes…", stored server-side in webapp/targets.json, each
+// with its WAN emulator pairing), or "Custom…" (any IP/URL; WAN tests skip).
+// The choice is remembered per browser by box id, and validated again
+// server-side.
+const TARGET_STORAGE_KEY = "netropy-dash-target-id";
 const TARGET_CUSTOM_STORAGE_KEY = "netropy-dash-target-custom";
 const CUSTOM_TARGET = "__custom__";
 let targetsInfo = null;
@@ -543,20 +688,38 @@ function writeStored(key, value) {
   try { localStorage.setItem(key, value); } catch { /* private mode etc. */ }
 }
 
-async function populateTargetSelect() {
-  const select = document.getElementById("run-modal-target");
-  if (!targetsInfo) {
-    try {
-      targetsInfo = await fetchJSON("/api/targets");
-    } catch {
-      targetsInfo = { default: "", presets: [] };
-    }
+function hostOf(url) {
+  return (url || "").replace(/^https?:\/\//, "");
+}
+
+// "WAN .132 Engine 1, NTG ports 1,2" or "no WAN emulator".
+function describeWan(box) {
+  return box.wan_url
+    ? `WAN ${hostOf(box.wan_url)} Engine ${box.wan_engine}, NTG ports ${box.wan_ports}`
+    : "no WAN emulator";
+}
+
+function targetChoices() {
+  return [targetsInfo.env, ...targetsInfo.boxes].filter((b) => b && b.url);
+}
+
+async function loadTargets(force = false) {
+  if (targetsInfo && !force) return;
+  try {
+    targetsInfo = await fetchJSON("/api/targets");
+  } catch {
+    targetsInfo = { default: "", env: null, boxes: [] };
   }
+}
+
+async function populateTargetSelect(force = false) {
+  const select = document.getElementById("run-modal-target");
+  await loadTargets(force);
   select.innerHTML = "";
-  for (const preset of targetsInfo.presets) {
+  for (const box of targetChoices()) {
     const opt = document.createElement("option");
-    opt.value = preset.url;
-    opt.textContent = `${preset.label} — ${preset.url.replace(/^https?:\/\//, "")}`;
+    opt.value = box.id;
+    opt.textContent = `${box.label} — ${hostOf(box.url)}`;
     select.appendChild(opt);
   }
   const custom = document.createElement("option");
@@ -566,16 +729,21 @@ async function populateTargetSelect() {
 
   const stored = readStored(TARGET_STORAGE_KEY);
   const known = [...select.options].some((o) => o.value === stored);
-  select.value = known ? stored : targetsInfo.default || select.options[0].value;
+  select.value = known ? stored : select.options[0].value;
   document.getElementById("run-modal-target-custom").value =
     readStored(TARGET_CUSTOM_STORAGE_KEY) || "";
   syncCustomTargetField();
 }
 
 function syncCustomTargetField() {
-  const isCustom = document.getElementById("run-modal-target").value === CUSTOM_TARGET;
+  const value = document.getElementById("run-modal-target").value;
+  const isCustom = value === CUSTOM_TARGET;
   document.getElementById("run-modal-target-custom-field").hidden = !isCustom;
   document.getElementById("run-modal-target-error").hidden = true;
+  const box = targetsInfo && targetChoices().find((b) => b.id === value);
+  document.getElementById("run-modal-target-wan").textContent = isCustom
+    ? "WAN tests skip on a custom address (no emulator). Save it as a box to give it one."
+    : box ? `WAN tests: ${describeWan(box)}${box.wan_url ? "" : " (they skip)"}` : "";
 }
 
 // Returns the chosen target URL, or null after showing an inline error.
@@ -585,7 +753,7 @@ function selectedTargetOrError() {
   const value = document.getElementById("run-modal-target").value;
   if (value !== CUSTOM_TARGET) {
     writeStored(TARGET_STORAGE_KEY, value);
-    return value;
+    return { target_id: value, target_url: null };
   }
   const raw = document.getElementById("run-modal-target-custom").value.trim();
   if (!/^(https?:\/\/)?[A-Za-z0-9.\-]+(:\d{1,5})?\/?$/.test(raw)) {
@@ -598,7 +766,7 @@ function selectedTargetOrError() {
   }
   writeStored(TARGET_STORAGE_KEY, CUSTOM_TARGET);
   writeStored(TARGET_CUSTOM_STORAGE_KEY, raw);
-  return raw;
+  return { target_id: "custom", target_url: raw };
 }
 
 document.getElementById("run-modal-target").addEventListener("change", () => {
@@ -614,19 +782,163 @@ document.getElementById("run-modal-target-custom").addEventListener("keydown", (
   }
 });
 
+// --- Manage boxes ------------------------------------------------------------
+//
+// Add, edit and delete the saved boxes (POST/PUT/DELETE /api/targets).
+// "From .env" is listed but read-only: change it in .env.
+
+let editingBoxId = null;
+
+function boxRow(box, readOnly) {
+  return `
+    <div class="box-row" data-box-id="${escapeAttr(box.id)}">
+      <div class="box-row-text">
+        <div class="box-row-name">${escapeHtml(box.label)}</div>
+        <div class="box-row-meta">NTG ${escapeHtml(hostOf(box.url))} · ${escapeHtml(describeWan(box))}</div>
+      </div>
+      <div class="box-row-actions">
+        ${readOnly
+          ? `<span class="muted-cell">set in .env</span>`
+          : `<button type="button" class="btn-outline box-edit">Edit</button>
+             <button type="button" class="btn-outline box-delete">Delete</button>`}
+      </div>
+    </div>`;
+}
+
+function renderBoxesList() {
+  const list = document.getElementById("boxes-list");
+  list.innerHTML = (targetsInfo.env && targetsInfo.env.url ? boxRow(targetsInfo.env, true) : "") +
+    (targetsInfo.boxes.length
+      ? targetsInfo.boxes.map((b) => boxRow(b, false)).join("")
+      : `<p class="muted-cell">No saved boxes yet.</p>`);
+  list.querySelectorAll(".box-edit").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const box = targetsInfo.boxes.find((b) => b.id === btn.closest(".box-row").dataset.boxId);
+      if (box) fillBoxForm(box);
+    });
+  });
+  list.querySelectorAll(".box-delete").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.closest(".box-row").dataset.boxId;
+      const box = targetsInfo.boxes.find((b) => b.id === id);
+      if (!box || !confirm(`Delete "${box.label}" (${hostOf(box.url)}) from the list?`)) return;
+      try {
+        await fetchJSON(`/api/targets/${encodeURIComponent(id)}`, { method: "DELETE" });
+      } catch (err) {
+        alert(err.message);
+      }
+      if (editingBoxId === id) fillBoxForm(null);
+      await refreshBoxes();
+    });
+  });
+}
+
+function fillBoxForm(box) {
+  editingBoxId = box ? box.id : null;
+  document.getElementById("box-form-title").textContent = box ? `Edit "${box.label}"` : "Add a box";
+  document.getElementById("box-save").textContent = box ? "Save changes" : "Add box";
+  document.getElementById("box-cancel-edit").hidden = !box;
+  document.getElementById("box-label").value = box ? box.label : "";
+  document.getElementById("box-url").value = box ? hostOf(box.url) : "";
+  document.getElementById("box-wan-url").value = box && box.wan_url ? hostOf(box.wan_url) : "";
+  document.getElementById("box-wan-engine").value = box && box.wan_engine ? box.wan_engine : "";
+  document.getElementById("box-wan-ports").value = box && box.wan_ports ? box.wan_ports : "";
+  document.getElementById("box-form-error").hidden = true;
+  syncBoxWanFields();
+  document.getElementById("box-label").focus();
+}
+
+// Engine and ports only mean something with an emulator.
+function syncBoxWanFields() {
+  const hasWan = document.getElementById("box-wan-url").value.trim() !== "";
+  ["box-wan-engine", "box-wan-ports"].forEach((id) => {
+    document.getElementById(id).disabled = !hasWan;
+  });
+}
+
+async function refreshBoxes() {
+  await populateTargetSelect(true);
+  renderBoxesList();
+}
+
+async function openBoxesModal() {
+  await loadTargets(true);
+  renderBoxesList();
+  fillBoxForm(null);
+  document.getElementById("boxes-modal").hidden = false;
+  document.getElementById("box-label").focus();
+}
+
+function closeBoxesModal() {
+  document.getElementById("boxes-modal").hidden = true;
+  document.getElementById("run-modal-manage-boxes").focus();
+}
+
+document.getElementById("run-modal-manage-boxes").addEventListener("click", openBoxesModal);
+document.getElementById("boxes-modal-close").addEventListener("click", closeBoxesModal);
+document.getElementById("boxes-modal").addEventListener("click", (e) => {
+  if (e.target.id === "boxes-modal") closeBoxesModal();
+});
+document.getElementById("box-wan-url").addEventListener("input", syncBoxWanFields);
+document.getElementById("box-cancel-edit").addEventListener("click", () => fillBoxForm(null));
+document.getElementById("box-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const wanUrl = document.getElementById("box-wan-url").value.trim();
+  const engine = parseInt(document.getElementById("box-wan-engine").value, 10);
+  const body = {
+    label: document.getElementById("box-label").value,
+    url: document.getElementById("box-url").value,
+    wan_url: wanUrl || null,
+    wan_engine: wanUrl && Number.isFinite(engine) ? engine : null,
+    wan_ports: wanUrl ? document.getElementById("box-wan-ports").value : null,
+  };
+  const errorEl = document.getElementById("box-form-error");
+  try {
+    const saved = await fetchJSON(
+      editingBoxId ? `/api/targets/${encodeURIComponent(editingBoxId)}` : "/api/targets",
+      { method: editingBoxId ? "PUT" : "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body) });
+    fillBoxForm(null);
+    await refreshBoxes();
+    // A box just added or edited is what you'll want to run against.
+    document.getElementById("run-modal-target").value = saved.id;
+    syncCustomTargetField();
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.hidden = false;
+  }
+});
+
 let modalMode = null;
 let modalNodeid = null;
 let modalGroupNodeids = null;
 let modalTriggerEl = null;
 
-function openRunModal(nodeid, marker, triggerEl) {
+function openRunModal(nodeid, marker, triggerEl, allCases = false) {
   modalMode = "single";
   modalNodeid = nodeid;
   modalTriggerEl = triggerEl || document.activeElement;
-  document.getElementById("run-modal-title").textContent = "Run test";
+  document.getElementById("run-modal-title").textContent = allCases ? "Run every case" : "Run test";
   const warning = document.getElementById("run-modal-warning");
   warning.textContent = "⚠ This generates real network traffic on the lab hardware.";
   warning.hidden = marker !== "stateful";
+  if (allCases) {
+    const say = (count) => {
+      warning.textContent =
+        `⚠ This runs EVERY case of ${nodeid.split("::").pop()}` +
+        `${count ? ` (${count} cases)` : ""}, one after another` +
+        `${marker === "stateful" ? ", each generating real network traffic" : ""}. ` +
+        `To run only some, close this, click "Cases", tick them, then "Run … ticked".`;
+    };
+    say(state.caseCounts[nodeid]);
+    warning.hidden = false;
+    if (!state.caseCounts[nodeid]) {
+      fetchJSON(`/api/cases?nodeid=${encodeURIComponent(nodeid)}`).then((data) => {
+        state.caseCounts[nodeid] = data.cases.length;
+        if (modalNodeid === nodeid) say(data.cases.length);
+      }).catch(() => {});
+    }
+  }
   document.getElementById("run-modal-count-field").hidden = false;
   document.getElementById("run-modal-count-label").textContent = "How many times?";
   document.getElementById("run-modal-confirm").textContent = "Run";
@@ -709,7 +1021,9 @@ document.getElementById("run-modal").addEventListener("click", (e) => {
   if (e.target.id === "run-modal") closeRunModal();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !document.getElementById("run-modal").hidden) closeRunModal();
+  if (e.key !== "Escape") return;
+  if (!document.getElementById("boxes-modal").hidden) closeBoxesModal();
+  else if (!document.getElementById("run-modal").hidden) closeRunModal();
 });
 document.getElementById("run-modal-count").addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
@@ -723,7 +1037,7 @@ document.getElementById("run-modal-confirm").addEventListener("click", async () 
   const target = selectedTargetOrError();
   if (target === null) return;
   runTarget = target;
-  // The modal can now be opened from pages other than Tests (e.g. the
+  // The modal can now be opened from libraries other than Tests (e.g. the
   // run-detail page's "Run again" button) — the live status pill
   // streamRun updates only exists on a Tests-tab row, so jump there first
   // so progress is actually visible. Skipped when already on Tests (the
@@ -786,9 +1100,11 @@ async function startRun(nodeid, repeatCount, headed = false) {
     const { batch_id } = await fetchJSON("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nodeid, repeat_count: repeatCount, headed, target_url: runTarget }),
+      body: JSON.stringify({ nodeid, repeat_count: repeatCount, headed,
+        target_id: runTarget && runTarget.target_id, target_url: runTarget && runTarget.target_url }),
     });
     streamRun(batch_id, nodeid);
+    refreshRunBar();
     return true;
   } catch (err) {
     alert(err.message);
@@ -840,7 +1156,10 @@ function streamRun(batchId, nodeid) {
       // lastRunCode is the most recent iteration's code — for the common
       // repeat_count=1 case that's the only run; for a repeat run it's
       // the last one, which is what "View summary" should point at.
-      setLiveStatus(nodeid, { text: `${payload.passed}/${payload.total} passed`, done: true, runCode: lastRunCode });
+      setLiveStatus(nodeid, payload.stopped
+        ? { text: payload.stopped === "force" ? "force-stopped" : "stopped", cls: "pill-warn",
+            dot: "dot-skip", done: true, runCode: lastRunCode }
+        : { text: `${payload.passed}/${payload.total} passed`, done: true, runCode: lastRunCode });
       source.close();
       finish();
     }
@@ -852,12 +1171,85 @@ function streamRun(batchId, nodeid) {
   };
 }
 
+// --- Run bar: what's running, and Stop ----------------------------------------
+//
+// Polls /api/runs/active, so it also shows (and can stop) a run started from
+// another tab or before a reload. Stop = Ctrl-C to pytest: the test's own
+// cleanup runs (testbed deleted, emulator put back) and nothing queued after
+// it starts. Force stop kills it outright, cleanup and all, for a stop that
+// hangs; the server forces one itself after 3 minutes.
+
+function shortNodeid(nodeid) {
+  return nodeid.split("::").pop().replace("[chromium-", "[").replace("[chromium]", "");
+}
+
+async function refreshRunBar() {
+  const bar = document.getElementById("run-bar");
+  let active = null;
+  try {
+    active = (await fetchJSON("/api/runs/active")).active;
+  } catch (err) {
+    return; // the server is restarting; try again next tick
+  }
+  bar.hidden = !active;
+  if (!active) return;
+  const name = shortNodeid(active.nodeid);
+  const repeat = active.total > 1 ? ` (run ${active.iteration} of ${active.total})` : "";
+  const queued = state.queuedAfter ? ` · ${state.queuedAfter} more queued` : "";
+  const text = document.getElementById("run-bar-text");
+  const stop = document.getElementById("run-stop");
+  const force = document.getElementById("run-force-stop");
+  if (active.stopping === "force") {
+    text.textContent = `Force-stopping ${name}…`;
+  } else if (active.stopping === "graceful") {
+    text.textContent = `Stopping ${name}: cleaning up (deleting its testbed, putting the emulator back)…`;
+  } else {
+    text.textContent = `Running ${name}${repeat}${queued}`;
+  }
+  stop.disabled = Boolean(active.stopping);
+  stop.textContent = active.stopping ? "Stopping…" : "Stop";
+  force.hidden = active.stopping !== "graceful";
+}
+
+async function requestStop(force) {
+  state.stopRequested = true;
+  try {
+    await fetchJSON("/api/runs/stop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ force }),
+    });
+  } catch (err) {
+    // 404: it finished on its own, or a sequence is between tests; either
+    // way nothing more starts now.
+  }
+  refreshRunBar();
+}
+
+function initRunBar() {
+  document.getElementById("run-stop").addEventListener("click", () => requestStop(false));
+  document.getElementById("run-force-stop").addEventListener("click", () => {
+    const ok = confirm(
+      "Force stop kills the test now and skips its cleanup.\n\n" +
+      "Its testbed may stay active on the NTG (holding the ports) and the WAN emulator " +
+      "may keep the test's path. Use it only if Stop is stuck.\n\nForce stop?");
+    if (ok) requestStop(true);
+  });
+  refreshRunBar();
+  setInterval(refreshRunBar, 2000);
+}
+
+initRunBar();
+
 // Shared by runAllInGroup (repeatCount always 1) and runSelectedTests
 // (repeatCount is whatever the "Run selected" modal's count field says) —
 // both are "start each nodeid, wait for it to finish, then start the
 // next" with identical failure handling; only the count differs.
 async function runNodeidsSequentially(nodeids, repeatCount, headed, actionLabel) {
-  for (const nodeid of nodeids) {
+  state.stopRequested = false;
+  for (const [index, nodeid] of nodeids.entries()) {
+    if (state.stopRequested) break; // the Stop button: leave the rest unrun
+    state.queuedAfter = nodeids.length - index - 1;
     const started = await startRun(nodeid, repeatCount, headed);
     if (!started) {
       // startRun already alerted with the specific reason (e.g. a 409
@@ -877,6 +1269,8 @@ async function runNodeidsSequentially(nodeids, repeatCount, headed, actionLabel)
       }, 300);
     });
   }
+  state.queuedAfter = 0;
+  refreshRunBar();
 }
 
 async function runAllInGroup(nodeids, headed = false) {

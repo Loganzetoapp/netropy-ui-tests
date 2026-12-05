@@ -12,5 +12,11 @@ class SystemBadStateError(AssertionError):
 
 class PortsBusyError(RuntimeError):
     """Ports this test needs are held by someone else's testbed. The
-    library never releases them; the `traffic_engine` fixture turns this
+    library never releases them; conftest.py's report hook turns this
     into a skip."""
+
+
+class PortsMissingError(PortsBusyError):
+    """Ports this test needs don't exist on this unit (a test written for
+    Ports 3/4 on a two-port NTG). Skipped the same way: the unit can't run
+    it, which says nothing about the product."""

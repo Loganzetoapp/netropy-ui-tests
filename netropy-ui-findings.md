@@ -40,6 +40,67 @@ to confirm, because each would act on someone else's testbed or on shared hardwa
 4. **WAN emulator .213 Engine Log: "redundant power supply failure"**
    (Oct 06 00:32:49). This is a hardware warning for whoever owns the box.
 
+## Observed 2026-11-11 / 12 (NTG 5.0.16 on .135, WAN emulator 5.1.6 on .136)
+
+The lab unit for this work is now **NTG 192.168.173.135** (build 5.0.16,
+model NTG10G1, **two ports**) cabled through **WAN emulator
+192.168.173.136** (Netropy 10G1, firmware 5.1.6, one engine). `libraries/`
+is the merge of both working copies (see its README). From hardware-free
+runs and probes on throwaway drafts; nothing was started, because both NTG
+ports were held by `admin`'s active testbed `TE-02` throughout.
+
+Still present from 5.0.14 (the same five tests fail on purpose):
+
+1. **Bandwidth takes invalid values without flagging them**: "0", "-5",
+   "15" Gbps on a 10 Gbps link and "abc" stay in the field with no
+   `aria-invalid` and no message (T5 line-rate validation, 4 tests).
+2. **A /25 host count is offered as "/ 128"**, not the 126 usable
+   addresses (T6 host-count math).
+
+New on 5.0.16:
+
+3. **The testbed row's Export / Clone / Delete icon buttons have no
+   accessible name.** Each is a bare `<button>` holding an SVG; the only
+   label is a `data-tip` on its wrapper, and the row's UID is likewise only
+   a tooltip. A screen reader announces three unnamed buttons, and tests
+   have to locate them by `[data-tip="Delete"]`. Worth a `data-testid` or
+   `aria-label` request to the frontend team.
+4. **The Delete and Clone confirms are plain `<div>`s**, not dialogs: no
+   `role="dialog"`, no focus trap, and the confirm renders near the top of
+   the Testbeds card rather than by the row that opened it.
+5. **Clicking an empty Gateway field writes a gateway.** Focusing the
+   field fills in a suggested address (e.g. `10.10.10.1`) and the testbed
+   then saves with that gateway (ARP) although nothing was typed. Same in
+   the Traffic Engine and Session Strike editors. A click that changes the
+   saved config is easy to do by accident.
+6. **Session Strike's Add dialog is titled "Add Streams WIP"**, and a
+   testbed takes exactly one stream: "Add Stream" is disabled once one
+   exists. If one stream per testbed is intended, the plural title and the
+   "WIP" tag are misleading; if not, multi-stream isn't working yet.
+7. **A testbed can't be started while someone else's testbed holds its
+   ports**: the editor shows "In use · TE-02 — This testbed can't activate
+   until it is free" and keeps Start disabled. Sensible, and new: earlier
+   builds offered Start and failed on activation. Hardware-free tests that
+   asserted "Start is enabled on a complete draft" now check that only when
+   the ports are free.
+8. **Tagging gained an "802.1ad" option** between 802.1Q and QinQ (T6
+   updated).
+9. Layout changes the library now follows: the dashboard has only table
+   rows (no card tiles), headings read "Ports N" / "Testbeds N", "New
+   Testbed" replaces "✚ Create Testbed", a new draft opens straight in its
+   editor, and step 4's Run Length and Traffic Load settings are collapsed
+   behind "show the settings" buttons.
+
+WAN emulator .136:
+
+10. **It is on a temporary license that expires 2027-01-02** (51 days from
+    2026-11-12). Every page load opens a "Netropy License Installation"
+    notice over the engine view; the library closes it and never touches
+    "Apply Key". Someone needs to install the license key before then.
+11. Engine 1 had Emulation **on** with both ports' Default Action set to
+    "Default Path" (someone else's setup). WAN tests skip while that is so
+    unless `WAN_BORROW_IDLE_ENGINE=true`, and never while traffic flows.
+
 ## Observed 2026-10-26 (NTG 5.0.14: testbed editor redesign)
 
 NTG .212 is now **build 5.0.14** (read from `/system`), updated without
@@ -3177,3 +3238,27 @@ Action sequence:
 ```
 Screenshot: `webapp-artifacts/100a0f7a-974a-4855-af9b-bdf19533c20c/1/test-failed-1.png`
 Trace: `webapp-artifacts/100a0f7a-974a-4855-af9b-bdf19533c20c/1/trace.zip`
+
+### 2026-11-02 20:29 UTC — tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream
+
+**Status:** pending review
+
+Failure message: failed on setup with "playwright._impl._errors.TargetClosedError: Locator.click: Target page, context or browser has been closed
+Call log:
+waiting for get_by_role("button", name="Sign in")
+  -   locator resolved to &lt;button type="submit" class="btn btn-primary mb-3"&gt;Sign in&lt;/button&gt;
+  - attempting click action
+  -   waiting for element to be visible, enabled and stable
+  -   element is visible, enabled and stable
+  -   scrolling into view if needed
+  -   done scrolling
+  -   performing click acti
+
+Trace summary:
+```
+Action sequence:
+  BrowserContext.newPage({})
+  Page.screenshot({'fullPage': False})
+```
+Screenshot: `webapp-artifacts/82c92982-ab6a-44cb-9f34-acfd9d7a4bea/1/test-failed-1.png`
+Trace: `webapp-artifacts/82c92982-ab6a-44cb-9f34-acfd9d7a4bea/1/trace.zip`

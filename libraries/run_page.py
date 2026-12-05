@@ -4,6 +4,7 @@ from playwright.sync_api import Page, expect
 
 from libraries.base_page import BasePage
 from libraries.errors import SystemBadStateError
+from libraries.stop_request import check_stop
 
 # Shown on Statistics when the testbed is active but nothing is running.
 # 5.0 can accept Start, look live for a while, then fall back to this with
@@ -35,6 +36,7 @@ class RunPage(BasePage):
         idle = self.page.get_by_text(_ARMED_IDLE)
         idle_ms, waited = 0, 0
         while row.count() != 1:
+            check_stop(f"waiting for run #{run_number}")
             if waited >= timeout:
                 raise AssertionError(
                     f"Run #{run_number} was not saved within {timeout // 1000}s. {self.state()}"

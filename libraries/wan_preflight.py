@@ -29,7 +29,7 @@ from libraries.wan_emulator_page import EngineState
 
 # Path names the suite's own tests create (WanPathSpec names).
 # Endpoints (T21) are named after their path, so the same prefixes cover them.
-OUR_PATH_PREFIXES = ("t0-lib-", "t15-", "t16-", "t17-", "t18-", "t19-", "t20-", "t21-")
+OUR_PATH_PREFIXES = ("t0-lib-", "t15-", "t16-", "t17-", "t18-", "t19-", "t20-", "t21-", "t22-", "t23-")
 LEASE_FILE = settings.ROOT / "results" / "wan-engine-borrowed.json"
 # Traffic through the engine is sampled twice this far apart: the
 # emulator's `rate` is a one-second figure.
@@ -72,7 +72,7 @@ class EngineLease:
         emulator.open_engine()
         now = emulator.state()
         if not now.idle:
-            return (f"NOT restored: Engine 2 changed since it was borrowed ({now}); "
+            return (f"NOT restored: {emulator.ENGINE} changed since it was borrowed ({now}); "
                     f"original kept in {self.path}")
         emulator.set_default_actions(self.original.actions)
         emulator.set_emulation(self.original.emulation)
@@ -149,26 +149,26 @@ class WanPreflight:
         self.emulator.open_engine()
         state = self.emulator.state()
         if state.idle:
-            self._note("Engine 2 idle", "ok")
+            self._note(f"{self.emulator.ENGINE} idle", "ok")
             return
         if any(is_ours(label) for label in state.actions.values()):
             self.emulator.make_idle()
-            self._note("Engine 2 idle", f"cleaned up our own leftover {state}")
+            self._note(f"{self.emulator.ENGINE} idle", f"cleaned up our own leftover {state}")
             return
         rate = self._traffic_rate()
         if rate:
-            self._note("Engine 2 idle", f"in use by someone else, traffic flowing ({rate}): skipped")
-            raise PortsBusyError(f"WAN emulator Engine 2 is in use: traffic is flowing through it ({state})")
+            self._note(f"{self.emulator.ENGINE} idle", f"in use by someone else, traffic flowing ({rate}): skipped")
+            raise PortsBusyError(f"WAN emulator {self.emulator.ENGINE} is in use: traffic is flowing through it ({state})")
         if not settings.WAN_BORROW_IDLE_ENGINE:
-            self._note("Engine 2 idle", f"someone else's idle setup {state}: skipped (borrowing off)")
+            self._note(f"{self.emulator.ENGINE} idle", f"someone else's idle setup {state}: skipped (borrowing off)")
             raise PortsBusyError(
-                f"WAN emulator Engine 2 has someone else's setup ({state}) but no traffic. "
+                f"WAN emulator {self.emulator.ENGINE} has someone else's setup ({state}) but no traffic. "
                 "Set WAN_BORROW_IDLE_ENGINE=true in .env to let the tests borrow an idle engine "
                 "and put it back afterwards, or set it to Emulation off + Bypass by hand."
             )
         self.lease.borrow(state)
         self.emulator.make_idle()
-        self._note("Engine 2 idle", f"borrowed someone else's idle setup {state}; restored at session end")
+        self._note(f"{self.emulator.ENGINE} idle", f"borrowed someone else's idle setup {state}; restored at session end")
 
     def _traffic_rate(self) -> int:
         """Frames per second through any of Engine 2's paths (Bypass

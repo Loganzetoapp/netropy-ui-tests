@@ -4,7 +4,7 @@ typed; edits it; builds one from a preset; and creates an endpoint. Paths
 are never applied to traffic (no Default Action, Emulation untouched), so
 this generates nothing and is safe while others run. The endpoint test
 is the exception that needs care: an endpoint redirects matching traffic
-whenever Emulation is on, so it only runs while Engine 2's Emulation is
+whenever Emulation is on, so it only runs while the bench engine's Emulation is
 off."""
 import pytest
 from playwright.sync_api import Page
@@ -91,9 +91,9 @@ def test_t0_wan_endpoint_create_and_delete(wan_page: Page):
     emulator = WanEmulatorPage(wan_page)
     emulator.open_engine()
     if emulator.emulation_on():
-        pytest.skip("Engine 2 Emulation is on: an endpoint would redirect live traffic")
+        pytest.skip(f"{emulator.ENGINE} Emulation is on: an endpoint would redirect live traffic")
     path = WanPathSpec("t0-lib-ep-path")
-    endpoint = EndpointSpec("t0-lib-ep", 3, "udp", path.name, "10.0.0.1")
+    endpoint = EndpointSpec("t0-lib-ep", settings.WAN_NTG_PORTS[0], "udp", path.name, "10.0.0.1")
     with emulator.path_created(path):
         try:
             emulator.open_engine()

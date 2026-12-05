@@ -45,9 +45,13 @@ class RunResult:
 class TrafficEngine:
     """The high-level library: what a traffic test calls."""
 
-    def __init__(self, page: Page, metrics=None):
+    def __init__(self, page: Page, metrics=None, checks=None):
+        """`checks`: what a saved run is held to on the summary sheet;
+        default run_metrics.standard_checks (frames sent and received).
+        Session Strike passes run_metrics.session_strike_checks."""
         self.page = page
         self.metrics = metrics
+        self.checks = checks
         self.dashboard = DashboardPage(page)
         self.editor = TestbedEditorPage(page)
         self.runs = RunPage(page)
@@ -66,28 +70,26 @@ class TrafficEngine:
 
     def configure(self, spec: TestbedSpec) -> None:
         ed = self.editor
-        ed._directions.clear()
-        ed._peers.clear()
         ed.open_step(1)
         for n in spec.port_numbers:
             ed.set_port_enabled(n, True)
         for n, p in spec.ports.items():
-            if p.direction != "bidirectional":
-                ed.set_direction(n, p.direction)
             if p.peer is not None:
                 ed.set_peer(n, p.peer)
             if p.rate is not None:
                 ed.set_line_rate(n, p.rate, p.unit)
         for n, p in spec.ports.items():
-            # 5.0.14: a stream addresses its destination host; there is no
-            # separate destination IP to point anywhere else.
+            # A stream addresses its destination host; there is no separate
+            # destination IP to point anywhere else (since 5.0.14).
             others = {q.ip for m, q in spec.ports.items() if m != n}
             assert not p.dst_ip or p.dst_ip in others, (
-                f"Port {n}: dst_ip {p.dst_ip} is no other port's IP; since 5.0.14 a stream "
-                "can only address a host in the testbed"
+                f"Port {n}: dst_ip {p.dst_ip} is no other port's IP; a stream can only "
+                "address a host in the testbed"
             )
             if p.ip:
                 ed.set_port_address(n, p.ip, p.cidr or 32, gateway_ip=p.gateway_ip)
+                if p.hosts != 1:
+                    ed.set_host_count(n, p.hosts)
         for s in spec.streams:
             ed.add_stream(s.protocol, quantity=s.quantity, name=s.name)
         if spec.frame_size:
@@ -95,6 +97,8 @@ class TrafficEngine:
         for i, s in enumerate(self._expanded_streams(spec)):
             if s.frame_size:
                 ed.set_stream_frame_size(i, s.frame_size)
+            if s.direction != "bidirectional":
+                ed.set_stream_direction(i, s.direction)
         if spec.ramp:
             ed.set_ramp(*spec.ramp)
         else:
@@ -107,10 +111,11 @@ class TrafficEngine:
                 yield s
 
     # --- run ----------------------------------------------------------
-    def start(self, name: str) -> None:
-        """Start from the editor; on failure decide system vs test failure."""
+    def start(self, name: str, attempts: int = 1) -> None:
+        """Start from the editor (retrying a rejected start up to `attempts`
+        times); on failure decide system vs test failure."""
         try:
-            self.editor.start()
+            self.editor.start(attempts=attempts)
         except Exception as exc:
             self.health.diagnose_failed_start(name, exc)
 
@@ -167,8 +172,9 @@ class TrafficEngine:
             })
         digest, saved, config = capture_ntg_run(api, name, run_id)
         self.metrics.add_run(label, ntg=digest, series={"ntg": saved.get("sample"), "ntg-config": config})
-        standard_checks(self.metrics, label, digest, expected_seconds=expected_seconds,
-                        expect_traffic=expect_traffic, expect_loss=expect_loss)
+        (self.checks or standard_checks)(self.metrics, label, digest,
+                                         expected_seconds=expected_seconds,
+                                         expect_traffic=expect_traffic, expect_loss=expect_loss)
         return digest, saved.get("sample")
 
     # --- teardown -----------------------------------------------------

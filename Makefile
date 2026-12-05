@@ -1,4 +1,4 @@
-.PHONY: setup report run-dashboard
+.PHONY: setup report excel excel-email run-dashboard
 
 # One-time setup on a new machine: venv, Python deps, the Chromium browser
 # Playwright drives, and a starter .env. Safe to re-run.
@@ -11,6 +11,15 @@ setup:
 # e.g. after `git pull` brings in new history/*.json from someone else.
 report:
 	python scripts/build_report.py
+
+# Excel sheet of the latest session's traffic runs (rate, frame size,
+# frames, loss, delay, PASS/FAIL each) -> results/excel/<session>.xlsx.
+# excel-email also sends it to REPORT_EMAIL_TO from .env.
+excel:
+	python scripts/excel_report.py
+
+excel-email:
+	python scripts/excel_report.py --email
 
 # Launch the local test-runner web app. Must be -m (module), not a direct
 # script path — webapp/app.py does `from webapp.catalog import ...`,

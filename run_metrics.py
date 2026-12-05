@@ -30,6 +30,12 @@ _SUMMARY_KEYS = (
     "tx-rate", "rx-rate", "tx-frames", "rx-frames", "loss-frames", "loss-pct",
     "avg-latency", "min-latency", "max-latency", "avg-jitter", "max-jitter", "duration",
 )
+# Session Strike's connection rollup in a saved run's summary (client side,
+# and again under "server" when the server parts published one).
+_SS_SUMMARY_KEYS = (
+    "connections-total", "connections-completed", "connections-failed", "connection-error-pct",
+    "connections-peak", "avg-cps",
+)
 _DIRECTION_KEYS = (
     "from-port", "to-port", "tx-frames", "rx-frames", "dropped", "loss-pct",
     "avg-latency", "min-latency", "max-latency", "avg-jitter",
@@ -66,13 +72,17 @@ def ntg_run_digest(run: dict) -> dict:
         for flow in run.get("flow") or []
     ]
     directions = [d for flow in flows for d in flow["direction"]]
+    saved_summary = run.get("summary") or {}
+    summary = _pick(saved_summary, _SUMMARY_KEYS + _SS_SUMMARY_KEYS)
+    if isinstance(saved_summary.get("server"), dict):
+        summary["server"] = _pick(saved_summary["server"], _SS_SUMMARY_KEYS)
     return {
         "run-id": run.get("run-id"),
         "number": run.get("number"),
         "end-reason": run.get("end-reason"),
         "tail-not-settled": run.get("tail-not-settled"),
         "stages": run.get("stages"),
-        "summary": _pick(run.get("summary") or {}, _SUMMARY_KEYS),
+        "summary": summary,
         "port": [_pick(p, _PORT_KEYS) for p in run.get("port") or []],
         "direction": directions,
         "flow": flows,
@@ -126,6 +136,29 @@ def standard_checks(metrics, label: str, digest: dict, expected_seconds: float =
             metrics.check(f"{label}: NTG Port {port['port-id']} avg TX = configured rate",
                           expected=rate, measured=actual[port["port-id"]], tolerance=rate * 0.15,
                           unit="Mbps", enforced=False)
+    if expected_seconds:
+        metrics.check(f"{label}: run length", expected=expected_seconds,
+                      measured=_run_length(digest), tolerance=3, unit="s", enforced=False)
+
+
+def session_strike_checks(metrics, label: str, digest: dict, expected_seconds: float = None,
+                          expect_traffic: bool = True, expect_loss: bool = False) -> None:
+    """standard_checks' counterpart for a Session Strike run, whose summary
+    counts connections, not frames (field names from the Controller's
+    /runs schema, 5.0.16).
+
+    Enforced (unless `expect_traffic` is off, for a client whose server may
+    not answer): the client opened connections. Recorded only, until a
+    PASS/FAIL threshold is agreed: failed connections, the connection error
+    %, and the run's length. `expect_loss` is accepted so both check
+    functions take the same arguments."""
+    s = digest.get("summary") or {}
+    metrics.at_least(f"{label}: connections opened", minimum=1, measured=s.get("connections-total"),
+                     unit="connections", enforced=expect_traffic)
+    metrics.check(f"{label}: connections failed", expected=0, measured=s.get("connections-failed"),
+                  unit="connections", enforced=False)
+    metrics.check(f"{label}: connection error %", expected=0.0,
+                  measured=s.get("connection-error-pct"), tolerance=0.01, unit="%", enforced=False)
     if expected_seconds:
         metrics.check(f"{label}: run length", expected=expected_seconds,
                       measured=_run_length(digest), tolerance=3, unit="s", enforced=False)

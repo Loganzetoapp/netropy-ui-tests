@@ -1,0 +1,36 @@
+{
+  "boxes": [
+    {
+      "id": "ntg-212",
+      "label": "NTG lab unit",
+      "url": "http://192.168.173.212",
+      "wan_url": null,
+      "wan_engine": null,
+      "wan_ports": null
+    },
+    {
+      "id": "ntg-111",
+      "label": "Legacy NTG 4.0 VM",
+      "url": "http://192.168.173.111:8080",
+      "wan_url": null,
+      "wan_engine": null,
+      "wan_ports": null
+    },
+    {
+      "id": "ea71133c",
+      "label": "WAN to NTG",
+      "url": "http://192.168.173.131",
+      "wan_url": "http://192.168.173.132",
+      "wan_engine": 1,
+      "wan_ports": "1,2"
+    },
+    {
+      "id": "ntg-135",
+      "label": "NTG .135 via WAN .136",
+      "url": "http://192.168.173.135",
+      "wan_url": "http://192.168.173.136",
+      "wan_engine": 1,
+      "wan_ports": "1,2"
+    }
+  ]
+}

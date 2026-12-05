@@ -39,6 +39,7 @@ from libraries.dashboard_page import DashboardPage
 from libraries.errors import PortsBusyError, SystemBadStateError  # noqa: F401  (re-exported)
 from libraries.login_page import LoginPage
 from libraries.run_page import RunPage
+from libraries.stop_request import stop_requested
 from libraries.testbed_editor_page import START_POPUP_TITLE, TestbedEditorPage  # noqa: F401
 from libraries.unit_health import UnitHealth
 
@@ -162,10 +163,12 @@ def page(browser, auth_state, request, pytestconfig) -> Page:
         f"window.sessionStorage.setItem({json.dumps(key)}, {json.dumps(value)});"
         for key, value in session_storage.items()
     )
-    # NTG 5.0 defaults the Testbeds section to table view; every helper in
-    # this suite scopes to card tiles (.tb-tile). Pin the user's own view
-    # preference to cards — only when unset, so a test that flips the
+    # NTG 5.0-5.0.15 default the Testbeds section to table view while the
+    # card tiles (.tb-tile) are what tests have scoped to. Pin the user's own
+    # view preference to cards — only when unset, so a test that flips the
     # Card/Table toggle mid-test isn't reverted on its next navigation.
+    # 5.0.16 has only the table and ignores this; DashboardPage.testbed_entry
+    # matches either.
     init_script += (
         "try{if(!localStorage.getItem('tgen-tb-view'))"
         "localStorage.setItem('tgen-tb-view','cards')}catch(e){}"
@@ -235,7 +238,7 @@ def page(browser, auth_state, request, pytestconfig) -> Page:
 def dashboard(page: Page) -> Page:
     """A page already sitting on the dashboard."""
     page.goto("/")
-    expect(page.get_by_text("Port Status")).to_be_visible()
+    expect(DashboardPage.loaded_marker(page)).to_be_visible()
     wait_for_testbeds_loaded(page)
     return page
 
@@ -273,7 +276,7 @@ def wan_engine_lease(browser):
     try:
         emulator = WanEmulatorPage(context.new_page())
         emulator.login()
-        print(f"\nWAN emulator Engine 2: {lease.restore(emulator)}")
+        print(f"\nWAN emulator {emulator.ENGINE}: {lease.restore(emulator)}")
     finally:
         context.close()
 
@@ -348,6 +351,15 @@ def wait_for_testbeds_loaded(page: Page) -> None:
     DashboardPage(page).wait_loaded()
 
 
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    """Stop pressed on the web dashboard (libraries/stop_request.py): start no
+    further test. The session ends normally from here, so session-scoped
+    fixtures still tear down (a borrowed WAN engine is handed back)."""
+    if stop_requested():
+        pytest.exit("Stopped from the dashboard", returncode=2)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     """Expose each phase's report as item.rep_<phase> (the page fixture's
@@ -388,6 +400,8 @@ def pytest_sessionfinish(session, exitstatus):
     fact, not part of the suite itself. See scripts/collect_run.py and
     scripts/build_report.py for the real logic.
     """
+    if session.config.getoption("collectonly", default=False):
+        return  # listing tests (e.g. the web dashboard's case list) isn't a run
     try:
         from scripts import build_report, collect_run
 

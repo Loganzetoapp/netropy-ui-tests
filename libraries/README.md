@@ -6,14 +6,74 @@ every test picks it up.
 
 ## Add a traffic test (the usual case)
 
+Use `CreateTestbedPage` (decided 2026-10-23):
+
+```python
+import pytest
+from playwright.sync_api import Page
+from libraries import CreateTestbedPage
+
+@pytest.mark.stateful
+def test_t10_my_scenario(dashboard: Page, run_metrics):
+    tb = CreateTestbedPage(dashboard, metrics=run_metrics)
+    name, ports = "TE-MyCase", (1, 2)                         # name <= 15 chars
+    try:
+        tb.create_testbed(name, ports)
+        tb.ensure_ports_reserved(ports)                       # free or ours, never stolen
+        tb.edit_testbed(name)
+        tb.port_config(ports)                                 # turns the ports on
+        tb.port_line_rate_config(ports, {1: "1", 2: "1"})     # Gbps unless unit=
+        tb.network_config(ports, {
+            1: {"ip": "30.20.20.2", "mask": "30"},
+            2: {"ip": "40.0.0.12", "mask": "29", "hosts": 4},  # 4 hosts from .12 (default 1)
+        })
+        tb.stream_config((
+            {"protocol": "UDP", "name": "udp-both", "frame_size": 1500},           # both ways (default)
+            {"protocol": "TCP", "name": "tcp-1to2", "frame_size": 512, "direction": "1->2"},
+        ))
+        tb.load_profile_config(10)
+        tb.start_test(10)              # retries a rejected start (attempts=5), then waits for the run
+    finally:
+        tb.cleanup_testbed(name, ports)
+```
+
+**Direction is per stream (since 5.0.14).** Ports no longer have a direction or a peer. A stream's
+`"direction"` is `"bidirectional"` (the default: both ends send to each other) or
+`"<from>-><to>"`, e.g. `"1->2"`: only Port 1 sends, to Port 2. A stream runs between the
+first two ports' hosts, so each port's destination is the other port; `"destination_ip"` in
+`network_config` is accepted from older scripts when it is the other port's IP and raises
+otherwise (a stream can only address a host in the testbed). `port_config(ports, {...})` with
+every port `"bidirectional"` still works; a per-port `"tx only"` / `"rx only"` raises and says
+to use the stream's `"direction"`. With `TestbedSpec`, the same field is
+`StreamSpec("UDP", direction="1->2")`. With more than two ports, or to choose the route as a
+stream is added, `TestbedEditorPage.add_stream(protocol, source=3, destination=1, both_ways=False)`
+picks the ports in the Add streams dialog.
+
+Other editor facts since 5.0.14: prefixes go from /16 to /32; bandwidth units are Gbps / Mbps /
+bps (Kbps is converted); a testbed or profile name is 16 characters at most in the field (15
+for a testbed that will be activated: longer saves but 502s on activate); `set_duration()` is
+"Fixed time" and `set_ramp()` is "Ramp" (Hold is set last, ramp seconds come out of Hold).
+Tests for controls 5.0.14 removed are skipped with `tests/removed_features.py`'s
+`removed_in_5014(...)` marker, pending a test-plan decision.
+
+`start_test()` fails unless the saved run's verdict is pass **and** frames were sent and
+received, and it records the run on the **summary sheet**. More examples:
+`tests/t10_t12_lifecycle/test_t10_facade_examples.py`. If `CreateTestbedPage` lacks an action,
+add it there, built on the modules below.
+
+### Underneath: `traffic_engine` and `TestbedSpec`
+
+`CreateTestbedPage` drives these. Existing tests use them directly, and scenarios that act
+mid-run still need them:
+
 ```python
 import pytest
 from libraries import PortSpec, StreamSpec, TestbedSpec
 
 SPEC = TestbedSpec(
     ports={3: PortSpec(rate=1, ip="10.0.30.1", cidr=29),       # rate in Gbps unless unit=
-           4: PortSpec(rate=1, ip="10.0.30.2", cidr=29)},      # streams go to the other port's host
-    streams=[StreamSpec("UDP", frame_size=1500)],             # Add streams catalog name
+           4: PortSpec(rate=1, ip="10.0.30.2", cidr=29)},      # dst_ip defaults to the peer's ip
+    streams=[StreamSpec("UDP", frame_size=1500)],             # direction="1->2" for one way
     duration_s=30,                                            # or ramp=(up, hold, down)
 )
 
@@ -33,24 +93,52 @@ When a scenario needs to act mid-run (stop, edit, clone, ...), use the pieces di
 `traffic_engine.create(name, spec)`, `.start(name)`, `traffic_engine.dashboard.*`, then
 `traffic_engine.result(name, row)` to record the run. See `tests/t10_t12_lifecycle/`.
 
-### Since NTG 5.0.14 (editor redesign, 2026-10-26)
+## Add a Session Strike test
 
-* Port **direction** and **peer** belong to each stream now, not the port. `PortSpec(direction=
-  "tx only")` / `set_direction()` / `set_peer()` still work: they decide which way the streams
-  added afterwards run (`stream_route()`), and both ports bidirectional means "both ways".
-* A stream addresses its destination host, so there is no separate destination IP:
-  `PortSpec.dst_ip` must be the peer's `ip` (or left out). Gateways stay per port (`gateway_ip`).
-* Prefixes go from /16 to /32. Bandwidth units are Gbps / Mbps / bps (Kbps is converted).
-* Testbed and profile names: 16 characters at most in the field (it cuts longer names; the
-  library refuses them), 15 for a testbed that will be activated.
-* `set_duration()` is "Fixed time", `set_ramp()` is "Ramp" (Hold is set last: ramp seconds come
-  out of Hold).
-* Tests for controls 5.0.14 removed are skipped with `tests/removed_features.py`'s
-  `removed_in_5014(...)` marker, pending a test-plan decision.
+Session Strike is the stateful L7 module: a **Client** port opens connections to a **Server**
+port, one stream (HTTP, HTTPS, FTP, SMTP or QUIC) per testbed. `CreateSessionStrikeTestbedPage`
+mirrors `CreateTestbedPage`, with the method names of the 3.5.15 Session Strike scripts:
 
-Speaker 1's script style also works unchanged:
-`CreateTestbedPage(page).create_testbed(...)` … `.start_test(duration)`
-(`tests/t10_t12_lifecycle/test_t10_facade_examples.py`).
+```python
+import pytest
+from playwright.sync_api import Page
+from libraries import CreateSessionStrikeTestbedPage
+
+@pytest.mark.stateful
+def test_t23_my_case(dashboard: Page, run_metrics):
+    ss = CreateSessionStrikeTestbedPage(dashboard, metrics=run_metrics)
+    name, ports = "SS-MyCase", (3, 4)                         # name <= 15 chars
+    try:
+        ss.create_testbed(name, ports)
+        ss.ensure_ports_reserved(ports)                       # free or ours, never stolen
+        ss.edit_testbed(name)
+        ss.configure_ports({3: "Server", 4: "Client"})        # one or two ports
+        ss.port_network({3: {"ip": "10.10.10.10", "mask": "29"},      # /25 to /32
+                         4: {"ip": "10.10.10.11", "mask": "29"}})     # "gateway_ip" optional
+        ss.stream_config("HTTP", {"concurrent": 10, "file_size": 1500, "method": "GET"})
+        ss.load_profile(50)
+        ss.start_test()                # waits for the saved run; pass + connections opened
+    finally:
+        ss.cleanup_testbed(name, ports)
+```
+
+* **One port alone** is a Client that connects to the stream option `"target_ip"` (an external
+  server), or a Server that only listens. Two ports are always one Client and one Server.
+* **Stream options** (`SessionStrikeEditorPage.STREAM_OPTIONS`): `concurrent`, `max_requests`,
+  `file_size` + `size_unit`, `randomize` everywhere; `method` and `path` on HTTP / HTTPS / FTP;
+  `keep_alive` on HTTP / HTTPS; `certificate`, `key`, `tls` on HTTPS; `user`, `password` on FTP;
+  `ehlo`, `mail_from`, `rcpt_to`, `hostname` on SMTP; `target_ip` with a lone Client port. `port`,
+  `vhosts`, `think_ms`, `ramp_ms`, `delay_ms` sit behind the editor's Advanced switch, which the
+  library turns on for them and puts back. An option the stream has no field for raises.
+* **The summary sheet** holds a Session Strike run to `run_metrics.session_strike_checks`:
+  connections were opened (enforced); failed connections, connection error % and run length are
+  recorded until a threshold is agreed. Pass `expect_traffic=False` to `start_test()` for a
+  Client whose server may not answer.
+* Through the WAN emulator: wrap `start_test()` in `WanEmulatorPage.applied(path)` after
+  `WanPreflight`, as `tests/t23_session_strike/test_t23_ss_wan.py` does.
+
+The cases live in `tests/t23_session_strike/cases.py`; `pytest tests/t0_library -k ss` checks
+every Session Strike library method against the real editor, hardware-free.
 
 ## Add a WAN emulator test
 
@@ -105,9 +193,10 @@ Each kind of impairment has a check:
 | `check_preset(run, baseline, path)` | below the preset's caps: its mean delay and loss, frame for frame with the emulator, full rate |
 | `check_per_stream(run, baseline, routes)` | each stream's latency and loss show only its own path; the emulator carried it on that path |
 
-Before a test's first run, `wan_preflight.py` checks and sets up the bench: NTG healthy, Ports 3/4
-free (or ours), their links up (it waits out a flap) at a speed that covers the spec, Engine 2 idle
-(our own leftovers are cleaned up), and no leftover endpoints or paths of ours. Someone else's Engine 2 setup is
+Before a test's first run, `wan_preflight.py` checks and sets up the bench: NTG healthy, the bench's
+NTG ports (`WAN_NTG_PORTS`) free (or ours), their links up (it waits out a flap) at a speed that
+covers the spec, the bench engine (`WAN_ENGINE`) idle (our own leftovers are cleaned up), and no
+leftover endpoints or paths of ours. Someone else's engine setup is
 never overwritten while traffic flows through it; when it's idle, tests skip unless `.env` has
 `WAN_BORROW_IDLE_ENGINE=true`, in which case it's borrowed and put back at session end. Results go on
 the summary sheet as `preflight`.
@@ -123,8 +212,9 @@ method on `WanBench`.
 | Module | What it covers |
 |---|---|
 | `login_page.py` | sign-in (credentials from `.env`) |
-| `dashboard_page.py` | Port Status, port ownership (Controller API; a port is ours only if our own testbed holds it, since the login is shared), testbed tiles: create, edit, start/stop, clone, reports, remove |
-| `testbed_editor_page.py` | editor steps 1–4 and the bottom bar (Save / Start) |
+| `dashboard_page.py` | Ports, port ownership (Controller API; a port is ours only if our own testbed holds it, since the login is shared), testbeds (table rows since 5.0.16): create for a module, edit, start/stop, clone, reports, remove; Network Profiles: export, import, remove |
+| `testbed_editor_page.py` | `EditorBar` (the steps and the bottom bar, Save / Start, every module's editor shares) and `TestbedEditorPage`, the Traffic Engine editor's steps 1–4 |
+| `session_strike_editor_page.py` | `SessionStrikeEditorPage`: ports and roles, addresses, the stream and its options, run length |
 | `run_page.py` | Statistics: wait for the saved run, verdict, pass criteria (the ⚙ popover), exports, delete run |
 | `unit_health.py` | crash detection: UI top bar + Controller health and datapath state |
 | `traffic_engine.py` | `TestbedSpec` → checked, recorded run |
@@ -133,8 +223,11 @@ method on `WanBench`.
 | `wan_path_spec.py` | `WanPathSpec` / `Impairment`: a path's config block, per direction; checks the box's stored path against it and reads a stored path (a preset) back into a spec. `EndpointSpec` for per-stream routing |
 | `wan_bench.py` | `WanBench` (the `wan_bench` fixture): NTG Port 3 → Engine 2 → Port 4. Baseline vs impaired runs (also: edited mid-run, routed per stream, from a preset), both boxes' counters on the summary sheet, a check per impairment |
 | `wan_preflight.py` | pre-run checks and set-up for the bench; `EngineLease` borrows an idle Engine 2 (opt-in) and puts it back |
-| `create_TE_testbed_page.py` | Speaker 1's `CreateTestbedPage` API on top of the above |
-| `settings.py`, `errors.py` | `.env` targets; `SystemBadStateError`, `PortsBusyError` |
+| `testbed_facade.py` | `TestbedFacade`: what the two script-style APIs share (create, port checks, clean-up, `start_test`) |
+| `create_TE_testbed_page.py` | `CreateTestbedPage`, the API for new Traffic Engine tests, built on the above |
+| `create_SS_testbed_page.py` | `CreateSessionStrikeTestbedPage`, the same for Session Strike |
+| `stop_request.py` | Stop pressed on the web dashboard: checked between tests and in the library's long waits |
+| `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` |
 
 ## Rules
 - Selectors only here. Role-based and scoped to a row, tile or modal. No `nth()` on lists of

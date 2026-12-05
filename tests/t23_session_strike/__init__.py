@@ -1,0 +1,1 @@
+"""Session Strike: stateful L7 client/server testbeds (HTTP, HTTPS, FTP, SMTP, QUIC) built with CreateSessionStrikeTestbedPage. Two ports (Client and Server), one Client port against an external server, and two ports through the WAN emulator."""

@@ -10,6 +10,7 @@ import json
 import os
 import queue
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -21,6 +22,8 @@ from typing import Optional
 from webapp import failure_review
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+_OUTCOME_RANK = {"error": 3, "fail": 2, "pass": 1, "skip": 0}
 
 _OUTCOME_TO_STATUS = {
     "pass": "passed",
@@ -45,10 +48,32 @@ class BatchCompleteEvent:
     batch_id: str
     passed: int
     total: int
+    stopped: Optional[str] = None  # STOP_GRACEFUL / STOP_FORCE when Stop ended the batch
 
 
 class AlreadyRunningError(Exception):
     pass
+
+
+# Stop (see TestRunner.stop). Graceful = the batch's stop file
+# (libraries/stop_request.py): pytest starts no further test, and a test waiting
+# for its run fails at its next check, so its finally blocks and fixture
+# teardowns run (testbed deleted, emulator path removed, a borrowed engine
+# handed back). Not Ctrl-C: that lands inside a Playwright call and leaves
+# the cleanup hanging (seen 2026-11-02). Force = kill pytest and everything
+# it started, now: nothing gets cleaned up.
+STOP_GRACEFUL = "graceful"
+STOP_FORCE = "force"
+# How long a graceful stop may take before the runner forces it anyway: the
+# test may be inside one UI wait (up to 90 s) before its next check, then
+# cleanup deletes a testbed and restores the emulator (about a minute).
+GRACEFUL_STOP_TIMEOUT_S = 300
+_STOPPED_DETAIL = {
+    STOP_GRACEFUL: "Stopped from the dashboard. The test's cleanup ran (testbed deleted, "
+                   "emulator put back); anything after this was not run.",
+    STOP_FORCE: "Force-stopped from the dashboard: cleanup was skipped. Check the NTG for a "
+                "leftover testbed holding ports and the WAN emulator for a leftover path.",
+}
 
 
 @dataclass
@@ -59,8 +84,30 @@ class _Batch:
     repeat_count: int
     headed: bool = False
     target_url: Optional[str] = None
+    timeout_s: int = 600
+    # More environment for its pytests: the chosen box's WAN emulator
+    # pairing (webapp/targets.py run_env).
+    extra_env: dict = field(default_factory=dict)
     events: "queue.Queue" = field(default_factory=queue.Queue)
     done: bool = False
+    iteration: int = 0
+    proc: Optional[subprocess.Popen] = None  # the running pytest (real runs only)
+    stopping: Optional[str] = None  # STOP_GRACEFUL / STOP_FORCE once Stop was pressed
+    stop_file: Optional[Path] = None  # NETROPY_STOP_FILE for this batch's pytests
+
+    def request_stop(self) -> None:
+        if self.stop_file is not None:
+            self.stop_file.parent.mkdir(parents=True, exist_ok=True)
+            self.stop_file.write_text("stop\n")
+
+
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """pytest and everything it started (Playwright's driver, the browser):
+    they share pytest's process group (start_new_session)."""
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
 
 
 def _snapshot_history_files(history_dir: Path) -> set[Path]:
@@ -115,13 +162,17 @@ def _find_test_result(history_file: Path, nodeid: str) -> Optional[dict]:
     pytest-playwright, which always carries a `[chromium]`-style suffix.
     Falls back to an exact match in case a nodeid is ever recorded without
     a suffix (e.g. a different browser engine config, or a future
-    non-parametrized test)."""
+    non-parametrized test).
+
+    A whole parametrized test records one entry per case; the worst one
+    (error, then fail, then pass, then skip) stands for the run, so one
+    failing case out of 70 isn't reported as a pass."""
     data = json.loads(history_file.read_text())
-    for test in data.get("tests", []):
-        stored = test["nodeid"]
-        if stored == nodeid or stored.startswith(nodeid + "["):
-            return test
-    return None
+    matches = [test for test in data.get("tests", [])
+               if test["nodeid"] == nodeid or test["nodeid"].startswith(nodeid + "[")]
+    if not matches:
+        return None
+    return max(matches, key=lambda t: _OUTCOME_RANK.get(t.get("outcome"), 0))
 
 
 def _persist_iteration_artifacts(
@@ -192,12 +243,14 @@ class TestRunner:
         self,
         repo_root: Path = REPO_ROOT,
         history_dir: Optional[Path] = None,
-        subprocess_run=subprocess.run,
+        subprocess_run=None,
         findings_path: Optional[Path] = None,
     ):
         self._repo_root = repo_root
         self._history_dir = history_dir or (repo_root / "results" / "history")
-        self._subprocess_run = subprocess_run
+        # Tests inject a fake; real runs go through _run_pytest, which keeps
+        # the process so Stop can reach it.
+        self._subprocess_run = subprocess_run or self._run_pytest
         self._lock = threading.Lock()
         self._active: Optional[_Batch] = None
         self._batches: dict[str, _Batch] = {}
@@ -226,6 +279,8 @@ class TestRunner:
         repeat_count: int,
         headed: bool = False,
         target_url: Optional[str] = None,
+        timeout_s: int = 600,
+        extra_env: Optional[dict] = None,
     ) -> str:
         with self._lock:
             if self._active is not None and not self._active.done:
@@ -239,7 +294,10 @@ class TestRunner:
                 repeat_count=repeat_count,
                 headed=headed,
                 target_url=target_url,
+                timeout_s=timeout_s,
+                extra_env=dict(extra_env or {}),
             )
+            batch.stop_file = self._repo_root / "results" / ".stop" / batch.id
             self._active = batch
             self._batches[batch.id] = batch
         thread = threading.Thread(target=self._run_batch, args=(batch,), daemon=True)
@@ -256,15 +314,90 @@ class TestRunner:
             if isinstance(item, BatchCompleteEvent):
                 return
 
+    def active(self) -> Optional[dict]:
+        """The batch running now (whoever started it), for the dashboard's
+        run bar; None when nothing runs."""
+        with self._lock:
+            batch = self._active
+            if batch is None or batch.done:
+                return None
+            return {"batch_id": batch.id, "nodeid": batch.nodeid, "iteration": batch.iteration,
+                    "total": batch.repeat_count, "stopping": batch.stopping}
+
+    def stop(self, force: bool = False) -> Optional[str]:
+        """Stop the running batch: no further iterations, and the current
+        pytest stops at its next safe point (graceful: its cleanup runs; if
+        that takes over GRACEFUL_STOP_TIMEOUT_S it's forced) or, with
+        `force`, is killed with everything it started. Returns the stop
+        level, None when nothing was running."""
+        with self._lock:
+            batch = self._active
+            if batch is None or batch.done:
+                return None
+            if batch.stopping == STOP_FORCE:
+                return STOP_FORCE
+            already = batch.stopping
+            batch.stopping = STOP_FORCE if force else STOP_GRACEFUL
+            proc = batch.proc
+        if not force and already is None:
+            batch.request_stop()
+        if proc is not None and proc.poll() is None:
+            if force:
+                _kill_tree(proc)
+            elif already is None:
+                timer = threading.Timer(GRACEFUL_STOP_TIMEOUT_S, self._force_if_running,
+                                        args=(batch, proc))
+                timer.daemon = True
+                timer.start()
+        return batch.stopping
+
+    @staticmethod
+    def _force_if_running(batch: _Batch, proc: subprocess.Popen) -> None:
+        if proc.poll() is None:
+            batch.stopping = STOP_FORCE
+            _kill_tree(proc)
+
+    def _run_pytest(self, cmd, cwd, env, capture_output, text, timeout):
+        """subprocess.run, but the process is kept on the active batch (so
+        Stop can reach it) and runs in its own process group (so a force
+        stop or a timeout also ends the browser it started). A timeout is a
+        graceful stop first, like the Stop button."""
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=text, start_new_session=True)
+        with self._lock:
+            batch = self._active
+            if batch is not None:
+                batch.proc = proc
+                stopping = batch.stopping
+        if batch is not None and stopping == STOP_FORCE:  # pressed while pytest was starting
+            _kill_tree(proc)
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if batch is not None:
+                batch.request_stop()
+            try:
+                proc.communicate(timeout=GRACEFUL_STOP_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                _kill_tree(proc)
+                proc.communicate()
+            raise
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
     def _run_batch(self, batch: _Batch) -> None:
         passed = 0
         for i in range(1, batch.repeat_count + 1):
+            if batch.stopping:
+                break
+            batch.iteration = i
             batch.events.put(IterationEvent(batch.id, i, batch.repeat_count, "running"))
-            env = {**os.environ, "NETROPY_WEBAPP_BATCH_ID": batch.id}
+            env = {**os.environ, "NETROPY_WEBAPP_BATCH_ID": batch.id,
+                   "NETROPY_STOP_FILE": str(batch.stop_file)}
             if batch.target_url:
                 # conftest.py's load_dotenv() doesn't override variables
                 # already in the environment, so this wins over .env.
                 env["NETROPY_URL"] = batch.target_url
+            env.update(batch.extra_env)
             before = _snapshot_history_files(self._history_dir)
             test_result: Optional[dict] = None
             run_code: Optional[str] = None
@@ -278,7 +411,7 @@ class TestRunner:
                     env=env,
                     capture_output=True,
                     text=True,
-                    timeout=600,
+                    timeout=batch.timeout_s,
                 )
                 history_file = _new_history_file(self._history_dir, before)
                 test_result = (
@@ -299,10 +432,13 @@ class TestRunner:
                         # it break pass/fail reporting for this iteration.
                         print(f"webapp runner: artifact preservation failed: {exc}")
             except subprocess.TimeoutExpired:
-                status, detail = "error", "Timed out after 10 minutes"
+                status, detail = "error", f"Timed out after {batch.timeout_s // 60} minutes"
             except Exception as exc:
                 status, detail = "error", str(exc)
+            batch.proc = None
 
+            if batch.stopping:
+                status, detail = "stopped", _STOPPED_DETAIL[batch.stopping]
             if status == "passed":
                 passed += 1
             batch.events.put(
@@ -311,12 +447,18 @@ class TestRunner:
 
             if status in ("failed", "error"):
                 self._queue_failure_review(batch.nodeid, detail, test_result)
+            if batch.stopping:
+                break
 
         batch.done = True
+        try:
+            batch.stop_file.unlink()
+        except FileNotFoundError:
+            pass
         with self._lock:
             if self._active is batch:
                 self._active = None
-        batch.events.put(BatchCompleteEvent(batch.id, passed, batch.repeat_count))
+        batch.events.put(BatchCompleteEvent(batch.id, passed, batch.repeat_count, batch.stopping))
 
     def _queue_failure_review(
         self, nodeid: str, detail: Optional[str], test_result: Optional[dict]

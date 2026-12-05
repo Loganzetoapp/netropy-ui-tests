@@ -1,115 +1,44 @@
 """Speaker 1's CreateTestbedPage API (pages.zip, 2026-10-11), kept so their
-scripts run unchanged, now backed by the shared page objects. Differences
-from the original, all deliberate:
+scripts run unchanged, now backed by the shared page objects. The dashboard
+half, the run and the rules every facade follows are in testbed_facade.py
+(shared with the Session Strike facade). Differences from the original
+scripts, all deliberate:
 
-* Ports are never released or deactivated unless the Controller says this
-  account holds them (`mine`). The original clicked "Deactivate & release"
-  on any port showing Release, which stops other people's runs.
-* No fixed sleeps: every step waits for its own result.
-* start_test() waits for the saved run and fails unless the NTG verdict
-  is pass and traffic was actually sent and received. The original slept
-  for duration + 50 s and passed whatever happened.
-* NTG 5.0 auto mode reserves ports on Start, so ensure_ports_reserved()
-  only checks the ports are free (or ours); it doesn't reserve by hand.
+* Since 5.0.14 direction belongs to the stream, not the port:
+  port_config(ports) just turns ports on, and a stream takes "direction":
+  "bidirectional" (default) or "1->2" (only Port 1 sends). A port's
+  destination likewise comes from its streams: network_config's
+  "destination_ip" must be the other port's IP (anything else raises
+  instead of being silently dropped).
 """
-import re
+from playwright.sync_api import Page
 
-from playwright.sync_api import Page, expect
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
-
-from libraries import settings
-from libraries.base_page import port_number
-from libraries.dashboard_page import DashboardPage
 from libraries.testbed_editor_page import TestbedEditorPage
-from libraries.testbed_spec import TestbedSpec
-from libraries.traffic_engine import TrafficEngine
+from libraries.testbed_facade import TestbedFacade
+from libraries.testbed_spec import parse_direction
 
 
-class CreateTestbedPage:
+class CreateTestbedPage(TestbedFacade):
+    MODULE = "Traffic Engine"
+
     def __init__(self, page: Page, metrics=None):
-        self.page = page
-        self.dashboard = DashboardPage(page)
+        super().__init__(page, metrics)
         self.editor = TestbedEditorPage(page)
-        self.engine = TrafficEngine(page, metrics)
-        self.testbed_name = None
-        self.ports = ()
-        self._duration = None
-
-    # --- dashboard ----------------------------------------------------
-    def testbed_entry(self, testbed_name):
-        return self.dashboard.testbed_entry(testbed_name)
-
-    def create_testbed(self, testbed_name, ports=None):
-        self.go_home()
-        if ports:
-            self.dashboard.require_ports_free(ports, own_testbed=testbed_name)
-        self.delete_if_exists(testbed_name)
-        self.dashboard.create_testbed(testbed_name)
-        self.engine.created.append(testbed_name)
-        self.testbed_name, self.ports = testbed_name, tuple(ports or ())
-
-    def delete_if_exists(self, testbed_name):
-        self.dashboard.remove_testbed(testbed_name)
-
-    def port_row(self, port_number_):
-        return self.dashboard.port_row(port_number_)
-
-    def ensure_ports_reserved(self, ports=(3, 4)):
-        """5.0 reserves on Start; here we only make sure nobody else holds them."""
-        self.dashboard.require_ports_free(ports, own_testbed=self.testbed_name)
-
-    reserve_ports = ensure_ports_reserved
-    verify_ports_reserved = ensure_ports_reserved
-
-    def release_port(self, port_number_):
-        """Release only a port held by this facade's own testbed. Not
-        `mine`: that means "same login", and the login is shared, so it
-        would release (and deactivate) someone else's testbed."""
-        from ntg_api import NtgApi
-
-        api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
-        row = next((p for p in api.ports() if p["port-id"] == port_number(port_number_)), None)
-        if not row or not self.testbed_name or row.get("test-name") != self.testbed_name:
-            return
-        self.go_home()
-        self.dashboard.port_row(port_number_).get_by_role("button", name="Release", exact=True).click()
-        confirm = self.page.get_by_role("button", name="Deactivate & release", exact=True)
-        try:
-            confirm.wait_for(state="visible", timeout=2_000)
-            confirm.click()
-        except PlaywrightTimeoutError:
-            pass
-        expect(
-            self.dashboard.port_row(port_number_).get_by_role("button", name="Reserve", exact=True)
-        ).to_be_visible(timeout=30_000)
-
-    def release_ports(self, ports=(3, 4)):
-        for p in ports:
-            self.release_port(p)
-
-    release_ports_if_reserved = release_ports
-
-    def edit_testbed(self, testbed_name):
-        self.dashboard.open_editor(testbed_name)
-
-    def go_home(self):
-        self.dashboard.open()
-
-    def cleanup_testbed(self, testbed_name, ports=None):
-        """Delete the testbed (deactivating it frees its ports)."""
-        self.dashboard.remove_testbed(testbed_name)
-        if testbed_name in self.engine.created:
-            self.engine.created.remove(testbed_name)
 
     # --- editor -------------------------------------------------------
-    def port_config(self, ports, port_directions):
+    def port_config(self, ports, port_directions=None):
+        """Turn on `ports`. 5.0.15 has no per-port direction: set it per
+        stream instead (stream_config's "direction"). `port_directions` is
+        still accepted from older scripts when every port is bidirectional."""
+        odd = {p: d for p, d in (port_directions or {}).items() if d != "bidirectional"}
+        if odd:
+            raise ValueError(
+                f"Port directions {odd}: 5.0.15 sets direction per stream, e.g. "
+                '{"protocol": "UDP", "direction": "1->2"} in stream_config'
+            )
         self.editor.open_step(1)
         for p in ports:
-            if p not in port_directions:
-                raise ValueError(f"No direction provided for port {p}; ports are {ports}")
             self.editor.set_port_enabled(p, True)
-        for p in ports:
-            self.editor.set_direction(p, port_directions[p])
 
     def port_line_rate_config(self, ports, port_line_rates, unit="Gbps"):
         for p in ports:
@@ -117,45 +46,45 @@ class CreateTestbedPage:
                 raise ValueError(f"No line rate provided for port {p}; ports are {ports}")
             self.editor.set_line_rate(p, port_line_rates[p], unit)
 
-    def click_next(self):
-        """Kept for old scripts. Every step is reachable without Next (the
-        library opens steps directly), so this is a no-op."""
-
     def network_config(self, ports, port_networks):
-        # 5.0.14: "destination_ip" is implied: streams address the peer's host.
-        ips = {cfg["ip"] for cfg in port_networks.values()}
+        """Each port: {"ip": ..., "mask": "25", "gateway_ip": ..., "hosts": 32}
+        ("gateway_ip" and "hosts" are optional; hosts = that many consecutive
+        addresses from "ip", default 1). "destination_ip" from older scripts
+        is checked, not set: a stream addresses the other port's host."""
+        ips = {port_networks[p]["ip"] for p in ports}
         for p in ports:
             cfg = port_networks[p]
             dst = cfg.get("destination_ip")
-            assert not dst or dst in ips, (
-                f"Port {p}: destination_ip {dst} is no port's IP; since 5.0.14 a stream "
-                "can only address a host in the testbed"
-            )
+            if dst and dst not in ips:
+                raise ValueError(
+                    f"Port {p}: destination_ip {dst} is no port's IP; a stream can only "
+                    "address a host in the testbed"
+                )
             self.editor.set_port_address(p, cfg["ip"], cfg["mask"], gateway_ip=cfg.get("gateway_ip"))
+            if cfg.get("hosts", 1) != 1:
+                self.editor.set_host_count(p, cfg["hosts"])
 
     def stream_config(self, streams):
-        index = 0
+        """Each stream: {"protocol": "UDP", "name": ..., "frame_size": 1500,
+        "quantity": 1, "direction": "bidirectional"} (or a bare protocol
+        string). "direction" is "bidirectional" (default: both ends send) or
+        "<from>-><to>", e.g. "1->2": only Port 1 sends, to Port 2."""
+        self.editor.open_step(3)
+        index = self.editor.stream_rows().count()  # rows added by an earlier call stay put
         for i, stream in enumerate(streams or (), start=1):
             if isinstance(stream, str):
                 stream = {"protocol": stream}
+            direction = stream.get("direction", "bidirectional")
+            parse_direction(direction)  # a bad value fails before any clicking
             quantity = stream.get("quantity", 1)
             self.editor.add_stream(stream["protocol"], quantity=quantity, name=stream.get("name"))
             for _ in range(quantity):
                 if stream.get("frame_size") is not None:
                     self.editor.set_stream_frame_size(index, stream["frame_size"])
+                if direction != "bidirectional":
+                    self.editor.set_stream_direction(index, direction)
                 index += 1
 
     def load_profile_config(self, duration):
         self._duration = int(duration)
         self.editor.set_duration(self._duration)
-
-    def start_test(self, duration=None, assert_pass=True):
-        """Start, wait for the saved run, record the summary sheet, and
-        (by default) fail unless it passed with real traffic."""
-        name = self.testbed_name
-        spec = TestbedSpec(ports={}, streams=[], duration_s=int(duration or self._duration))
-        self.engine.start(name)
-        result = self.engine.wait(name, spec)
-        if assert_pass:
-            result.assert_passed()
-        return result

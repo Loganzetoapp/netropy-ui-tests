@@ -16,6 +16,7 @@ IDLE = EngineState(False, {"port-a": "Bypass", "port-b": "Bypass"})
 
 class FakeEmulator:
     ENGINE_INDEX = 2
+    ENGINE = "Engine 2"
 
     def __init__(self, state, paths=("Default Path",)):
         self.current, self.paths, self.deleted = state, list(paths), []

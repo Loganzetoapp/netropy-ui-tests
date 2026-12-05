@@ -1,0 +1,457 @@
+NETROPY UI TESTS - SETUP AND RUN INSTRUCTIONS
+==============================================
+
+These steps take you from a fresh Mac or Linux machine to running the
+10 Gbps UDP test (TE-UDP10G-34): Ports 3 and 4, 10 Gbps line rate, one UDP
+stream, 1500-byte frames, 10 seconds.
+
+
+1. BEFORE YOU START
+-------------------
+- A Mac or Linux machine on the lab network that can reach the box at
+  http://192.168.173.212
+- Python 3.9 or newer. Check with:   python3 --version
+- A copy of the netropy-ui-tests project folder.
+- A Netropy username and password (ask a teammate if you don't have one).
+
+
+2. RUN THE SETUP SCRIPT
+-----------------------
+    cd netropy-ui-tests
+    make setup
+
+This creates a virtual environment (.venv), upgrades pip, installs the
+Python packages in requirements.txt, downloads the Chromium browser that
+Playwright uses, and copies .env.example to .env. It is safe to re-run.
+
+
+3. FILL IN .env
+---------------
+Open the .env file in the project folder and set:
+
+    NETROPY_URL=http://192.168.173.212
+    NETROPY_USER=<your username>
+    NETROPY_PASS=<your password>
+
+- WAN emulator: fill in the WAN_EMULATOR_* lines only if you will run the
+  WAN tests (t15 and later). Otherwise put a # in front of
+  WAN_EMULATOR_URL and those tests will skip.
+- Leave everything else as it is.
+- Never commit .env or share it. It is already in .gitignore.
+
+
+4. ACTIVATE THE ENVIRONMENT
+---------------------------
+Do this in every new terminal window:
+
+    source .venv/bin/activate
+
+
+5. CHECK THE SETUP
+------------------
+Run the 2-minute sanity set. It only checks the UI and sends no traffic:
+
+    pytest -m smoke
+
+If all tests pass, the login works. Add --headed to watch the browser.
+
+
+6. RUN THE 10 GBPS UDP TEST
+---------------------------
+This test sends real traffic on the shared box. First make sure nobody
+else is using Ports 3 and 4, then run:
+
+    pytest -m stateful -k TE-UDP10G-34
+
+- It takes about 40 seconds.
+- It passes when the run completes with frames sent and received, and the
+  NTG verdict is pass.
+- It skips rather than take ports someone else holds, and it deletes its
+  testbed afterwards.
+- On 2026-10-23 it ran at about 9.84 Gbps per port with 0% loss.
+
+The test is defined in:
+    tests/t10_t12_lifecycle/test_t10_facade_examples.py
+
+
+7. SEE THE RESULTS
+------------------
+    open results/index.html
+
+- index.html shows pass/fail history, flaky tests, slowest tests, and
+  screenshots of failures.
+- The run's measurements (TX/RX rate, frames, loss, latency per port) are
+  saved as a JSON file in results/metrics/.
+
+
+8. EXCEL REPORT AND EMAIL
+-------------------------
+After a test run you can build an Excel sheet of the results, and
+optionally email it. Each row is one NTG run: test name, line rate, frame
+size, frames sent and received, loss, delay, and PASS / FAIL for each
+(green = PASS, red = FAIL, grey "—" = the test didn't check that metric).
+
+The sheet is saved as results/excel/<session>.xlsx.
+
+Email setup (one time) - add these lines to .env.
+
+Option A, Outlook for Mac (recommended; works with multi-factor sign-in):
+
+    REPORT_EMAIL_TO=abdul.rizwan@apposite-tech.com
+    REPORT_EMAIL_VIA=outlook
+
+  Outlook must be installed and signed in on this Mac. It sends the email
+  as you, so no password goes in .env. The first time, macOS may ask
+  whether Terminal (or VS Code) may control Outlook: click OK.
+
+Option B, SMTP (only if your account signs in with a password alone,
+or IT gives you an app password or a shared sender account):
+
+    REPORT_EMAIL_TO=abdul.rizwan@apposite-tech.com
+    REPORT_EMAIL_VIA=smtp
+    SMTP_HOST=smtp.office365.com
+    SMTP_PORT=587
+    SMTP_USER=<the account that sends>
+    SMTP_PASS=<its password or app password>
+    REPORT_EMAIL_FROM=<sender address>
+
+- REPORT_EMAIL_TO is who gets the email. To add more people, separate
+  the addresses with commas.
+- If SMTP sign-in is blocked for your account, ask IT to enable it (or
+  for an app password).
+
+Email is only sent when you add --email. There's nothing to switch off:
+leave the settings in .env and just choose the command.
+
+Run these from the project folder with the environment active:
+
+    cd netropy-ui-tests
+    source .venv/bin/activate
+
+Run a test WITHOUT email (test, then the Excel sheet only):
+
+    pytest -m stateful tests/t22_ntg_wan_testbeds/test_t22_default_path_delay.py --headed; python scripts/excel_report.py
+
+Run a test WITH email (test, then the sheet emailed to REPORT_EMAIL_TO):
+
+    pytest -m stateful tests/t22_ntg_wan_testbeds/test_t22_default_path_delay.py --headed; python scripts/excel_report.py --email
+
+Run a test and email someone else, for this one send only:
+
+    pytest -m stateful tests/t22_ntg_wan_testbeds/test_t22_default_path_delay.py --headed; python scripts/excel_report.py --email --to someone@apposite-tech.com
+
+Preview the email without sending it:
+
+    python scripts/excel_report.py --email --dry-run
+
+- Use ";" between the two commands, not "&&". With "&&" the report is
+  skipped whenever a test fails.
+- The report covers the latest pytest session that had traffic runs,
+  so the test you just ran. To report several tests in one sheet, run
+  them in one pytest command, e.g. a whole folder:
+      pytest -m stateful tests/t22_ntg_wan_testbeds --headed; python scripts/excel_report.py --email
+- Leave out --headed to run without opening a browser window.
+- Shortcuts: "make excel" (sheet only), "make excel-email" (sheet + email).
+- Other options:
+      python scripts/excel_report.py --run 20261024T000029Z   (one past session)
+      python scripts/excel_report.py --all                    (every session)
+
+
+9. WAN TRAFFIC MATRIX (NO IMPAIRMENT)
+-------------------------------------
+File: tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py
+
+NTG Ports 1 and 2 send traffic to each other through WAN emulator Engine 1
+(set by WAN_NTG_PORTS and WAN_ENGINE in .env). The emulator path has no
+impairment (no delay, no loss). Every run:
+- lasts 100 s, at the line rate below, with every stream sending both ways
+- passes only if every stream sends and receives frames in both directions
+  with 0% loss, and the NTG verdict is pass
+- skips if Ports 1/2 or Engine 1 are busy, deletes its testbed and puts the
+  emulator back afterwards
+- takes about 4 minutes (the 34-stream testbed about 5)
+
+Line rate (Gbps, Mbps or Kbps): set once for both T22 matrix files (this
+section and section 10) in tests/t22_ntg_wan_testbeds/matrix.py:
+
+    LINE_RATE = os.environ.get("T22_LINE_RATE") or "10 Gbps"
+
+Write a number and its unit: "10 Gbps", "2.5 Gbps", "500 Mbps", "800 Kbps".
+The test sets that rate on both ports and the pre-run check makes sure the
+links can carry it. To use another rate for one run without editing the
+file, put T22_LINE_RATE in front of the command:
+
+    T22_LINE_RATE="500 Mbps" pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "UDP-1500B-1host"
+    T22_LINE_RATE="800 Kbps" pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-1host"
+
+A rate without a unit (e.g. "10") stops the test with a message saying so.
+
+Before you run: check on the dashboard that nobody is using Ports 1 and 2.
+Run from the project folder with the environment active:
+
+    cd netropy-ui-tests
+    source .venv/bin/activate
+
+Each command below can be copied and run as it is.
+
+Choose tests with -k. Each test has a name like these:
+    UDP-1500B-1host       one stream: protocol - frame size - hosts per port
+    all-1500-32host       several streams in one testbed - hosts per port
+Protocols: UDP, TCP, HTTP, HTTPS, ICMP.
+Frame sizes: 64, 128, 256, 512, 1024, 1280, 1500.
+Hosts per port: 1host or 32host.
+
+To list what a command would run without running it, add:
+    --collect-only -q
+Add --headed to watch the browser.
+
+9.1 One test: 1 stream, with 1 host or 32 hosts
+
+    (UDP, 1500 B, 1 host)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "UDP-1500B-1host"
+    (UDP, 1500 B, 32 hosts)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "UDP-1500B-32host"
+    (both: 1 host, then 32 hosts)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "UDP-1500B"
+
+  Several single-stream tests, each in its own testbed, one after another:
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "UDP-1500B-1host or HTTP-1500B-1host"
+
+  Note: -k "HTTP" also picks HTTPS. Use "HTTP-" for HTTP only.
+
+9.2 Several streams in one testbed
+
+  Your own streams, from the command line (no editing): list them in
+  T22_STREAMS as PROTOCOL:FRAME_SIZE, separated by commas, and run the
+  "custom" case. All of them go in ONE testbed, each sending both ways.
+
+    (2 streams: UDP 1500 B and HTTP 1500 B, 1 host)
+    T22_STREAMS="UDP:1500,HTTP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "custom and 1host" --headed
+    (the same through the 10 ms delay path)
+    T22_STREAMS="UDP:1500,HTTP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "custom and 1host" --headed
+    (3 streams, with 1 host and then 32 hosts)
+    T22_STREAMS="UDP:64,TCP:512,ICMP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "custom"
+
+  - Protocols: UDP, TCP, HTTP, HTTPS, ICMP. Frame sizes 64 to 9216 B
+    (HTTP from 74 B). The same stream twice is fine (UDP:1500,UDP:1500).
+  - The streams share each port's line rate evenly.
+  - A mistake (e.g. DNS:512 or UDP without a size) stops pytest at once
+    with a message saying which item is wrong.
+  - Without T22_STREAMS the "custom" case shows as skipped.
+
+  Ready-made combinations are set in COMBOS in
+  tests/t22_ntg_wan_testbeds/matrix.py (shared with the 10 ms delay file,
+  section 10). Each one runs with 1 host and with 32 hosts:
+
+    mixed       5 streams: UDP 64, TCP 256, HTTP 512, HTTPS 1024, ICMP 1500
+    all-1500    5 streams: every protocol at 1500 B
+    all-sizes   34 streams: every protocol at every frame size
+
+    (both host counts)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "mixed"
+    (1 host only)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "mixed and 1host"
+
+  To make your own, add a line to COMBOS in matrix.py, for example 3
+  streams:
+
+    "udp-tcp-icmp": ("UTI", (stream("UDP", 1500), stream("TCP", 512),
+                             stream("ICMP", 64))),
+
+  then run it:
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "udp-tcp-icmp"
+
+  - The first text is the id you use with -k. The second is a short name
+    for the testbed: the whole testbed name, "T2D-<short>-32h", must be
+    at most 15 characters.
+  - Add as many stream(protocol, frame size) entries as you like. The NTG
+    shares each port's line rate evenly between the streams.
+  - HTTP needs a frame size of at least 74 B; anything smaller stops the
+    test with the editor's message.
+
+9.3 Every protocol at 1500 B
+
+  Each protocol in its own testbed, 1 stream each (10 tests: 5 protocols x
+  1 and 32 hosts):
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "1500B"
+    (1 host only: 5 tests)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "1500B and 1host"
+
+  All five protocols together in one testbed:
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "all-1500"
+
+9.4 Every protocol and every frame size in ONE testbed
+
+    (34 streams, 1 host and 32 hosts)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "all-sizes"
+    (1 host only)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "all-sizes and 1host"
+
+  34 streams, not 35: HTTP has no 64 B stream.
+
+9.5 Every protocol and every frame size, each in its OWN testbed
+
+    (70 tests: 2 show as skipped)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "one_stream"
+    (35 tests, 1 host only)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "one_stream and 1host"
+
+  - This takes about 4.5 hours (2.5 hours for 1 host only). Ports 1/2 and
+    Engine 1 are busy the whole time.
+  - The two HTTP 64 B tests show as skipped: HTTP frames are at least
+    74 B.
+
+  Everything in the file (single streams and every COMBOS testbed):
+
+    (76 tests, about 5 hours)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful
+
+9.6 From the web dashboard instead of the terminal
+
+    make run-dashboard          (then open http://127.0.0.1:8765/)
+
+  Tests -> T22 -> click "Cases" next to test_t22_clean_path_one_stream
+  (single streams) or test_t22_clean_path_combo (several streams in one
+  testbed). Every case is listed with its last result.
+  - Type in the filter box like -k, e.g.  UDP-1500B or HTTP-1500B
+    or  1500B 1host
+  - Tick the cases you want ("Select shown" ticks all the filter shows),
+    then click the test's button, which now reads "Run 2 ticked" (or "Run
+    selected" in the bar at the top). Only the ticked cases run, one after
+    another.
+  - With nothing ticked the button reads "Run all": it runs ALL the cases
+    (70 or 6), and the dialog warns you first.
+  - Check "Target box" in the Run dialog. "From .env" is the bench in .env;
+    the line under it says which WAN emulator the WAN tests will use.
+  - To run on another box, add it with "Manage boxes..." in the Run dialog:
+    a name, the NTG's IP and, if it has one, its WAN emulator's IP, the
+    engine, and the two NTG ports cabled through that engine (e.g. 1,2).
+    Edit or delete boxes there too. A box without an emulator runs the WAN
+    tests as skipped, never through someone else's emulator.
+
+  Started something by mistake? A yellow bar under the tabs shows what's
+  running. Click "Stop":
+  - nothing new starts (no further case, test or repeat)
+  - the test running now stops at its next safe point (at the latest
+    when it next checks on its NTG run, about once a second) and cleans
+    up as usual: its testbed is stopped and deleted, the emulator put back
+  - this can take a minute or two; the bar says "Stopping..." meanwhile
+  Only if it's stuck: "Force stop" (appears after Stop) kills the test at
+  once and skips the cleanup, so afterwards check the NTG dashboard for a
+  leftover T22-... testbed and the emulator for a t22-... path. A stop that
+  hangs over 5 minutes is forced automatically.
+
+Results: add the Excel report after any of these (see section 8), e.g.
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "1500B and 1host"; python scripts/excel_report.py --email
+
+Each stream's own numbers (frames, loss and latency each way) are in the
+run's JSON file in results/metrics/.
+
+
+10. WAN TRAFFIC MATRIX WITH 10 MS DELAY
+---------------------------------------
+File: tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py
+
+The same 76 cases as section 9 (same names, same -k filters), but the
+emulator path delays every frame by 10 ms in each direction. A run passes
+only if every stream, in both directions:
+- sends and receives frames, with 0% loss
+- has an average latency of 10 ms (+/- 0.5 ms)
+- has no frame arriving sooner than 10 ms
+and the NTG verdict is pass. Its testbeds are named T2D-... .
+
+Use any command from section 9 with this file in place of
+test_t22_clean_path_matrix.py, for example:
+
+    (UDP 1500 B, 1 host)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-1host"
+    (every protocol at 1500 B, each in its own testbed)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "1500B"
+    (every protocol at 1500 B in one testbed)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "all-1500"
+    (every protocol and frame size in one testbed)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "all-sizes"
+    (every protocol and frame size, each in its own testbed: about 4.5 hours)
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "one_stream"
+
+The same case with and without delay, one after the other:
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-1host"
+
+Run a case and email its Excel report (UDP 1500 B, 32 hosts, watching the
+browser):
+
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-32host" --headed; python scripts/excel_report.py --email
+
+  - --email belongs to the report script, not to pytest: put it after the
+    ";" (pytest itself stops with "unrecognized arguments: --email").
+  - Use ";" not "&&", so the report is sent even when the test fails.
+  - It goes to REPORT_EMAIL_TO in .env. For someone else, this time only,
+    add  --to name@apposite-tech.com  after --email.
+
+On the dashboard: Tests -> T22 -> "Cases" next to
+test_t22_delay_10ms_one_stream or test_t22_delay_10ms_combo.
+
+Shared settings for both files (protocols, frame sizes, hosts, the COMBOS
+testbeds, line rate, run length) are in
+tests/t22_ntg_wan_testbeds/matrix.py: change them there once and both
+files follow.
+
+
+RULES FOR THE SHARED BOX
+------------------------
+- "pytest -m hardware_free" and "pytest -m smoke" are safe any time.
+- Only run "-m stateful" when you mean to send traffic, and run one at a
+  time (never in parallel).
+- Never automate "Reset All" on the dashboard.
+- Prefer a browser to a terminal? Run "make run-dashboard" to get a local
+  page where you can pick and run tests.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+"No module named 'dotenv'"
+    The environment isn't active. Run: source .venv/bin/activate
+    Or re-run: make setup
+
+"No matching distribution found for playwright"
+    pip is too old. Run:
+        .venv/bin/python -m pip install --upgrade pip
+    then run "make setup" again.
+
+"Email not configured" / "No recipients"
+    The email settings in .env are missing or still commented out (#).
+    See step 8.
+
+"Outlook didn't send it"
+    Open Outlook and make sure you're signed in. In System Settings >
+    Privacy & Security > Automation, allow Terminal (or VS Code) to
+    control Microsoft Outlook. Check Outlook's Drafts for a leftover copy.
+
+"No module named 'openpyxl'"
+    Re-run "make setup" (it installs everything in requirements.txt).
+
+"KeyError: 'NETROPY_URL'" (or NETROPY_USER / NETROPY_PASS)
+    .env is missing or a value is blank. Go back to step 3.
+
+Login fails in the smoke tests
+    The username or password in .env is wrong, or the box isn't reachable
+    from your network.
+
+
+
+
+to run stream in dual test
+pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-1host or HTTP-1500B-1host or TCP-1500B-1host" --headed; python scripts/excel_report.py --email
+
+to run multiple stream one test
+T22_STREAMS="UDP:1500,TCP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "custom and 1host" --headed; python scripts/excel_report.py --email
+
+
+
+    

@@ -25,7 +25,7 @@ PAIR_NETWORKS = {
 def _case(name, ports, rate, duration, streams):
     a, b = ports
     return pytest.param(
-        name, ports, {a: "bidirectional", b: "bidirectional"}, {a: rate, b: rate},
+        name, ports, {a: rate, b: rate},
         {a: PAIR_NETWORKS["a"], b: PAIR_NETWORKS["b"]}, streams, duration, id=name,
     )
 
@@ -40,23 +40,25 @@ CASES = [
     _case("TE-TCPUDP-12", (1, 2), "1", 10,
           ({"protocol": "TCP", "name": "tcp-stream", "frame_size": 1500},
            {"protocol": "UDP", "name": "udp-stream", "frame_size": 1500})),
+    # 10 Gbps on Ports 3/4 (requested 2026-10-23); ran at ~9.84 Gbps per port that day.
+    _case("TE-UDP10G-34", (3, 4), "10", 10,
+          ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500},)),
 ]
 
 
 @pytest.mark.stateful
 @pytest.mark.parametrize(
-    "testbed_name, ports, port_directions, port_line_rates, port_networks, streams, test_duration",
+    "testbed_name, ports, port_line_rates, port_networks, streams, test_duration",
     CASES,
 )
 def test_t10_facade_example_scripts(dashboard: Page, run_metrics, testbed_name, ports,
-                                    port_directions, port_line_rates, port_networks, streams,
-                                    test_duration):
+                                    port_line_rates, port_networks, streams, test_duration):
     create_testbed_page = CreateTestbedPage(dashboard, metrics=run_metrics)
     try:
         create_testbed_page.create_testbed(testbed_name, ports)
         create_testbed_page.ensure_ports_reserved(ports)
         create_testbed_page.edit_testbed(testbed_name)
-        create_testbed_page.port_config(ports, port_directions)
+        create_testbed_page.port_config(ports)
         create_testbed_page.port_line_rate_config(ports, port_line_rates)
         create_testbed_page.network_config(ports, port_networks)
         create_testbed_page.stream_config(streams)

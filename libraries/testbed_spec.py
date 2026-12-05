@@ -1,19 +1,34 @@
 """The "config block" a traffic test declares: ports, addressing, streams
 and how long to run. TrafficEngine turns it into editor clicks."""
+import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
+
+
+def parse_direction(direction: str) -> Optional[Tuple[int, int]]:
+    """A stream's direction. "bidirectional" -> None: both ends send to
+    each other (5.0.15's default). "1->2" -> (1, 2): only Port 1 sends, to
+    Port 2. 5.0.15 sets direction per stream; ports no longer have one."""
+    if direction in ("bidirectional", "both"):
+        return None
+    match = re.fullmatch(r"\s*(\d+)\s*->\s*(\d+)\s*", str(direction))
+    if not match or match.group(1) == match.group(2):
+        raise ValueError(
+            f"stream direction {direction!r}: use \"bidirectional\" or \"<sending port>-><receiving port>\", e.g. \"1->2\""
+        )
+    return int(match.group(1)), int(match.group(2))
 
 
 @dataclass
 class PortSpec:
     rate: Optional[float] = None          # line rate, in `unit`; None = leave the default
-    unit: str = "Gbps"                    # Gbps / Mbps / Kbps
-    direction: str = "bidirectional"      # bidirectional / tx only / rx only (sets stream direction)
-    peer: Optional[int] = None            # the port its streams go to; None = the other port
+    unit: str = "Gbps"                    # Gbps / Mbps / Kbps (Kbps entered as bps on 5.0.15)
+    peer: Optional[int] = None            # 5.0.13 only: ports have no peer since 5.0.14 (set = error)
     ip: Optional[str] = None              # source IP; None = the editor's default
-    cidr: Optional[int] = None            # 16..32 on 5.0.14
-    dst_ip: Optional[str] = None          # must be the peer's ip: streams address the peer's host
+    cidr: Optional[int] = None            # 16..32 on 5.0.15 (25..32 on 5.0.9)
+    dst_ip: Optional[str] = None          # optional; must be the other port's ip (streams address its host)
     gateway_ip: Optional[str] = None      # next hop = gateway instead of dest MAC
+    hosts: int = 1                        # consecutive addresses from ip (fit the cidr)
 
     @property
     def rate_mbps(self) -> Optional[float]:
@@ -28,6 +43,12 @@ class StreamSpec:
     frame_size: Optional[int] = None
     quantity: int = 1
     name: Optional[str] = None
+    # "bidirectional" (both ends send) or "<from>-><to>", e.g. "1->2": only
+    # Port 1 sends, to Port 2. See parse_direction.
+    direction: str = "bidirectional"
+
+    def __post_init__(self):
+        parse_direction(self.direction)  # fail at declaration, not mid-UI
 
 
 @dataclass

@@ -10,6 +10,8 @@ import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import Browser, expect
 
+from libraries import DashboardPage
+
 load_dotenv()
 
 BASE_URL = os.environ["NETROPY_URL"].rstrip("/")
@@ -30,5 +32,5 @@ def test_t1_valid_login_lands_on_dashboard(browser: Browser):
     context = browser.new_context(base_url=BASE_URL)
     page = context.new_page()
     _sign_in(page, USERNAME, PASSWORD)
-    expect(page.get_by_text("Port Status")).to_be_visible()
+    expect(DashboardPage.loaded_marker(page)).to_be_visible()
     context.close()

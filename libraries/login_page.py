@@ -24,8 +24,10 @@ class LoginPage(BasePage):
     def login(self, username: str = None, password: str = None, url: str = None) -> None:
         """Sign in with .env credentials unless others are given, and wait
         for the dashboard. Returns at once if the session is still valid."""
+        from libraries.dashboard_page import DashboardPage
+
         self.open(url)
-        dashboard = self.page.get_by_text("Port Status")
+        dashboard = DashboardPage.loaded_marker(self.page)
         try:
             expect(dashboard.or_(self.username_input)).to_be_visible(timeout=15_000)
         except AssertionError:

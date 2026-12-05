@@ -39,6 +39,15 @@
     <button type="button" id="nav-findings" class="page-nav-btn">Findings</button>
   </div>
 
+  <div id="run-bar" class="run-bar" role="status" aria-live="polite" hidden>
+    <span class="result-dot dot-running" aria-hidden="true"></span>
+    <span id="run-bar-text" class="run-bar-text">Running…</span>
+    <div class="run-bar-actions">
+      <button type="button" id="run-stop" class="btn-outline">Stop</button>
+      <button type="button" id="run-force-stop" class="btn-danger" hidden>Force stop</button>
+    </div>
+  </div>
+
   <main id="module-panel"></main>
 
   <div id="run-modal" class="modal-overlay" hidden>
@@ -54,6 +63,8 @@
         <span>Target box</span>
         <select id="run-modal-target"></select>
       </label>
+      <p id="run-modal-target-wan" class="field-note"></p>
+      <button type="button" id="run-modal-manage-boxes" class="link-btn">Manage boxes…</button>
       <label class="field" id="run-modal-target-custom-field" hidden>
         <span>Custom IP or URL</span>
         <input type="text" id="run-modal-target-custom" placeholder="e.g. 192.168.173.120 or http://10.0.0.5:8080" autocomplete="off" spellcheck="false">
@@ -64,6 +75,37 @@
         Run headed (show the browser window)
       </label>
       <button type="button" id="run-modal-confirm" class="btn-primary">Run</button>
+    </div>
+  </div>
+
+  <div id="boxes-modal" class="modal-overlay modal-overlay-top" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="boxes-modal-title">
+      <button type="button" class="modal-close" id="boxes-modal-close" aria-label="Close">&times;</button>
+      <h2 id="boxes-modal-title">Boxes</h2>
+      <p class="field-note">The NTGs a run can target. Give a box its WAN emulator (the emulator,
+        the engine, and the two NTG ports cabled through it) and WAN tests use that emulator with
+        it; without one, WAN tests skip on it.</p>
+      <div id="boxes-list" class="boxes-list"></div>
+      <form id="box-form" class="box-form" novalidate>
+        <h3 id="box-form-title">Add a box</h3>
+        <div class="box-form-grid">
+          <label class="field"><span>Name</span>
+            <input type="text" id="box-label" maxlength="60" placeholder="e.g. WAN bench NTG" autocomplete="off"></label>
+          <label class="field"><span>NTG IP or URL</span>
+            <input type="text" id="box-url" placeholder="e.g. 192.168.173.131" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>WAN emulator IP or URL <em>(optional)</em></span>
+            <input type="text" id="box-wan-url" placeholder="e.g. 192.168.173.132" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>WAN engine</span>
+            <input type="number" id="box-wan-engine" min="1" max="16" placeholder="e.g. 1"></label>
+          <label class="field"><span>NTG ports on that engine</span>
+            <input type="text" id="box-wan-ports" placeholder="e.g. 1,2" autocomplete="off"></label>
+        </div>
+        <p id="box-form-error" class="field-error" role="alert" hidden></p>
+        <div class="box-form-actions">
+          <button type="submit" id="box-save" class="btn-primary">Add box</button>
+          <button type="button" id="box-cancel-edit" class="btn-outline" hidden>Cancel edit</button>
+        </div>
+      </form>
     </div>
   </div>
 

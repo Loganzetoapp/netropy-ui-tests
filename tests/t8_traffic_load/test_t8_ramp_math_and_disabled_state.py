@@ -42,9 +42,9 @@ def test_t8_ramp_math_updates_total_run_time(dashboard: Page, editor):
     ramp_up.fill("20")
     ramp_up.press("Tab")
     expect(editor.ramp_field("Hold")).to_have_value("30")
-    expect(editor.total_run_time()).to_have_value("60")
+    expect(editor.run_for_field()).to_have_value("60")
 
     hold = editor.ramp_field("Hold")
     hold.fill("50")
     hold.press("Tab")
-    expect(editor.total_run_time()).to_have_value("80")
+    expect(editor.run_for_field()).to_have_value("80")

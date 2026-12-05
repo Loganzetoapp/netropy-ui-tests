@@ -24,7 +24,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from webapp.catalog import TestGroup, discover_groups
+from webapp.cases import CollectError, case_label, list_cases
+from webapp.catalog import TestEntry, TestGroup, discover_groups
 from webapp.known_issues import (
     STATUS_FIXED,
     STATUS_INVESTIGATING,
@@ -36,7 +37,8 @@ from webapp.persistence import (
     HISTORY_DIR, get_run, list_batches, list_runs_for_nodeid, list_sessions, list_test_runs, session_tests,
 )
 from webapp.runner import AlreadyRunningError, IterationEvent, TestRunner
-from webapp.targets import list_targets, normalize_target_url
+from webapp import targets as targets_module
+from webapp.targets import list_targets, run_env
 from webapp.trace_summary import extract_trace_summary
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -67,9 +69,19 @@ class RunRequest(BaseModel):
     nodeid: str
     repeat_count: int = 1
     headed: bool = False
-    # Which box to run against. None = the .env NETROPY_URL (see
-    # webapp/targets.py).
+    # Which box to run against (webapp/targets.py): "env" or None = .env as
+    # it is, a saved box's id = that NTG and its WAN emulator, "custom" =
+    # target_url. A target_url alone is a custom address (older pages).
+    target_id: Optional[str] = None
     target_url: Optional[str] = None
+
+
+class BoxRequest(BaseModel):
+    label: str = ""
+    url: str = ""
+    wan_url: Optional[str] = None
+    wan_engine: Optional[int] = None
+    wan_ports: Optional[str] = None
 
 
 @app.get("/api/modules")
@@ -160,13 +172,72 @@ def _last_result(rows: list[dict]) -> Optional[dict]:
     }
 
 
-def _marker_for(nodeid: str) -> str:
+def _test_entry(nodeid: str) -> TestEntry:
     for g in discover_groups():
         for f in g.files:
             for t in f.tests:
                 if t.nodeid == nodeid:
-                    return t.safety_marker or "hardware_free"
+                    return t
     raise HTTPException(404, f"Unknown test: {nodeid}")
+
+
+def _marker_of(test: TestEntry) -> str:
+    return test.safety_marker or "hardware_free"
+
+
+def _cases_of(test: TestEntry) -> list[str]:
+    try:
+        return list_cases(test.nodeid, _marker_of(test))
+    except CollectError as exc:
+        raise HTTPException(500, f"Couldn't list the cases of {test.nodeid}: {exc}")
+
+
+def _marker_for(nodeid: str) -> str:
+    """The safety marker of a catalog test, or of one case of it
+    ("...::test_x[chromium-UDP-1500B-1host]"): a case must be one pytest
+    actually collects for that test."""
+    if "[" not in nodeid:
+        return _marker_of(_test_entry(nodeid))
+    test = _test_entry(nodeid[:nodeid.index("[")])
+    if nodeid not in _cases_of(test):
+        raise HTTPException(404, f"Unknown test case: {nodeid}")
+    return _marker_of(test)
+
+
+# runner.py's limit for one pytest run of one test; a whole parametrized
+# test gets this much per case.
+RUN_TIMEOUT_PER_CASE_S = 600
+
+
+def _run_timeout_s(nodeid: str) -> int:
+    if "[" in nodeid:
+        return RUN_TIMEOUT_PER_CASE_S
+    test = _test_entry(nodeid)
+    if test.param_count is None:
+        return RUN_TIMEOUT_PER_CASE_S
+    return RUN_TIMEOUT_PER_CASE_S * max(1, len(_cases_of(test)))
+
+
+@app.get("/api/cases")
+def get_cases(nodeid: str):
+    """Each case of a parametrized test, with its own last result: the
+    Tests tab lists these so one case (or a few) can be picked and run."""
+    test = _test_entry(nodeid)
+    rows_by_nodeid = _rows_by_nodeid()
+    return {
+        "nodeid": nodeid,
+        "marker": _marker_of(test),
+        "cases": [
+            {
+                "nodeid": case,
+                "label": case_label(case),
+                "last_result": _last_result(
+                    sorted(rows_by_nodeid.get(case, []), key=lambda r: r["timestamp"], reverse=True)
+                ),
+            }
+            for case in _cases_of(test)
+        ],
+    }
 
 
 @app.get("/api/targets")
@@ -174,22 +245,68 @@ def get_targets():
     return list_targets()
 
 
+# The saved boxes, managed from the Run dialog ("Manage boxes").
+@app.post("/api/targets", status_code=201)
+def add_target(req: BoxRequest):
+    try:
+        return targets_module.add_box(req.dict())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+
+
+@app.put("/api/targets/{box_id}")
+def update_target(box_id: str, req: BoxRequest):
+    try:
+        box = targets_module.update_box(box_id, req.dict())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    if box is None:
+        raise HTTPException(404, "No such box.")
+    return box
+
+
+@app.delete("/api/targets/{box_id}")
+def delete_target(box_id: str):
+    if not targets_module.delete_box(box_id):
+        raise HTTPException(404, "No such box.")
+    return {"deleted": box_id}
+
+
 @app.post("/api/runs")
 def start_run(req: RunRequest):
     marker = _marker_for(req.nodeid)
-    target_url = None
-    if req.target_url:
-        try:
-            target_url = normalize_target_url(req.target_url)
-        except ValueError as exc:
-            raise HTTPException(422, str(exc))
+    try:
+        target_url, extra_env = run_env(req.target_id, req.target_url)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
     try:
         batch_id = runner.start(
-            req.nodeid, marker, req.repeat_count, req.headed, target_url=target_url
+            req.nodeid, marker, req.repeat_count, req.headed, target_url=target_url,
+            timeout_s=_run_timeout_s(req.nodeid), extra_env=extra_env,
         )
     except AlreadyRunningError as exc:
         raise HTTPException(409, str(exc))
     return {"batch_id": batch_id}
+
+
+class StopRequest(BaseModel):
+    # False: Ctrl-C, the test cleans up. True: kill it now, no cleanup.
+    force: bool = False
+
+
+# Declared before /api/runs/{run_code}, which would otherwise take "active".
+@app.get("/api/runs/active")
+def get_active_run():
+    """What's running now, whoever started it (another tab, a reload)."""
+    return {"active": runner.active()}
+
+
+@app.post("/api/runs/stop")
+def stop_run(req: StopRequest):
+    level = runner.stop(force=req.force)
+    if level is None:
+        raise HTTPException(404, "Nothing is running.")
+    return {"stopping": level}
 
 
 def _sse_format(event) -> str:
@@ -203,7 +320,8 @@ def _sse_format(event) -> str:
             "run_code": event.run_code,
         }
     else:
-        payload = {"type": "batch_complete", "passed": event.passed, "total": event.total}
+        payload = {"type": "batch_complete", "passed": event.passed, "total": event.total,
+                   "stopped": event.stopped}
     return f"data: {json.dumps(payload)}\n\n"
 
 

@@ -3,29 +3,26 @@ import re
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from libraries.base_page import BasePage, port_label, port_number
+from libraries.base_page import BasePage, number_text, port_label
+from libraries.testbed_spec import parse_direction
 
 # NTG 5.0 default "auto" activation: Start on an inactive testbed opens this
 # confirm, then Continue runs deactivate-conflicts -> activate -> start. The
 # dialog has no role="dialog", so it is found by its title text.
 START_POPUP_TITLE = "Testbed is Inactive"
 
-DIRECTIONS = ("bidirectional", "tx only", "rx only")
 
+class EditorBar(BasePage):
+    """What every module's editor shares: the numbered steps and the bottom
+    bar (Save, Start). TestbedEditorPage (Traffic Engine) and
+    SessionStrikeEditorPage build on it."""
 
-class TestbedEditorPage(BasePage):
-    """The per-testbed config editor: 1 Ports, 2 Network Configuration,
-    3 Streams, 4 Traffic and Load Profile, and the bottom bar."""
-
-    __test__ = False  # not a pytest test class, despite the name
+    STEP_TITLES = {}
 
     def __init__(self, page: Page):
         super().__init__(page)
         self.start_button = page.get_by_role("button", name="Start", exact=True)
         self.save_button = page.get_by_role("button", name="Save", exact=True)
-        # Recorded by set_direction / set_peer, applied by add_stream.
-        self._directions = {}
-        self._peers = {}
 
     # --- steps --------------------------------------------------------
     def step_header(self, number: int):
@@ -47,8 +44,6 @@ class TestbedEditorPage(BasePage):
                         h.click()
                         expect(h).to_have_attribute("aria-expanded", "false")
 
-    STEP_TITLES = {1: "Ports", 2: "Network Configuration", 3: "Streams", 4: "Traffic and Load Profile"}
-
     def step_tab(self, number: int):
         """The stepper tab for step `number` in the "Editor steps" tablist.
         Its name is "<mark> <Title> <status>", where the mark is the step
@@ -58,319 +53,6 @@ class TestbedEditorPage(BasePage):
         return self.page.get_by_role("tablist", name="Editor steps").get_by_role(
             "tab", name=re.compile(rf"^\S+\s+{title}\b")
         )
-
-    # --- 1 Ports ------------------------------------------------------
-    # 5.0.14 rebuilt step 1: a row per port named "Add Port N on this unit"
-    # (off) / "Remove Port N on this unit" (on), each port in use gets a
-    # letter (A, B, ...), and direction and peer moved to the streams.
-    def port_row(self, port):
-        return self.page.get_by_role(
-            "row", name=re.compile(rf"^(Add|Remove) {re.escape(port_label(port))} on this unit\b")
-        )
-
-    def set_port_enabled(self, port, enabled: bool = True) -> None:
-        use = self.port_row(port).get_by_role("checkbox")
-        if use.is_checked() != enabled:
-            # The checkbox is visually replaced by a toggle track; click its wrapper.
-            use.locator("xpath=..").click()
-        expect(use).to_be_checked(checked=enabled)
-
-    def port_letter(self, port) -> str:
-        """The letter the editor gave an enabled port ("A", "B", ...)."""
-        button = self.port_row(port).get_by_role("button", name=re.compile(r"^Port \S+: change the label"))
-        return re.match(r"^Port (\S+):", button.get_attribute("aria-label")).group(1)
-
-    def bandwidth_field(self, port):
-        """An enabled port's Bandwidth value (read-only until unlocked)."""
-        return self.port_row(port).get_by_role("textbox", name=re.compile(r"^Bandwidth for port"))
-
-    def bandwidth_unit(self, port):
-        return self.port_row(port).get_by_role("combobox", name="Unit")
-
-    def link_speed_switch(self, port):
-        """On: bandwidth uses the whole link; click to unlock Bandwidth."""
-        return self.port_row(port).get_by_role("switch", name=re.compile(r"^Link speed"))
-
-    def set_line_rate(self, port, rate, unit: str = "Gbps") -> None:
-        """The port's Bandwidth (what it sends, at most its link speed).
-        Units are Gbps / Mbps / bps; Kbps is converted to bps."""
-        if unit == "Kbps":
-            rate, unit = float(rate) * 1000, "bps"
-        rate = f"{float(rate):g}"
-        field = self.bandwidth_field(port)
-        # Read-only while the Link speed switch says "bandwidth uses all of it".
-        if not field.is_editable():
-            self.link_speed_switch(port).click()
-            expect(field).to_be_editable()
-        self.bandwidth_unit(port).select_option(unit)
-        field.fill(rate)
-        field.press("Tab")
-        expect(field).to_have_value(rate)
-
-    def set_direction(self, port, direction: str) -> None:
-        """bidirectional / tx only / rx only (tx_only and rx_only accepted).
-        5.0.14 has no per-port direction: it belongs to each stream. This
-        records it, and streams added afterwards (add_stream) run one way
-        from the "tx only" port to the "rx only" one."""
-        label = direction.replace("_", " ")
-        assert label in DIRECTIONS, f"direction {direction!r} not one of {DIRECTIONS}"
-        self._directions[port_number(port)] = label
-
-    def set_peer(self, port, peer) -> None:
-        """Which port `port` sends to. Like direction, recorded for the
-        streams added afterwards (5.0.14 has no per-port peer)."""
-        if peer:
-            self._peers[port_number(port)] = port_number(peer)
-        else:
-            self._peers.pop(port_number(port), None)
-
-    def enable_ports(self, ports, rate=None, unit: str = "Gbps") -> None:
-        """Turn on each port and optionally set every one's line rate."""
-        self.open_step(1)
-        for port in ports:
-            self.set_port_enabled(port, True)
-            if rate is not None:
-                self.set_line_rate(port, rate, unit)
-
-    def enabled_ports(self) -> list:
-        """Port numbers on in step 1, in port order."""
-        self.open_step(1)
-        rows = self.page.get_by_role("row", name=re.compile(r"^Remove Port \d+ on this unit\b"))
-        return [int(re.search(r"Port (\d+)", n).group(1))
-                for n in rows.evaluate_all("rs => rs.map(r => r.innerText)")]
-
-    def network_profile_select(self):
-        return self.page.get_by_role("combobox", name="Network profile")
-
-    def save_network_profile(self, name: str) -> None:
-        """Step 1's "Save as": the current ports and hosts as profile `name`
-        (16 chars at most; the field cuts longer names)."""
-        assert len(name) <= 16, f"Profile name {name!r} is over the field's 16 chars"
-        self.open_step(1)
-        self.page.get_by_role("button", name="Save as", exact=True).click()
-        dialog = self.page.get_by_role("dialog", name="Save as a new network profile")
-        field = dialog.get_by_role("textbox", name="Name")
-        field.fill(name)
-        expect(field).to_have_value(name)
-        dialog.get_by_role("button", name="Save profile").click()
-        expect(dialog).to_be_hidden()
-        expect(self.network_profile_select().locator("option", has_text=name)).to_have_count(1)
-
-    def select_network_profile(self, name: str) -> None:
-        self.open_step(1)
-        self.network_profile_select().select_option(label=name)
-        expect(self.network_profile_select().locator("option:checked")).to_have_text(name)
-
-    # --- 2 Network Configuration ----------------------------------------
-    # 5.0.14: one row per host (A1, B1, ...); a port's first host row is
-    # named after the port. Destinations are per stream, not per port.
-    def set_network_view(self, view: str) -> None:
-        """5.0.14 has only the host table: "Table" is accepted, "Cards" fails."""
-        assert view == "Table", f"Step 2 has no {view!r} view since 5.0.14 (host table only)"
-        self.open_step(2)
-
-    def network_row(self, port):
-        """The first host row of `port` in step 2."""
-        return self.page.get_by_role(
-            "row", name=re.compile(rf"^Port \S+: change the label or its colour {re.escape(port_label(port))} ")
-        )
-
-    def host_details(self, port):
-        """Expand the "More" panel of `port`'s first host and return it
-        (Address with Hosts / IP step, MAC, Routing, Tagging)."""
-        self.open_step(2)
-        row = self.network_row(port)
-        more = row.get_by_role("button", name=re.compile(r"^More settings for"))
-        if more.get_attribute("aria-expanded") != "true":
-            more.click()
-        expect(more).to_have_attribute("aria-expanded", "true")
-        # The panel is the next row in the host's own rowgroup.
-        return row.locator("xpath=..").get_by_role("row", name=re.compile(r"^Address "))
-
-    def set_port_address(self, port, ip: str, cidr, gateway_ip: str = None) -> None:
-        """The port's first host: IP + /cidr (16-32), and optionally its
-        gateway IP (the next hop for traffic off its subnet)."""
-        self.open_step(2)
-        row = self.network_row(port)
-        src = row.get_by_role("textbox", name="IP address")
-        src.fill(ip)
-        src.press("Tab")
-        expect(src).to_have_value(ip)
-        prefix = row.get_by_role("combobox", name="Prefix")
-        prefix.select_option(str(cidr).lstrip("/"))  # values are "29", labels "/29"
-        expect(prefix).to_have_value(str(cidr).lstrip("/"))
-        if gateway_ip:
-            gw = row.get_by_role("textbox", name=re.compile(r"^Gateway IP"))
-            gw.click()
-            gw.fill(gateway_ip)
-            gw.press("Tab")
-            expect(gw).to_have_value(gateway_ip)
-
-    def set_addressing(self, ports, ips, cidr) -> None:
-        """Each port's first host gets its IP on a /cidr. Streams between
-        them address each other's host, so nothing else to set."""
-        for port, ip in zip(ports, ips):
-            self.set_port_address(port, ip, cidr)
-
-    # --- 3 Streams ----------------------------------------------------
-    def stream_rows(self):
-        return self.page.get_by_role("row", name=re.compile(r"^Select stream \d+ "))
-
-    def stream_name(self, index: int):
-        """The name field of the `index`-th stream row (0-based)."""
-        return self.stream_rows().nth(index).get_by_role("textbox", name=re.compile(r"^Name of stream"))
-
-    def stream_frame_size(self, index: int):
-        return self.stream_rows().nth(index).get_by_role("textbox", name="Frame size in bytes")
-
-    def stream_button(self, index: int, action: str):
-        """A stream row's "Duplicate" / "Remove" / "Protocol" / "Source" /
-        "Destination" / "Direction" button."""
-        return self.stream_rows().nth(index).get_by_role("button", name=re.compile(rf"^{action}\b"))
-
-    def stream_route(self, ports=None):
-        """(source port, destination port, both ways) for new streams, from
-        the directions and peers recorded by set_direction / set_peer.
-        Default: the first two enabled ports, both ways."""
-        ports = sorted(ports or self.enabled_ports())
-        senders = [p for p in ports if self._directions.get(p) != "rx only"]
-        assert senders, f"No port may send: every port in {ports} is rx only"
-        src = next((p for p in senders if self._directions.get(p) == "tx only"), senders[0])
-        dst = self._peers.get(src) or next(p for p in ports if p != src)
-        both_ways = all(self._directions.get(p, "bidirectional") == "bidirectional" for p in (src, dst))
-        return src, dst, both_ways
-
-    def add_stream(self, protocol: str, quantity: int = 1, name: str = None,
-                   source=None, destination=None, both_ways: bool = None) -> None:
-        """Add `quantity` streams of `protocol` (its name in the Add streams
-        catalog: "UDP", "TCP", "ICMP", "DNS", "NTP", "ARP", "VXLAN", ...)
-        from `source`'s first host to `destination`'s. Unset, the route is
-        stream_route(). `name` names one stream; several get "name-1",
-        "name-2", ... (the app's own default is "udp-1", "udp-2", ...)."""
-        if source is None or destination is None or both_ways is None:
-            src, dst, both = self.stream_route()
-            source = src if source is None else source
-            destination = dst if destination is None else destination
-            both_ways = both if both_ways is None else both_ways
-        self.open_step(3)
-        rows = self.stream_rows()
-        before = rows.count()
-        self.page.get_by_role("button", name="Add stream", exact=True).click()
-        dialog = self.page.get_by_role("dialog", name="Add streams")
-        self._select_host(dialog.get_by_role("combobox", name="Source"), source)
-        self._select_host(dialog.get_by_role("combobox", name="Destination"), destination)
-        toggle = dialog.get_by_role("button", name=re.compile(r"^Direction for new streams"))
-        wanted = "both ways" if both_ways else "one way"
-        if not toggle.get_attribute("aria-label").endswith(wanted):
-            toggle.click()
-        expect(toggle).to_have_attribute("aria-label", f"Direction for new streams: {wanted}")
-        # The catalog groups collapse; the search shows the protocol wherever it is.
-        dialog.get_by_role("textbox", name="Find a protocol").fill(protocol)
-        add = dialog.get_by_role("button", name=f"Add a {protocol} stream", exact=True)
-        for _ in range(quantity):
-            add.click()
-        names = dialog.get_by_role("textbox", name="Stream name")
-        expect(names).to_have_count(quantity)
-        if name:
-            for i in range(quantity):
-                names.nth(i).fill(name if quantity == 1 else f"{name}-{i + 1}")
-        dialog.get_by_role("button", name=re.compile(r"^Create \d+ streams?$")).click()
-        expect(dialog).to_be_hidden()
-        expect(rows).to_have_count(before + quantity)
-
-    @staticmethod
-    def _select_host(select, port) -> None:
-        """Pick `port`'s first host in an Add streams Source/Destination
-        <select> (one optgroup per port, "Port A · Port 3")."""
-        option = select.locator(f'optgroup[label$="· {port_label(port)}"] option').first
-        value = option.get_attribute("value")
-        select.select_option(value)
-        expect(select).to_have_value(value)
-
-    def set_all_frame_sizes(self, size: int) -> None:
-        """Every stream's frame size (5.0.14 has no "apply to all")."""
-        for i in range(self.stream_rows().count()):
-            self.set_stream_frame_size(i, size)
-
-    def set_stream_frame_size(self, index: int, size: int) -> None:
-        """Frame size of the `index`-th stream row (0-based, in add order)."""
-        self.open_step(3)
-        field = self.stream_frame_size(index)
-        field.fill(str(size))
-        field.press("Tab")
-        expect(field).to_have_value(str(size))
-
-    # --- 4 Traffic and Load Profile -------------------------------------
-    # 5.0.14: "Run length" picks Until stopped / Fixed time / Ramp. Run for
-    # = ramp up + hold + ramp down, and a ramp's seconds come out of Hold.
-    def open_load_profile(self) -> None:
-        self.open_step(4)
-        expect(self.run_length_options()).to_be_visible(timeout=10_000)
-
-    def run_length_options(self):
-        return self.page.get_by_role("radiogroup", name="How long traffic runs")
-
-    def run_length(self, option: str):
-        """The "Until stopped" / "Fixed time" / "Ramp" radio."""
-        return self.run_length_options().get_by_role("radio", name=re.compile(rf"^{option}\b"))
-
-    def stream_share(self, stream: str, port_letter: str = "A"):
-        """Traffic Load: stream `stream`'s share of a port. Empty while on
-        Auto, when the placeholder shows the computed share."""
-        self.open_load_profile()
-        return self.page.get_by_role("textbox", name=f"{stream}: share of port {port_letter}", exact=True)
-
-    def show_load_as(self, unit: str) -> None:
-        """Traffic Load's "Show load as" toggle: "%", "Gbps" or "Mbps"."""
-        self.open_load_profile()
-        button = self.page.get_by_role("group", name="Show load as").get_by_role("button", name=unit, exact=True)
-        button.click()
-        expect(button).to_have_attribute("aria-pressed", "true")
-
-    def tx_burst(self):
-        self.open_load_profile()
-        return self.page.get_by_role("textbox", name=re.compile(r"^TX Burst in packets"))
-
-    def ramp_field(self, label: str):
-        """"Ramp up" / "Hold" / "Ramp down" seconds (shown with Ramp)."""
-        return self.page.get_by_role("textbox", name=label, exact=True)
-
-    def total_run_time(self):
-        """The "Run for" seconds field: the whole run, ramps included."""
-        return self.page.get_by_role("textbox", name="Run for", exact=True)
-
-    def _set_seconds(self, field, secs: int) -> None:
-        field.fill(str(secs))
-        field.press("Tab")
-        expect(field).to_have_value(str(secs))
-
-    def _pick_run_length(self, option: str) -> None:
-        self.open_load_profile()
-        radio = self.run_length(option)
-        if not radio.is_checked():
-            radio.click()
-        expect(radio).to_be_checked()
-
-    def set_load_profile_enabled(self, enabled: bool = True) -> None:
-        """Ramp on, or back to Until stopped."""
-        self._pick_run_length("Ramp" if enabled else "Until stopped")
-
-    def set_ramp(self, up: int, hold: int, down: int) -> None:
-        """Ramp up, hold, ramp down (seconds): the run ends on its own after
-        up + hold + down. Hold goes last: setting a ramp moves its seconds
-        out of (or back into) Hold."""
-        self._pick_run_length("Ramp")
-        for label, secs in (("Ramp up", up), ("Ramp down", down), ("Hold", hold)):
-            self._set_seconds(self.ramp_field(label), secs)
-        for label, secs in (("Ramp up", up), ("Ramp down", down)):
-            expect(self.ramp_field(label)).to_have_value(str(secs))
-        expect(self.total_run_time()).to_have_value(str(up + hold + down))
-
-    def set_duration(self, seconds: int) -> None:
-        """Run at full rate for `seconds`, then stop (Fixed time)."""
-        self._pick_run_length("Fixed time")
-        self.page.get_by_role("combobox", name="Run for unit").select_option(label="sec")
-        self._set_seconds(self.total_run_time(), seconds)
 
     # --- bottom bar ---------------------------------------------------
     def save(self) -> None:
@@ -393,28 +75,478 @@ class TestbedEditorPage(BasePage):
         assert response.ok, f"Save refused: HTTP {response.status} {response.text()[:300]}"
         expect(self.save_button).to_be_disabled(timeout=15_000)
 
-    def start(self, start_button=None, timeout: int = 90_000) -> None:
+    def start(self, start_button=None, timeout: int = 90_000, attempts: int = 1) -> None:
         """Click Start, confirm "Testbed is Inactive", and wait for traffic to
         actually run (a Stop button appears). `start_button` defaults to the
         editor bar's Start; pass a tile's Start to start from the dashboard.
-        A rejected start shows only as a toast, so the failure quotes it."""
-        (start_button or self.start_button).click()
+        A rejected start shows only as a toast, so the failure quotes it.
+        `attempts` > 1 retries a start the unit rejects with an "Activating
+        ... failed" toast (seen as "ntg_portd RELEASE_PORTS: Invalid
+        argument" a few times in a row before a start succeeds)."""
+        start_button = start_button or self.start_button
         title = self.page.get_by_text(START_POPUP_TITLE, exact=True)
-        # Already active + synced testbeds skip the popup and start directly.
-        try:
-            title.wait_for(state="visible", timeout=5_000)
-        except PlaywrightTimeoutError:
-            pass
-        else:
-            self.page.get_by_role("button", name="Continue").click()
-            expect(title).to_be_hidden()
         stop = self.page.get_by_role("button", name="Stop", exact=True).first
-        try:
-            expect(stop).to_be_visible(timeout=timeout)
-        except AssertionError as exc:
-            raise AssertionError(
-                f"Traffic never started after Start → Continue. On-screen toasts: {self.toasts()!r}"
-            ) from exc
+        rejected_toast = self.page.locator(".toast").filter(
+            has_text=re.compile(r"Activating .* failed")
+        ).first
+        rejections = []
+        for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                # Clear the last attempt's toast so it isn't read as this one's.
+                self.dismiss_toasts()
+                expect(rejected_toast).to_be_hidden()
+                expect(start_button).to_be_enabled()
+            start_button.click()
+            # Already active + synced testbeds skip the popup and start directly.
+            try:
+                title.wait_for(state="visible", timeout=5_000)
+            except PlaywrightTimeoutError:
+                pass
+            else:
+                self.page.get_by_role("button", name="Continue").click()
+                expect(title).to_be_hidden()
+            try:
+                expect(stop.or_(rejected_toast)).to_be_visible(timeout=timeout)
+            except AssertionError as exc:
+                raise AssertionError(
+                    f"Traffic never started after Start → Continue (attempt {attempt}). "
+                    f"Earlier rejections: {rejections!r}. On-screen toasts: {self.toasts()!r}"
+                ) from exc
+            if stop.is_visible():
+                return
+            rejections.append(rejected_toast.inner_text()[:300])
+        raise AssertionError(f"Start rejected on all {attempts} attempts: {rejections!r}")
+
+
+class TestbedEditorPage(EditorBar):
+    """The Traffic Engine config editor: 1 Ports, 2 Network Configuration,
+    3 Streams, 4 Traffic and Load Profile, and the bottom bar."""
+
+    __test__ = False  # not a pytest test class, despite the name
+
+    STEP_TITLES = {1: "Ports", 2: "Network Configuration", 3: "Streams", 4: "Traffic and Load Profile"}
+
+    # --- 1 Ports ------------------------------------------------------
+    # Since 5.0.14: a row per port whose checkbox is "Add Port N on this
+    # unit" (off) / "Remove Port N on this unit" (on); the row's name starts
+    # with that label. A port in use gets a letter (A, B, ...). Line rate is
+    # "Bandwidth for port <letter>" + a "Unit" select (Gbps / Mbps / bps).
+    # Direction and peer left the port: each stream has its own source,
+    # destination and direction.
+    def port_toggle(self, port):
+        return self.page.get_by_role(
+            "checkbox", name=re.compile(rf"^(Add|Remove) {re.escape(port_label(port))} on this unit$")
+        )
+
+    def port_row(self, port):
+        # Anchored on the toggle's label: other rows' text can mention this port.
+        return self.page.get_by_role(
+            "row", name=re.compile(rf"^(Add|Remove) {re.escape(port_label(port))} on this unit\b")
+        )
+
+    def set_port_enabled(self, port, enabled: bool = True) -> None:
+        self.open_step(1)
+        use = self.port_toggle(port)
+        if use.is_checked() != enabled:
+            # The checkbox is visually replaced by a toggle track; click its wrapper.
+            use.locator("xpath=..").click()
+        expect(use).to_be_checked(checked=enabled)
+
+    def port_letter(self, port) -> str:
+        """The letter the editor gives an enabled port (A, B, ... in the
+        order they were turned on); streams name their ends by it
+        ("A/A1 · ...")."""
+        self.open_step(1)
+        tag = self.port_row(port).get_by_role("button", name=re.compile(r"^Port \w+: change the label"))
+        return re.match(r"^Port (\w+):", tag.get_attribute("aria-label")).group(1)
+
+    def bandwidth_field(self, port):
+        """An enabled port's Bandwidth value (read-only until unlocked)."""
+        return self.port_row(port).get_by_role("textbox", name=re.compile(r"^Bandwidth for port "))
+
+    def bandwidth_unit(self, port):
+        return self.port_row(port).get_by_role("combobox", name="Unit")
+
+    def link_speed_switch(self, port):
+        """On: bandwidth uses the whole link; click to unlock Bandwidth
+        (it keeps aria-checked="true" either way)."""
+        return self.port_row(port).get_by_role("switch", name=re.compile(r"^Link speed"))
+
+    def set_line_rate(self, port, rate, unit: str = "Gbps") -> None:
+        """The port's Bandwidth (what it sends, at most its link speed).
+        Units are Gbps / Mbps / bps; Kbps is converted to bps."""
+        rate = float(rate)
+        if unit.lower() == "kbps":
+            rate, unit = rate * 1000, "bps"
+        text = number_text(rate)
+        field = self.bandwidth_field(port)
+        # Read-only while the Link speed switch says "bandwidth uses all of it".
+        if not field.is_editable():
+            self.link_speed_switch(port).click()
+        expect(field).to_be_editable()
+        self.bandwidth_unit(port).select_option(unit)
+        field.fill(text)
+        field.press("Tab")
+        expect(field).to_have_value(text)
+
+    def set_peer(self, port, peer) -> None:
+        """There is no port peer since 5.0.14: a stream names its source and
+        destination (add_stream's `source` / `destination`)."""
+        if peer is not None:
+            raise NotImplementedError(
+                f"{port_label(port)} peer {peer}: ports have no peer since 5.0.14; "
+                "pass source/destination to add_stream"
+            )
+
+    def enable_ports(self, ports, rate=None, unit: str = "Gbps") -> None:
+        """Turn on each port and optionally set every one's line rate."""
+        self.open_step(1)
+        for port in ports:
+            self.set_port_enabled(port, True)
+            if rate is not None:
+                self.set_line_rate(port, rate, unit)
+
+    def enabled_ports(self) -> list:
+        """Port numbers on in step 1, in port order."""
+        self.open_step(1)
+        rows = self.page.get_by_role("row", name=re.compile(r"^Remove Port \d+ on this unit\b"))
+        return [int(re.search(r"Port (\d+)", n).group(1))
+                for n in rows.evaluate_all("rs => rs.map(r => r.innerText)")]
+
+    def network_profile_select(self):
+        """Step 1's "Network profile" select (step 2 repeats it)."""
+        return self.page.get_by_role("combobox", name="Network profile").first
+
+    def save_network_profile(self, name: str) -> None:
+        """Step 1's "Save as": the current ports and hosts as profile `name`
+        (16 chars at most; the field cuts longer names)."""
+        assert len(name) <= 16, f"Profile name {name!r} is over the field's 16 chars"
+        self.open_step(1, only=True)
+        self.page.get_by_role("button", name="Save as", exact=True).click()
+        dialog = self.page.get_by_role("dialog", name="Save as a new network profile")
+        field = dialog.get_by_role("textbox", name="Name")
+        field.fill(name)
+        expect(field).to_have_value(name)
+        dialog.get_by_role("button", name="Save profile").click()
+        expect(dialog).to_be_hidden()
+        expect(self.network_profile_select().locator("option", has_text=name)).to_have_count(1)
+
+    def select_network_profile(self, name: str) -> None:
+        self.open_step(1, only=True)
+        self.network_profile_select().select_option(label=name)
+        expect(self.network_profile_select().locator("option:checked")).to_have_text(name)
+
+    # --- 2 Network Configuration ----------------------------------------
+    # One row per host (A1, B1, ...): "IP address", "Prefix" (/16-/32),
+    # "Source MAC", "Gateway IP"; a port's first host row is named after the
+    # port. No per-port destination: a stream picks its destination host,
+    # and a two-port stream defaults to the other port's host.
+    def set_network_view(self, view: str) -> None:
+        """5.0.13's Table / Cards toggle. Since 5.0.14 there is only the table."""
+        self.open_step(2)
+        if view != "Table":
+            raise NotImplementedError(f"step 2 {view!r} view: there is only the host table since 5.0.14")
+
+    def network_row(self, port):
+        """The first host row of `port` in step 2."""
+        return self.page.get_by_role(
+            "row", name=re.compile(rf"^Port \S+: change the label or its colour {re.escape(port_label(port))} ")
+        )
+
+    def host_details(self, port):
+        """Expand the "More" panel of `port`'s first host and return it
+        (Address with Hosts / IP step, MAC, Routing, Tagging)."""
+        self.open_step(2)
+        row = self.network_row(port)
+        more = row.get_by_role("button", name=re.compile(r"^More settings for "))
+        if more.get_attribute("aria-expanded") != "true":
+            more.click()
+        expect(more).to_have_attribute("aria-expanded", "true")
+        # The panel is the next row in the host's own rowgroup.
+        return row.locator("xpath=..").get_by_role("row", name=re.compile(r"^Address "))
+
+    def close_host_details(self, port) -> None:
+        more = self.network_row(port).get_by_role("button", name=re.compile(r"^More settings for "))
+        if more.get_attribute("aria-expanded") == "true":
+            more.click()
+        expect(more).not_to_have_attribute("aria-expanded", "true")
+
+    def set_port_address(self, port, ip: str, cidr, dst_ip: str = None, gateway_ip: str = None) -> None:
+        """The port's first host: IP + /cidr (16-32), and optionally its
+        gateway IP (the next hop for traffic off its subnet). `dst_ip` is
+        accepted for older callers and not set: a stream addresses its
+        destination host (by default the other port's)."""
+        self.open_step(2)
+        row = self.network_row(port)
+        src = row.get_by_role("textbox", name="IP address")
+        src.fill(ip)
+        src.press("Tab")
+        expect(src).to_have_value(ip)
+        prefix = row.get_by_role("combobox", name="Prefix")
+        prefix.select_option(str(cidr).lstrip("/"))  # values are "29", labels "/29"
+        expect(prefix).to_have_value(str(cidr).lstrip("/"))
+        if gateway_ip:
+            gw = row.get_by_role("textbox", name=re.compile(r"^Gateway IP"))
+            # The first click on an empty field fills in a suggested gateway
+            # (e.g. 10.0.1.1); typing before it lands would append to it.
+            if not gw.input_value():
+                gw.click()
+                expect(gw).not_to_have_value("")
+            gw.fill(gateway_ip)
+            gw.press("Tab")
+            expect(gw).to_have_value(gateway_ip)
+
+    def set_host_count(self, port, hosts: int) -> None:
+        """How many hosts the port's first host row stands for: "Hosts" in
+        its More panel, consecutive addresses from its IP, up to what the
+        prefix holds ("32 / 128" on a /25). A stream from that host then
+        shows "<ip> ×N"."""
+        panel = self.host_details(port)
+        field = panel.get_by_role("textbox", name="Hosts", exact=True)
+        field.fill(str(hosts))
+        field.press("Tab")
+        expect(field).to_have_value(str(hosts))
+        if field.get_attribute("aria-invalid") == "true":
+            limit = field.locator("xpath=..").inner_text().replace("\n", " ")
+            raise ValueError(f"{port_label(port)}: the editor rejects {hosts} hosts ({limit!r})")
+        self.close_host_details(port)
+
+    def set_addressing(self, ports, ips, cidr) -> None:
+        """Each port's first host gets its IP on a /cidr. Streams between
+        them address each other's host, so nothing else to set."""
+        for port, ip in zip(ports, ips):
+            self.set_port_address(port, ip, cidr)
+
+    # --- 3 Streams ----------------------------------------------------
+    def stream_rows(self):
+        """One row per stream, in add order (each has a "Name of stream N" field)."""
+        return self.page.get_by_role("row").filter(
+            has=self.page.get_by_role("textbox", name=re.compile(r"^Name of stream \d+$"))
+        )
+
+    def stream_name(self, index: int):
+        """The name field of the `index`-th stream row (0-based)."""
+        return self.stream_rows().nth(index).get_by_role("textbox", name=re.compile(r"^Name of stream \d+$"))
+
+    def stream_frame_size(self, index: int):
+        return self.stream_rows().nth(index).get_by_role("textbox", name="Frame size in bytes")
+
+    def stream_button(self, index: int, action: str):
+        """A stream row's "Duplicate" / "Remove" / "Protocol" / "Source" /
+        "Destination" / "Direction" button."""
+        return self.stream_rows().nth(index).get_by_role("button", name=re.compile(rf"^{action}\b"))
+
+    def add_stream(self, protocol: str, quantity: int = 1, name: str = None,
+                   source=None, destination=None, both_ways: bool = None) -> None:
+        """Add `quantity` streams of `protocol` (its name in the Add streams
+        catalog: "UDP", "TCP", "ICMP", "DNS", "NTP", "ARP", "VXLAN", ...).
+        Each "Add a <P> stream" click queues one; "Create N stream(s)" adds
+        them. `name` names one stream, or prefixes several ("<name>-1",
+        "<name>-2", ...; the app's own default is "udp-1", "udp-2", ...).
+
+        Left unset, the dialog's own route applies: first port's host to
+        the second's, both ways. `source` / `destination` (port numbers)
+        pick other ports' first hosts, `both_ways=False` makes the new
+        streams one way, source to destination. set_stream_direction()
+        changes a stream's direction afterwards."""
+        self.open_step(3)
+        rows = self.stream_rows()
+        before = rows.count()
+        self.page.get_by_role("button", name="Add stream", exact=True).click()
+        dialog = self.page.get_by_role("dialog", name="Add streams")
+        if source is not None:
+            self._select_host(dialog.get_by_role("combobox", name="Source"), source)
+        if destination is not None:
+            self._select_host(dialog.get_by_role("combobox", name="Destination"), destination)
+        if both_ways is not None:
+            toggle = dialog.get_by_role("button", name=re.compile(r"^Direction for new streams"))
+            wanted = "both ways" if both_ways else "one way"
+            if not toggle.get_attribute("aria-label").endswith(wanted):
+                toggle.click()
+            expect(toggle).to_have_attribute("aria-label", f"Direction for new streams: {wanted}")
+        # The catalog's groups collapse; the search shows the protocol wherever it is.
+        dialog.get_by_role("textbox", name="Find a protocol").fill(protocol)
+        add = dialog.get_by_role("button", name=re.compile(rf"^Add an? {re.escape(protocol)} stream$"))
+        names = dialog.get_by_role("textbox", name="Stream name")
+        for i in range(quantity):
+            add.click()
+            expect(names).to_have_count(i + 1)
+        if name:
+            for i in range(quantity):
+                names.nth(i).fill(name if quantity == 1 else f"{name}-{i + 1}")
+        dialog.get_by_role("button", name=re.compile(r"^Create \d+ streams?$")).click()
+        expect(dialog).to_have_count(0)
+        expect(rows).to_have_count(before + quantity)
+
+    @staticmethod
+    def _select_host(select, port) -> None:
+        """Pick `port`'s first host in an Add streams Source/Destination
+        <select> (one optgroup per port, "Port A · Port 3")."""
+        option = select.locator(f'optgroup[label$="· {port_label(port)}"] option').first
+        value = option.get_attribute("value")
+        select.select_option(value)
+        expect(select).to_have_value(value)
+
+    def set_all_frame_sizes(self, size: int) -> None:
+        """Every stream's frame size (there is no "apply to all" since 5.0.14)."""
+        for i in range(self.stream_rows().count()):
+            self.set_stream_frame_size(i, size)
+
+    def set_stream_direction(self, index: int, direction: str = "bidirectional") -> None:
+        """Direction of the `index`-th stream (0-based): "bidirectional"
+        (both ends send) or "<from>-><to>", e.g. "1->2" (only Port 1 sends).
+
+        The row's Direction button cycles both ways -> source to destination
+        -> swapped (destination to source) -> both ways; its label says which
+        ("Both ends send to each other" / "Source sends to destination"), and
+        the Source button names the sending port's letter ("Source: A/...")."""
+        one_way = parse_direction(direction)
+        letters = {p: self.port_letter(p) for p in one_way} if one_way else {}
+        self.open_step(3)
+        toggle = self.stream_button(index, "Direction")
+        source = self.stream_button(index, "Source")
+        destination = self.stream_button(index, "Destination")
+
+        def ends():
+            """None while both ends send, else (sender letter, receiver letter)."""
+            if "Both ends send" in toggle.get_attribute("aria-label"):
+                return None
+            letter = lambda b, side: re.match(rf"^{side}: (\w+)/", b.get_attribute("aria-label")).group(1)
+            return letter(source, "Source"), letter(destination, "Destination")
+
+        wanted = (letters[one_way[0]], letters[one_way[1]]) if one_way else None
+        for _ in range(3):
+            if ends() == wanted:
+                break
+            label = toggle.get_attribute("aria-label")
+            toggle.click()
+            expect(toggle).not_to_have_attribute("aria-label", label)
+        assert ends() == wanted, (
+            f"stream {index + 1}: wanted {direction!r} ({wanted}), the row shows {ends()} "
+            f"({toggle.get_attribute('aria-label')!r})"
+        )
+
+    def set_stream_frame_size(self, index: int, size: int) -> None:
+        """Frame size of the `index`-th stream row (0-based, in add order).
+        ValueError, quoting the editor's message, for a size it rejects."""
+        self.open_step(3)
+        field = self.stream_frame_size(index)
+        field.fill(str(size))
+        field.press("Tab")
+        expect(field).to_have_value(str(size))
+        if field.get_attribute("aria-invalid") == "true":
+            raise ValueError(f"stream {index + 1}: the editor rejects frame size {size} "
+                             f"({self.frame_size_error(index)!r})")
+
+    def frame_size_error(self, index: int):
+        """The `index`-th stream's frame-size error, e.g. "Frame size must be
+        74 to 9216 bytes" (HTTP, 5.0.16), shown as a tooltip on hover; None
+        when the size is valid."""
+        field = self.stream_frame_size(index)
+        if field.get_attribute("aria-invalid") != "true":
+            return None
+        field.hover()
+        tip = self.page.get_by_text(re.compile(r"^Frame size must be"))
+        expect(tip).to_be_visible()
+        return tip.inner_text().strip()
+
+    # --- 4 Traffic and Load Profile -------------------------------------
+    # "Run Length" and "Traffic Load" are cards whose settings are collapsed
+    # (_open_settings). Run Length's are a radiogroup Until stopped / Fixed
+    # time / Ramp. Fixed time: "Run for" +
+    # unit. Ramp: "Ramp up" / "Hold" / "Ramp down", each with a unit; Run for
+    # = up + hold + down, and a ramp's seconds come out of Hold. The card's
+    # Hours / Minutes / Seconds show the total.
+    def open_load_profile(self) -> None:
+        self.open_step(4)
+        expect(self.page.get_by_text("Run Length", exact=True)).to_be_visible(timeout=10_000)
+
+    def _open_settings(self, card: str) -> None:
+        """Expand a step 4 card ("Run Length", "Traffic Load"): each is
+        collapsed behind its "<card>: show the settings" button (5.0.16)."""
+        self.open_load_profile()
+        toggle = self.page.get_by_role("button", name=re.compile(rf"^{card}: (show|hide) the settings$"))
+        if toggle.get_attribute("aria-expanded") != "true":
+            toggle.click()
+        expect(toggle).to_have_attribute("aria-expanded", "true")
+
+    def run_length_options(self):
+        return self.page.get_by_role("radiogroup", name="How long traffic runs")
+
+    def run_length(self, option: str):
+        """The "Until stopped" / "Fixed time" / "Ramp" radio, with the Run
+        Length settings opened to show it."""
+        self._open_settings("Run Length")
+        return self.run_length_options().get_by_role("radio", name=re.compile(rf"^{option}\b"))
+
+    def _run_mode(self, mode: str):
+        """Pick a run mode in the Run Length settings; returns the radio."""
+        radio = self.run_length(mode)
+        radio.click()
+        expect(radio).to_have_attribute("aria-checked", "true")
+        return radio
+
+    def ramp_field(self, label: str):
+        """"Ramp up" / "Hold" / "Ramp down" seconds (shown with Ramp)."""
+        return self.page.get_by_role("textbox", name=label, exact=True)
+
+    def run_for_field(self):
+        """The "Run for" field: the whole run, ramps included."""
+        return self.page.get_by_role("textbox", name="Run for", exact=True)
+
+    def _set_seconds(self, label: str, seconds: int) -> None:
+        self.page.get_by_role("combobox", name=f"{label} unit").select_option("s")
+        field = self.page.get_by_role("textbox", name=label, exact=True)
+        field.fill(str(seconds))
+        field.press("Tab")
+        expect(field).to_have_value(str(seconds))
+
+    def total_run_time(self) -> int:
+        """The Run Length total, in seconds (its Hours : Minutes : Seconds)."""
+        parts = [int(self.page.get_by_role("textbox", name=n, exact=True).input_value() or 0)
+                 for n in ("Hours", "Minutes", "Seconds")]
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+
+    def set_load_profile_enabled(self, enabled: bool = True) -> None:
+        """Enabled = ramp mode; disabled = run until stopped."""
+        self._run_mode("Ramp" if enabled else "Until stopped")
+
+    def set_ramp(self, up: int, hold: int, down: int) -> None:
+        """Ramp mode with these phases (seconds), so the run ends on its own
+        after up + hold + down."""
+        self._run_mode("Ramp")
+        # Editing a ramp keeps the total and moves Hold to match; only Hold
+        # changes the total. So the ramps first, Hold last.
+        for label, secs in (("Ramp up", up), ("Ramp down", down), ("Hold", hold)):
+            self._set_seconds(label, secs)
+        assert self.total_run_time() == up + hold + down, (
+            f"run length {self.total_run_time()} s, expected {up + hold + down} s"
+        )
+
+    def set_duration(self, seconds: int) -> None:
+        """Run at full rate for `seconds`, then stop (Fixed time)."""
+        self._run_mode("Fixed time")
+        self._set_seconds("Run for", seconds)
+        assert self.total_run_time() == seconds, (
+            f"run length {self.total_run_time()} s, expected {seconds} s"
+        )
+
+    def stream_share(self, stream: str, port_letter: str = "A"):
+        """Traffic Load: stream `stream`'s share of a port. Empty while on
+        Auto, when the placeholder shows the computed share."""
+        self._open_settings("Traffic Load")
+        return self.page.get_by_role("textbox", name=f"{stream}: share of port {port_letter}", exact=True)
+
+    def show_load_as(self, unit: str) -> None:
+        """Traffic Load's "Show load as" toggle: "%", "Gbps" or "Mbps"."""
+        self._open_settings("Traffic Load")
+        button = self.page.get_by_role("group", name="Show load as").get_by_role("button", name=unit, exact=True)
+        button.click()
+        expect(button).to_have_attribute("aria-pressed", "true")
+
+    def tx_burst(self):
+        self._open_settings("Traffic Load")
+        return self.page.get_by_role("textbox", name=re.compile(r"^TX Burst in packets"))
 
 
 def _is_testbed_save(response) -> bool:

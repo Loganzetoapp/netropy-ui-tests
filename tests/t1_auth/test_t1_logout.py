@@ -10,6 +10,8 @@ import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import Browser, expect
 
+from libraries import DashboardPage
+
 load_dotenv()
 
 BASE_URL = os.environ["NETROPY_URL"].rstrip("/")
@@ -29,7 +31,7 @@ def test_t1_logout_returns_to_login_and_kills_session(browser: Browser):
     context = browser.new_context(base_url=BASE_URL)
     page = context.new_page()
     _sign_in(page, USERNAME, PASSWORD)
-    expect(page.get_by_text("Port Status")).to_be_visible()
+    expect(DashboardPage.loaded_marker(page)).to_be_visible()
 
     page.get_by_role("button", name="Menu").click()
     page.get_by_role("button", name="Sign out").click()
@@ -39,5 +41,5 @@ def test_t1_logout_returns_to_login_and_kills_session(browser: Browser):
     # lands on about:blank rather than the login form — the property that
     # actually matters is that the dashboard doesn't reappear.
     page.go_back()
-    expect(page.get_by_text("Port Status")).not_to_be_visible()
+    expect(DashboardPage.loaded_marker(page)).not_to_be_visible()
     context.close()

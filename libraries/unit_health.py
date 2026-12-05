@@ -28,7 +28,15 @@ class UnitHealth(BasePage):
             for text in _UNHEALTHY_TOPBAR
             if self.page.get_by_text(text, exact=True).count()
         ]
-        if self.page.get_by_text("online", exact=True).count() == 0:
+        # 5.0.15 moved the status into the top bar unit chip's hover card
+        # ("Status Online"; in the DOM while hidden). No role or label to
+        # scope by, so its class is the one fallback. 5.0.13: a bare "online".
+        status = self.page.locator(".tb-unit-st")
+        if status.count():
+            shown = status.first.inner_text().strip()
+            if shown.lower() != "online":
+                problems.append(f"unit status shows {shown!r}")
+        elif self.page.get_by_text("online", exact=True).count() == 0:
             problems.append("top bar never shows 'online'")
         if self.dashboard.testbeds_card.get_by_text("disconnected", exact=True).count():
             problems.append("a testbed is in the 'disconnected' state")

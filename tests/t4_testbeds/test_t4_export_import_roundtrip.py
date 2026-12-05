@@ -28,10 +28,6 @@ from libraries import DashboardPage
 NAME = "T4-ExportImport"
 
 
-def _testbeds_import_input(page: Page):
-    return page.locator(".card-hdr").filter(has_text="Testbeds").locator('input[type="file"]')
-
-
 @pytest.mark.hardware_free
 def test_t4_export_then_import_recreates_equivalent_testbed(dashboard: Page, clean_up, tmp_path):
     page = dashboard
@@ -55,7 +51,7 @@ def test_t4_export_then_import_recreates_equivalent_testbed(dashboard: Page, cle
 
     DashboardPage(page).remove_testbed(NAME)
 
-    _testbeds_import_input(page).set_input_files(str(export_path))
+    DashboardPage(page).import_testbed(export_path)
     expect(DashboardPage(page).testbed_entry(NAME)).to_have_count(1, timeout=10000)
 
     # Round-trip: export the re-imported testbed and compare config bodies

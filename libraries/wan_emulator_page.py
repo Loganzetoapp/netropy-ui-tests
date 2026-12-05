@@ -57,8 +57,10 @@ class EngineState:
 
 
 class WanEmulatorPage(BasePage):
-    ENGINE = "Engine 2"   # emulator ports 3/4 = NTG Port 3 <-> Port 4
-    ENGINE_INDEX = 2      # the same engine, as the API numbers it
+    # The engine between the bench's two NTG ports (settings.WAN_ENGINE;
+    # Engine 2 on the .213 emulator, Engine 1 on .132).
+    ENGINE_INDEX = settings.WAN_ENGINE       # as the API numbers it
+    ENGINE = f"Engine {ENGINE_INDEX}"        # its tab label
 
     def __init__(self, page: Page):
         super().__init__(page)
@@ -72,9 +74,21 @@ class WanEmulatorPage(BasePage):
         page.get_by_role("button", name="Sign in").click()
         expect(page.get_by_text("Topology")).to_be_visible(timeout=20_000)
 
+    def dismiss_license_notice(self) -> None:
+        """A unit on a temporary license opens every page load with a
+        "Netropy License Installation" notice over the engine (seen on .136,
+        2026-11-11). Close it; never its "Apply Key"."""
+        notice = self.page.get_by_role("heading", name="Netropy License Installation")
+        tab = self.page.get_by_role("tab", name=self.ENGINE)
+        expect(notice.or_(tab).first).to_be_visible(timeout=20_000)
+        if notice.is_visible():
+            self.page.get_by_role("button", name="Close", exact=True).click()
+            expect(notice).to_be_hidden()
+
     def open_engine(self, engine: str = None) -> None:
         """Select an engine tab and land on its Topology view."""
         self.page.goto("/")
+        self.dismiss_license_notice()
         self.page.get_by_role("tab", name=engine or self.ENGINE).click()
         expect(self.page.locator(".default-action-wrapper")).to_be_visible()
 

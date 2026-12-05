@@ -44,5 +44,5 @@ def test_t4_delete_from_inside_edit_removes_tile(dashboard: Page, clean_up):
     page.locator("button.btn-danger", has_text="Delete").click()
 
     # Deleting from inside Edit navigates back to the dashboard.
-    expect(page.get_by_text("Port Status")).to_be_visible(timeout=10000)
+    expect(DashboardPage.loaded_marker(page)).to_be_visible(timeout=10000)
     expect(DashboardPage(page).testbed_entry(NAME)).to_have_count(0, timeout=10000)

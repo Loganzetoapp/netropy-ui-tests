@@ -9,8 +9,11 @@ baseline.
 500 Mbps per port: the emulator's own port 4 negotiated 1 Gbps
 (netropy-ui-findings.md), so Port 4 can't carry more."""
 from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import settings
 
 TESTBED = "T15-WAN"
+# The NTG ports cabled through the emulator (settings.WAN_NTG_PORTS).
+PORT_A, PORT_B = settings.WAN_NTG_PORTS
 MAX_RATE_MBPS = 500
 
 
@@ -21,8 +24,8 @@ def bench_spec(rate_mbps: float = MAX_RATE_MBPS, ramp=(2, 20, 2), streams=("UDP"
     if float(rate).is_integer():
         rate = int(rate)   # the box shows 250, not 250.0
     return TestbedSpec(
-        ports={3: PortSpec(rate=rate, unit=unit, ip="10.0.0.1", cidr=25),
-               4: PortSpec(rate=rate, unit=unit, ip="10.0.0.2", cidr=25)},
+        ports={PORT_A: PortSpec(rate=rate, unit=unit, ip="10.0.0.1", cidr=25),
+               PORT_B: PortSpec(rate=rate, unit=unit, ip="10.0.0.2", cidr=25)},
         streams=[StreamSpec(protocol) for protocol in streams],
         frame_size=1500,
         ramp=ramp,

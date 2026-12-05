@@ -10,6 +10,8 @@ import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import Browser, expect
 
+from libraries import DashboardPage
+
 load_dotenv()
 
 BASE_URL = os.environ["NETROPY_URL"].rstrip("/")
@@ -32,7 +34,7 @@ def test_t1_two_concurrent_sessions_both_work(browser: Browser):
         for context in (context_a, context_b):
             page = context.new_page()
             _sign_in(page, USERNAME, PASSWORD)
-            expect(page.get_by_text("Port Status")).to_be_visible()
+            expect(DashboardPage.loaded_marker(page)).to_be_visible()
     finally:
         context_a.close()
         context_b.close()

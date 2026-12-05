@@ -12,6 +12,13 @@ def port_number(port) -> int:
     return int(str(port).replace("Port ", ""))
 
 
+def number_text(value) -> str:
+    """A number as a form field shows it: 500.0 -> "500", 0.5 -> "0.5",
+    1500000.0 -> "1500000" (never "1.5e+06")."""
+    value = float(value)
+    return str(int(value)) if value.is_integer() else format(value, "f").rstrip("0").rstrip(".")
+
+
 class BasePage:
     def __init__(self, page: Page):
         self.page = page

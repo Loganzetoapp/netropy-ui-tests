@@ -5,20 +5,33 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
-from libraries.errors import PortsBusyError
+from libraries.errors import PortsBusyError, PortsMissingError
 
 
 class DashboardPage(BasePage):
-    """The dashboard: Port Status, the Testbeds list (card or table view)
-    and the actions on a testbed tile."""
+    """The dashboard: Ports, Network Profiles, the Testbeds list (table
+    rows since 5.0.16, card tiles before) and the actions on a testbed."""
 
     def __init__(self, page: Page):
         super().__init__(page)
-        self.create_button = page.get_by_role("button", name="✚ Create Testbed", exact=True)
-        self.testbeds_card = page.locator(".card").filter(has_text="Testbeds")
-        self.profiles_card = page.locator(".card").filter(
-            has=page.get_by_role("heading", name=re.compile(r"^Network Profiles"))
+        # 5.0.15: "New Testbed" in the Testbeds header, and again in the empty-list hint.
+        self.create_button = page.get_by_role("button", name="New Testbed", exact=True).first
+        self.testbeds_card = self._card("Testbeds")
+        self.profiles_card = self._card("Network Profiles")
+        self.marker = self.loaded_marker(page)
+
+    def _card(self, title: str):
+        """The dashboard card whose heading is "<title> <count>"."""
+        return self.page.locator(".card").filter(
+            has=self.page.get_by_role("heading", name=re.compile(rf"^{re.escape(title)}\b"))
         )
+
+    @staticmethod
+    def loaded_marker(page: Page):
+        """Visible exactly when the dashboard is up. 5.0.15: the Ports card's
+        heading, "Ports 4" (5.0.13 had a "Port Status" label). Anchored on
+        the count so the editor's own "Ports" step heading doesn't match."""
+        return page.get_by_role("heading", name=re.compile(r"^Ports\s*\d+$"))
 
     # --- navigation ---------------------------------------------------
     def open(self) -> None:
@@ -29,10 +42,16 @@ class DashboardPage(BasePage):
         Already on the dashboard: no reload."""
         self.close_modals()
         self.dismiss_toasts()
-        port_status = self.page.get_by_text("Port Status")
-        # The editor has two (page header + the sticky "Testbed" bar); take
+        port_status = self.marker
+        # The editor has two (page header + the sticky testbed bar); take
         # whichever is on screen.
         back = self.page.get_by_role("button", name="← Dashboard").filter(visible=True).first
+        # Mid-navigation neither is up yet; give the view a moment to settle
+        # before deciding (any other view falls through to goto below).
+        try:
+            expect(port_status.or_(back).first).to_be_visible(timeout=5_000)
+        except AssertionError:
+            pass
         if back.count() and back.is_visible():
             back.click()
             # Unsaved edits prompt for Discard; otherwise the dashboard appears.
@@ -46,9 +65,10 @@ class DashboardPage(BasePage):
         self.wait_loaded()
 
     def close_modals(self) -> None:
-        """Dismiss any open app modal (they are plain .modal-overlay divs
-        with no role="dialog") via its Cancel/Close button, else Escape."""
-        overlay = self.page.locator(".modal-overlay")
+        """Dismiss any open app modal via its Cancel/Close button, else
+        Escape. 5.0.13's were plain .modal-overlay divs; 5.0.15's Create
+        Testbed is a role="dialog"."""
+        overlay = self.page.locator(".modal-overlay, [role=dialog]")
         for _ in range(3):
             if overlay.count() == 0 or not overlay.first.is_visible():
                 return
@@ -62,13 +82,15 @@ class DashboardPage(BasePage):
             except AssertionError:
                 continue
 
+    def testbeds_heading(self):
+        """5.0.15: "Testbeds N", N = saved testbeds (5.0.13 had "N saved · M active")."""
+        return self.page.get_by_role("heading", name=re.compile(r"^Testbeds\s*\d+"))
+
     def wait_loaded(self) -> None:
-        """Block until the Testbeds list has loaded ("N saved · M active").
-        Port Status renders first, so an instant tile count right after
+        """Block until the Testbeds list has loaded (its heading shows the
+        count). Ports renders first, so an instant tile count right after
         landing would see zero cards."""
-        expect(
-            self.testbeds_card.get_by_text(re.compile(r"^\d+ saved · \d+ active$"))
-        ).to_be_visible(timeout=20_000)
+        expect(self.testbeds_heading()).to_be_visible(timeout=20_000)
 
     # --- ports --------------------------------------------------------
     def port_row(self, port):
@@ -111,7 +133,14 @@ class DashboardPage(BasePage):
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
         wanted = {port_number(p) for p in ports}
         busy = {}
-        for row in api.ports():
+        rows = api.ports()
+        missing = sorted(wanted - {row["port-id"] for row in rows})
+        if missing:
+            has = ", ".join(str(row["port-id"]) for row in rows)
+            raise PortsMissingError(
+                f"This unit has no Port {'/'.join(map(str, missing))} (it has Ports {has})"
+            )
+        for row in rows:
             if row["port-id"] not in wanted or not row.get("reserved"):
                 continue
             if own_testbed and row.get("test-name") == own_testbed:
@@ -127,51 +156,82 @@ class DashboardPage(BasePage):
 
     # --- testbeds -----------------------------------------------------
     def saved_count(self) -> int:
-        """The Testbeds header's "N saved" count."""
+        """The Testbeds heading's count of saved testbeds."""
         self.wait_loaded()
-        text = self.testbeds_card.get_by_text(re.compile(r"^\d+ saved · \d+ active$")).inner_text()
-        return int(text.split("saved")[0].strip())
+        text = self.testbeds_heading().inner_text()
+        return int(re.search(r"Testbeds\s*(\d+)", text).group(1))
 
     def testbed_entry(self, name: str):
-        """A testbed's card tile, matched on its exact name (so "T10-A"
-        never also matches "T10-AB"). The page fixture pins card view."""
-        return self.page.locator(".tb-tile").filter(has=self.page.get_by_text(name, exact=True))
+        """A testbed's entry on the dashboard, matched on its exact name (so
+        "T10-A" never also matches "T10-AB"). 5.0.16 dropped the card view:
+        each testbed is a table row (name, Start, Stats, Edit and the Export
+        / Clone / Delete icons). 5.0.13-5.0.15 card tiles (.tb-tile, which
+        the page fixture pins) still match. Only rows with an Edit button:
+        not a row's expanded details."""
+        return (
+            self.page.locator(".tb-tile, tbody tr")
+            .filter(has=self.page.get_by_text(name, exact=True))
+            .filter(has=self.page.get_by_role("button", name="Edit", exact=True))
+        )
 
     def create_dialog(self):
         """The Create Testbed dialog (open it with create_button)."""
         return self.page.get_by_role("dialog").filter(has_text="Create Testbed")
 
     def create_name_field(self):
-        return self.create_dialog().get_by_role("textbox", name=re.compile(r"^Testbed name"))
+        return self.create_dialog().get_by_label("Testbed name")
 
-    def create_testbed(self, name: str, activatable: bool = True):
-        """Create an inactive Traffic Engine draft; returns its tile. With
-        `activatable` (the default) the name must fit the 15-char limit
-        that activation needs; drafts that are never started may skip it,
-        up to the name field's own limit (it silently cuts longer input)."""
+    def create_testbed(self, name: str, activatable: bool = True, module: str = "Traffic Engine"):
+        """Create an inactive draft for `module` ("Traffic Engine", "Session
+        Strike"); returns its tile. With `activatable` (the default) the
+        name must fit the 15-char limit that activation needs; drafts that
+        are never started may skip it."""
         assert not activatable or len(name) <= settings.MAX_TESTBED_NAME_LEN, (
             f"Testbed name {name!r} is over {settings.MAX_TESTBED_NAME_LEN} chars; "
             "the unit saves it but 502s on activate."
         )
-        assert len(name) <= settings.MAX_TESTBED_NAME_FIELD_LEN, (
-            f"Testbed name {name!r} is over {settings.MAX_TESTBED_NAME_FIELD_LEN} chars; "
-            "the Create Testbed name field cuts it short."
-        )
         self.create_button.click()
-        # 5.0.14: pick the module first (it prefills a name like "TE-10"),
-        # then overwrite the name and Create.
         dialog = self.create_dialog()
-        dialog.get_by_role("radiogroup", name="Module").get_by_role(
-            "radio", name="Traffic Engine", exact=True
-        ).click()
         field = self.create_name_field()
         field.fill(name)
-        expect(field).to_have_value(name)
-        dialog.get_by_role("button", name="Create", exact=True).click()
-        expect(dialog).to_be_hidden()
+        # 5.0.15's field stops at 16 characters (maxlength) and silently drops
+        # the rest; a cut name would leave a draft no teardown can find.
+        try:
+            expect(field).to_have_value(name, timeout=2_000)
+        except AssertionError:
+            self.close_modals()
+            raise AssertionError(
+                f"Testbed name {name!r} ({len(name)} chars) doesn't fit the Create dialog's "
+                f"{field.get_attribute('maxlength')}-character limit; nothing was created"
+            ) from None
+        dialog.get_by_role("radiogroup", name="Module").get_by_role(
+            "radio", name=re.compile(rf"^{re.escape(module)}\b")
+        ).check()
+        dialog.get_by_role("button", name=re.compile(r"Create$")).click()
+        expect(dialog).to_have_count(0, timeout=10_000)
+        # Since 5.0.15 the new draft opens in its editor, a moment after the
+        # dialog closes. Wait for that, then go back: callers expect the
+        # dashboard, and leaving early would be undone by the late navigation.
+        expect(self.page.get_by_role("tablist", name="Editor steps")).to_be_visible(timeout=15_000)
+        self.open()
         tile = self.testbed_entry(name)
         expect(tile).to_have_count(1, timeout=10_000)
         return tile
+
+    def import_testbed(self, path) -> None:
+        """Feed a testbed JSON to the Testbeds card's Import (a hidden file
+        input behind the "Import testbed JSON" button)."""
+        self.testbeds_card.locator('input[type="file"]').set_input_files(str(path))
+
+    def testbed_uid(self, name: str) -> str:
+        """The testbed's 32-hex UID. Its row carries it only as the tooltip
+        (data-tip) of the UID chip: there is no label or role to go by."""
+        tips = self.testbed_entry(name).locator("[data-tip]").evaluate_all(
+            "es => es.map(e => e.getAttribute('data-tip'))"
+        )
+        uids = [t for t in tips if re.fullmatch(r"[0-9a-f]{32}", t or "")]
+        assert len(uids) == 1, f"{name}: expected one UID on its row, found {uids}"
+        return uids[0]
 
     def open_draft(self, name: str, ports=(), step: int = None, network_view: str = None):
         """A fresh draft `name` (any old one removed) open in the editor,
@@ -192,14 +252,20 @@ class DashboardPage(BasePage):
         return editor
 
     def open_editor(self, name: str) -> None:
+        """Edit -> the testbed's editor (any module: they share the stepper)."""
         self.testbed_entry(name).get_by_role("button", name="Edit").click()
-        expect(self.page.get_by_role("heading", name="Ports")).to_be_visible(timeout=15_000)
+        expect(self.page.get_by_role("tablist", name="Editor steps")).to_be_visible(timeout=15_000)
 
     def open_stats(self, name: str) -> None:
         self.testbed_entry(name).get_by_role("button", name="Stats").click()
         expect(self.page.get_by_role("heading", name=re.compile(r"^Statistics"))).to_be_visible(
             timeout=30_000
         )
+
+    def active_cell(self, name: str):
+        """Visible exactly while testbed `name` is active: its row's State
+        cell reads "active" (5.0.16; the header's "M active" count is gone)."""
+        return self.testbed_entry(name).get_by_role("cell", name="active", exact=True)
 
     def tile_button(self, name: str, label: str):
         return self.testbed_entry(name).get_by_role("button", name=label, exact=True)
@@ -231,11 +297,11 @@ class DashboardPage(BasePage):
         expect(stop).to_have_count(0, timeout=timeout)
 
     def confirm_panel(self, label: str):
-        """The open Delete / Clone confirm of a testbed tile: a plain div in
-        the Testbeds card (no role="dialog"), the innermost one holding
-        Cancel and `label`. Scoped to the card on purpose: 5.0.14's Network
-        Profiles rows have icon buttons named "Delete" and "Clone" too.
-        Matches nothing while no confirm is open."""
+        """The open Delete / Clone confirm of a testbed: a plain div in the
+        Testbeds card (no role="dialog"), the innermost one holding Cancel
+        and `label`. Scoped to the card on purpose: Network Profiles rows
+        have icon buttons named "Delete" and "Clone" too. Matches nothing
+        while no confirm is open."""
         return self._confirm_in(self.testbeds_card, label)
 
     def _confirm_in(self, card, label: str):
@@ -256,12 +322,12 @@ class DashboardPage(BasePage):
         ).last.get_by_role("textbox")
 
     def tile_icon(self, name: str, tip: str):
-        """A tile's icon button ("Delete", "Clone (without ports)", "Export
-        config JSON"); they're named only by their wrapper's data-tip."""
+        """A testbed's icon button ("Delete", "Clone (without ports)",
+        "Export config JSON"); they're named only by their wrapper's data-tip."""
         return self.testbed_entry(name).locator(f'[data-tip="{tip}"] button')
 
     def clone_testbed(self, name: str, new_name: str):
-        """The tile's "Clone (without ports)" icon -> name -> Clone."""
+        """The testbed's "Clone (without ports)" icon -> name -> Clone."""
         self.tile_icon(name, "Clone (without ports)").click()
         field = self.clone_name_field()
         field.fill(new_name)

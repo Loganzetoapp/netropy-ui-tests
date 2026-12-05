@@ -11,8 +11,8 @@ activations. Confirmed by exploration:
   testbed is ACTIVE (live or idle-after-a-run) — once fully deactivated
   the whole section is replaced by "Testbed not active." So this test
   deliberately checks those controls *before* releasing the ports.
-- The dashboard's Testbeds card header text ("N saved · M active")
-  increments while a run is live.
+- The dashboard shows the testbed as active while a run is live (5.0.16:
+  its row's State cell; older builds had an "N saved · M active" header).
 - Per-Port Aggregate Statistics shows non-zero current Tx/Rx while
   running (not just at the end).
 
@@ -36,10 +36,6 @@ SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},
 @pytest.mark.stateful
 def test_t10_live_badges_and_t11_stats_controls(dashboard: Page, traffic_engine):
     page, board = dashboard, traffic_engine.dashboard
-    testbeds_hdr = page.locator(".card-hdr").filter(has_text="Testbeds")
-    before = re.search(r"(\d+) active", testbeds_hdr.inner_text())
-    active_before = int(before.group(1)) if before else 0
-
     traffic_engine.create(NAME, SPEC)
     traffic_engine.start(NAME)
 
@@ -51,7 +47,8 @@ def test_t10_live_badges_and_t11_stats_controls(dashboard: Page, traffic_engine)
     expect(page.get_by_text("LIVE ·", exact=False)).to_be_visible(timeout=15_000)
 
     board.open()
-    expect(testbeds_hdr).to_contain_text(f"{active_before + 1} active")
+    # 5.0.16: the header's "M active" count is gone; the row's State says it.
+    expect(board.active_cell(NAME)).to_be_visible()
 
     board.tile_button(NAME, "Stats").click()
     per_port_heading = page.get_by_text("Per-Port Aggregate Statistics", exact=False)

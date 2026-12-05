@@ -65,7 +65,7 @@ def test_headed_flag_defaults_false_and_passes_through(monkeypatch):
     captured = {}
 
     class _CapturingRunner:
-        def start(self, nodeid, marker, repeat_count, headed=False, target_url=None):
+        def start(self, nodeid, marker, repeat_count, headed=False, target_url=None, timeout_s=600, extra_env=None):
             captured["headed"] = headed
             captured["target_url"] = target_url
             return "batch-1"
@@ -103,7 +103,7 @@ def test_target_url_is_normalized_and_passed_through(monkeypatch):
     captured = {}
 
     class _CapturingRunner:
-        def start(self, nodeid, marker, repeat_count, headed=False, target_url=None):
+        def start(self, nodeid, marker, repeat_count, headed=False, target_url=None, timeout_s=600, extra_env=None):
             captured["target_url"] = target_url
             return "batch-1"
 

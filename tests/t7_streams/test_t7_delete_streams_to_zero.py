@@ -36,7 +36,10 @@ def test_t7_deleting_all_streams_disables_apply(dashboard: Page, editor):
 
     editor.add_stream("UDP")
     expect(tab).to_have_accessible_name(re.compile(r"^✓ Streams"))
-    expect(editor.start_button).to_be_enabled()
+    # A complete draft can start, unless someone else holds its ports: then
+    # the editor keeps Start off ("can't activate until it is free", 5.0.16).
+    if not DashboardPage.port_holders((1, 2)):
+        expect(editor.start_button).to_be_enabled()
 
     editor.stream_button(0, "Remove").click()
     expect(editor.stream_rows()).to_have_count(0)

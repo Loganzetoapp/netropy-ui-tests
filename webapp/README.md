@@ -29,6 +29,14 @@ directly, see the comment in `app.py`.) Then open the URL it prints
   traffic before starting). The search box and the filter chips (Safe,
   Generates traffic, WAN emulator, Failing, Never run) search every area at
   once. Ticked tests stay ticked across areas, so "Run selected" can mix them.
+  A parametrized test has a **Cases** button: it lists every case pytest
+  collects (`UDP-1500B-1host`, `all-1500-32host`, ...; `webapp/cases.py`,
+  `--collect-only`, which records nothing and never touches the box), each
+  with its own last result. Filter them like `-k` ("UDP 1500B 1host", or
+  "UDP-1500B or HTTP-1500B"), tick the ones you want ("Select shown" ticks
+  every case the filter shows) and "Run selected" runs just those, one
+  after another. Run on the test itself still runs every case, with 10
+  minutes allowed per case, and reports the worst one.
 - **Results** tab: every run, from the dashboard *and* the command line,
   newest first under day headings with full dates. The newest run is open
   with its tests (anything that didn't pass first, with the first line of
@@ -42,7 +50,29 @@ directly, see the comment in `app.py`.) Then open the URL it prints
   browser's Back button, which also works now that every page has its own address
   (`#overview`, `#tests/<area>`, `#results`, `#findings`, `#run/<code>`, `#area/<id>`).
   On a page opened from a link it goes to that page's parent (a run → Results).
+- **Target box** (Run dialog): which NTG a run goes to. "From .env" (the
+  default) uses `.env` as it is; the saved boxes are managed right there with
+  **Manage boxes…** (add, edit, delete; stored in `webapp/targets.json`, no
+  code change); "Custom…" takes any address for one run. A saved box can carry
+  its WAN emulator: emulator IP, engine, and the two NTG ports cabled through
+  it. A run against a box gets that pairing as `WAN_EMULATOR_URL` /
+  `WAN_ENGINE` / `WAN_NTG_PORTS`; a box without an emulator, or a custom
+  address, runs WAN tests with none, so they skip instead of driving an
+  emulator cabled to a different NTG. The note under the list says which
+  emulator WAN tests will use.
 - Exactly one test runs at a time, globally, enforced server-side.
+- **Stop**: while anything runs, a bar under the page tabs says what (on every
+  page, and in every browser tab, even one opened after the run started) with
+  a **Stop** button. Stop is clean: no further test, case or repeat starts, and
+  the one running stops at its next safe point (before its next test, or
+  while waiting for its NTG run to be saved) and then does its normal cleanup:
+  testbed stopped and deleted, emulator path removed, a borrowed engine
+  handed back. It's a stop file the runner hands pytest
+  (`NETROPY_STOP_FILE`, `libraries/stop_request.py`), not Ctrl-C: Ctrl-C lands
+  inside a Playwright call and the cleanup then hangs. Once stopping,
+  **Force stop** appears: it kills pytest and its browser at once and skips
+  the cleanup (check the NTG and the emulator afterwards). A clean stop that
+  takes over 5 minutes is forced automatically.
 
 ## Sharing the dashboard
 
