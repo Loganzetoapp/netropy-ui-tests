@@ -1,0 +1,125 @@
+{
+  "run_id": "20261112T052243Z",
+  "run_code": "RUN-218",
+  "timestamp": "2026-11-12T05:22:43Z",
+  "git_sha": "80f27b1",
+  "git_branch": "shared-pages-library",
+  "markers": "not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.16",
+  "duration": 109.756,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 4.511,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 1.366,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate[chromium]",
+      "outcome": "pass",
+      "duration": 4.623,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "fail",
+      "duration": 21.782,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 5d 7h\n- img\n- text: Nov 11, 2026 21:21:19 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- navigation \"Breadcrumb\":\n  - button \"Dashboard\"\n  - button \"Testbeds\"\n  - text: T0-Lib-Draft\n- 'heading \"T0-Lib-Draft Edit name and description \u00b7 UID: Copy UID ec59ad9206c04e30844491d8656bcbc1\" [level=1]':\n  - text: T0-Lib-Draft\n  - button \"Edit name and descri",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-stream-direction-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_add_stream_route[chromium]",
+      "outcome": "pass",
+      "duration": 4.916,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 5.035,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "fail",
+      "duration": 21.921,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 5d 7h\n- img\n- text: Nov 11, 2026 21:21:50 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- navigation \"Breadcrumb\":\n  - button \"Dashboard\"\n  - button \"Testbeds\"\n  - text: T0-Lib-Draft\n- 'heading \"T0-Lib-Draft Edit name and description \u00b7 UID: Copy UID e35449aaf3c94b1ca2038fbd15cadf00\" [level=1]':\n  - text: T0-Lib-Draft\n  - button \"Edit name and descri",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-facade-frame-size-per-protocol-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "pass",
+      "duration": 1.442,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "fail",
+      "duration": 21.964,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 5d 7h\n- img\n- text: Nov 11, 2026 21:22:14 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- navigation \"Breadcrumb\":\n  - button \"Dashboard\"\n  - button \"Testbeds\"\n  - text: T0-Lib-Draft\n- 'heading \"T0-Lib-Draft Edit name and description \u00b7 UID: Copy UID bcef5c0c8a744ff9bf8fdd05ca96668e\" [level=1]':\n  - text: T0-Lib-Draft\n  - button \"Edit name and descri",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-full-spec-is-stored-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "fail",
+      "duration": 13.503,
+      "failure_message": "AssertionError: Locator expected to be enabled\nActual value: disabled \nCall log:\n  - Expect \"to_be_enabled\" with timeout 10000ms\n  - waiting for get_by_role(\"button\", name=\"Start\", exact=True)\n    24 \u00d7 locator resolved to <button disabled type=\"button\" class=\"btn btn-green btn-wipe te-cta\">\u2026</button>\n       - unexpected value \"disabled\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-load-profile-toggle-and-ramp-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 5.019,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "skip",
+      "duration": 1.392,
+      "failure_message": "Ports in use by someone else: Port 1 by testbed 'TE-02' (admin), Port 2 by testbed 'TE-02' (admin)",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "pass",
+      "duration": 2.038,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_parse_direction",
+      "outcome": "pass",
+      "duration": 0.031,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

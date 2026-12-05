@@ -1,0 +1,45 @@
+{
+  "run_id": "20261112T052357Z",
+  "run_code": "RUN-219",
+  "timestamp": "2026-11-12T05:23:57Z",
+  "git_sha": "80f27b1",
+  "git_branch": "shared-pages-library",
+  "markers": "not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.16",
+  "duration": 66.881,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "fail",
+      "duration": 34.351,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.get_attribute: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"row\").filter(has=get_by_role(\"textbox\", name=re.compile(r\"^Name of stream \\d+$\"))).first.get_by_role(\"button\", name=re.compile(r\"^Direction:\\b\"))",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-stream-direction-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "pass",
+      "duration": 5.399,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 5.066,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "fail",
+      "duration": 21.85,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 5d 7h\n- img\n- text: Nov 11, 2026 21:23:50 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- navigation \"Breadcrumb\":\n  - button \"Dashboard\"\n  - button \"Testbeds\"\n  - text: T0-Lib-Draft\n- 'heading \"T0-Lib-Draft Edit name and description \u00b7 UID: Copy UID b6b8e3159e6947c89ee77d345b4083a4\" [level=1]':\n  - text: T0-Lib-Draft\n  - button \"Edit name and descri",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-load-profile-toggle-and-ramp-chromium/test-failed-1.png",
+      "trace": null
+    }
+  ]
+}
