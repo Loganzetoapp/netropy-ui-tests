@@ -1,0 +1,30 @@
+{
+  "run_id": "20261219T000820Z",
+  "run_code": "RUN-241",
+  "timestamp": "2026-12-19T00:08:20Z",
+  "git_sha": "c6ee323",
+  "git_branch": "shared-pages-library",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.34",
+  "duration": 65.441,
+  "tests": [
+    {
+      "nodeid": "tests/t10_t12_lifecycle/test_t10_udp_1500b_ports_3_4.py::test_t10_udp_1500b_ports_3_4[chromium]",
+      "outcome": "fail",
+      "duration": 65.405,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 1d 17h\n- img\n- text: Dec 18, 2026 16:08:31 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- navigation \"Breadcrumb\":\n  - button \"Dashboard\"\n  - button \"Testbeds\"\n  - button \"TE-UI-UDP-34\"\n  - text: Statistics\n- heading \"TE-UI-UDP-34\" [level=1]\n- text: Traffic Engine UID\n- button \"Copy UID f105353dd2e14e41bce35c40dbe3b4ae\": f105353d\n- status \"Run dura",
+      "screenshot": "artifacts/tests-t10-t12-lifecycle-test-t10-udp-1500b-ports-3-4-py-test-t10-udp-1500b-ports-3-4-chromium/test-failed-1.png",
+      "trace": null,
+      "metrics": {
+        "test": "tests/t10_t12_lifecycle/test_t10_udp_1500b_ports_3_4.py::test_t10_udp_1500b_ports_3_4[chromium]",
+        "unit": null,
+        "impairment": null,
+        "checks": [],
+        "written-at": "2026-12-19T00:08:19.976040+00:00",
+        "runs": []
+      },
+      "metrics_file": "results/metrics/tests-t10-t12-lifecycle-test-t10-udp-1500b-ports-3-4-py-test-t10-udp-1500b-ports-3-4-chromium-20261219T000819Z.json"
+    }
+  ]
+}
