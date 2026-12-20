@@ -7,12 +7,25 @@
     python scripts/excel_report.py --email --to a@example.com,b@example.com
     python scripts/excel_report.py --email --dry-run   # show the email, don't send
 
-One row per NTG run (a WAN test has a baseline and an impaired run): test
-name, line rate, frame size, frames sent / received, loss, delay, and
-PASS / FAIL for each, judged by the checks the test itself recorded on its
-summary sheet (run_metrics.py). A metric the test didn't check shows "—":
-this script never invents a criterion. A failed check the test reports but
-doesn't enforce shows "FAIL (not enforced)".
+Sheets:
+  Summary         the session(s) in sentences: what ran where, the counts, and
+                  a line per traffic run saying what it did and which checks
+                  did not hold (expected vs measured), failures first.
+  Failures        every test that didn't pass: test failure, system failure
+                  (the unit, not the test) or skip, with why and any failed checks.
+  Test runs       one row per NTG run (a WAN test has a baseline and an impaired
+                  run) and its ports: line rate, frame size, frames sent /
+                  received, loss, delay, PASS / FAIL for each, and the NTG's
+                  own verdict ("NO RULES" when the testbed had no pass/fail
+                  rules, NTG 5.0.34+).
+  Session Strike  connections opened / closed / failed, error %, peak and rate
+                  per Session Strike run (only when there are some).
+
+PASS / FAIL is judged by the checks the test itself recorded on its summary
+sheet (run_metrics.py). A metric the test didn't check shows "—": this
+script never invents a criterion. A failed check the test reports but
+doesn't enforce shows "FAIL (not enforced)". The sentences come from
+scripts/report_text.py.
 
 Reads results/history/<run>.json and, for frame size, the run's
 results/metrics/ sidecar (git-ignored, so it may be missing on another
@@ -45,6 +58,11 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
+try:
+    from scripts import report_text as rt
+except ImportError:  # run as `python scripts/excel_report.py`: scripts/ is on sys.path
+    import report_text as rt
+
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY_DIR = ROOT / "results" / "history"
 OUT_DIR = ROOT / "results" / "excel"
@@ -71,10 +89,12 @@ PILLS = {
     f"{FAIL} (not enforced)": (WARNING_DARK, WARNING_BG),
     "SKIP": (TEXT_MUTED, SURFACE_ALT),
     NOT_CHECKED: (TEXT_MUTED, SURFACE_ALT),
+    "NO RULES": (TEXT_MUTED, SURFACE_ALT),
+    "UNKNOWN": (WARNING_DARK, WARNING_BG),
 }
 
 COLUMNS = [
-    ("Session", 18), ("Test", 46), ("Run", 14), ("Port", 9), ("Result", 9),
+    ("Session", 18), ("Test", 46), ("Run", 14), ("Port", 9), ("Result", 9), ("NTG verdict", 11),
     ("Line rate", 12), ("TX rate (Mbps)", 13), ("RX rate (Mbps)", 13), ("Rate", 20),
     ("Frame size (B)", 13),
     ("Frames sent", 14), ("Frames received", 15), ("Frames", 20),
@@ -218,7 +238,7 @@ def rows(session: dict) -> List[list]:
         note = (test.get("failure_message") or "").split("\n")[0][:300]
         if not runs:
             row = [None] * len(COLUMNS)
-            row[:5] = [session["run_id"], _test_name(test["nodeid"]), "no run saved", ALL_PORTS,
+            row[:5] = [session["run_id"], _test_name(test["nodeid"]), "no run recorded", ALL_PORTS,
                        test["outcome"].upper()]
             row[_COL["Notes"]] = note
             out.append(row)
@@ -232,9 +252,18 @@ def rows(session: dict) -> List[list]:
             reused = bool((run.get("wan") or {}).get("reused-from"))
             run_label = run["label"] + (" (reused)" if reused else "")
             sizes = _frame_sizes(test, run["label"])
+            verdict = rt.ntg_verdict(ntg).upper()
+            if rt.is_session_strike(ntg):
+                # Connections, not frames: its figures are on the Session Strike sheet.
+                row = [None] * len(COLUMNS)
+                row[:6] = [session["run_id"], _test_name(test["nodeid"]), run_label, ALL_PORTS,
+                           test["outcome"].upper(), verdict]
+                row[_COL["Notes"]] = "Session Strike: " + rt.run_story(test, run)
+                out.append(row)
+                continue
             out.append([
                 session["run_id"], _test_name(test["nodeid"]), run_label, ALL_PORTS,
-                test["outcome"].upper(),
+                test["outcome"].upper(), verdict,
                 _rate(ntg.get("configured-ports") or []),
                 summary.get("tx-rate"), summary.get("rx-rate"),
                 _verdict(mine, r"avg TX = configured rate"),
@@ -254,7 +283,7 @@ def rows(session: dict) -> List[list]:
                 rate = configured.get(pid)
                 out.append([
                     session["run_id"], _test_name(test["nodeid"]), run_label, f"Port {pid}",
-                    _port_result(list(judged.values())),
+                    _port_result(list(judged.values())), None,
                     _fmt_rate(rate) if rate is not None else None,
                     port.get("avg-tx-rate"), port.get("avg-rx-rate"), judged["rate"],
                     sizes,
@@ -298,7 +327,8 @@ _TITLE_ROW, _SUB_ROW, _BRAND_ROW, _SUMMARY_ROW, _HEADER_ROW = 1, 2, 3, 4, 6
 _NUMBERS = {"Frames sent": "#,##0", "Frames received": "#,##0", "Loss %": "0.00",
             "TX rate (Mbps)": "#,##0.0", "RX rate (Mbps)": "#,##0.0",
             "Avg delay (ms)": "0.000"}
-_CENTERED = {"Port", "Result", "Rate", "Frames", "Loss", "Delay", "Line rate", "Frame size (B)"}
+_CENTERED = {"Port", "Result", "NTG verdict", "Rate", "Frames", "Loss", "Delay", "Line rate",
+             "Frame size (B)"}
 
 
 def _banner(ws, all_rows: List[list], chosen: List[dict], last_col: str) -> None:
@@ -362,6 +392,167 @@ def _banner(ws, all_rows: List[list], chosen: List[dict], last_col: str) -> None
         cell.fill = _fill(fill)
         cell.alignment = Alignment(horizontal="center", vertical="center")
         cell.border = Border(*(Side(style="thin", color=BORDER),) * 4)
+
+
+# --- the other sheets ------------------------------------------------------
+SUMMARY_COLUMNS = [("Session", 18), ("Test", 44), ("Run", 14), ("Result", 10), ("NTG verdict", 11),
+                   ("What happened", 110)]
+FAILURE_COLUMNS = [("Session", 18), ("Test", 44), ("Outcome", 10), ("Kind", 30), ("Detail", 90),
+                   ("Failed checks", 70)]
+SS_COLUMNS = [("Session", 18), ("Test", 40), ("Run", 12), ("Result", 10), ("NTG verdict", 11),
+              ("Opened", 12), ("Closed cleanly", 13), ("Failed", 10), ("Error %", 9), ("Peak", 9),
+              ("Avg conn/s", 11), ("Server opened", 13), ("Server failed", 12), ("Notes", 60)]
+_PILL_COLUMNS = {"Result", "NTG verdict", "Outcome"}
+_WRAP_COLUMNS = {"What happened", "Detail", "Failed checks", "Notes", "Kind"}
+_INT_COLUMNS = {"Opened", "Closed cleanly", "Failed", "Peak", "Server opened", "Server failed"}
+
+
+def _sheet_title(ws, title: str, subtitle: str, width: int) -> int:
+    """The report's title band on a plain sheet; returns the header row."""
+    for row in (1, 2, 3):
+        for col in range(1, width + 1):
+            ws.cell(row, col).fill = _fill(BG)
+    ws.row_dimensions[1].height, ws.row_dimensions[2].height, ws.row_dimensions[3].height = 30, 18, 4
+    cell = ws.cell(1, 1, title)
+    cell.font, cell.alignment = _font(NAVY, 15, bold=True), Alignment(vertical="center")
+    cell = ws.cell(2, 1, subtitle)
+    cell.font, cell.alignment = _font(TEXT_SEC, 10), Alignment(vertical="center")
+    for col in range(1, width + 1):
+        ws.cell(3, col).fill = _fill(_blend(CYAN, NAVY, (col - 1) / max(width - 1, 1)))
+    return 5
+
+
+def _table(ws, top: int, columns: list, data: List[list]) -> None:
+    """A table in the report's style: slate header, pill-coloured verdict
+    columns, wrapped text columns, row height grown to fit."""
+    line = Side(style="thin", color=ROW_LINE)
+    names = [name for name, _ in columns]
+    for col, (name, width) in enumerate(columns, start=1):
+        ws.column_dimensions[get_column_letter(col)].width = width
+        cell = ws.cell(top, col, name.upper())
+        cell.font, cell.fill = _font(TEXT_SEC, 9, bold=True), _fill(SURFACE)
+        cell.border = Border(top=Side(style="thin", color=BORDER), bottom=Side(style="medium", color=BORDER))
+        cell.alignment = Alignment(horizontal="center" if name in _PILL_COLUMNS else "left",
+                                   vertical="center", wrap_text=True)
+    ws.row_dimensions[top].height = 24
+    for r, values in enumerate(data, start=top + 1):
+        lines = 1
+        for col, value in enumerate(values, start=1):
+            name, width = columns[col - 1]
+            cell = ws.cell(r, col, value)
+            cell.border = Border(bottom=line)
+            wrap = name in _WRAP_COLUMNS
+            cell.alignment = Alignment(vertical="top" if wrap else "center", wrap_text=wrap,
+                                       horizontal="center" if name in _PILL_COLUMNS else None)
+            pill = _pill(value) if name in _PILL_COLUMNS else None
+            if pill:
+                cell.font, cell.fill = _font(pill[0], 9, bold=True), _fill(pill[1])
+            elif name in _INT_COLUMNS or name in ("Error %", "Avg conn/s"):
+                cell.font = _font(TEXT, 10, mono=True)
+                cell.number_format = "#,##0" if name in _INT_COLUMNS else "0.00"
+                cell.alignment = Alignment(horizontal="right", vertical="center")
+            elif name == "Test":
+                cell.font = _font(NAVY, 10, bold=True)
+            elif name in ("Session", "Run"):
+                cell.font = _font(TEXT_SEC, 9, mono=name == "Session")
+            else:
+                cell.font = _font(TEXT, 10 if name == "What happened" else 9)
+            if wrap and value:
+                lines = max(lines, -(-len(str(value)) // int(width * 1.1)) + str(value).count("\n"))
+        ws.row_dimensions[r].height = max(20, 13 * lines + 4)
+    last = get_column_letter(len(columns))
+    ws.freeze_panes = ws.cell(top + 1, 3)
+    ws.auto_filter.ref = f"A{top}:{last}{top + max(len(data), 1)}"
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.sheet_view.showGridLines = False
+
+
+def summary_rows(chosen: List[dict]) -> List[list]:
+    """One row per traffic run (failures first) and per other non-passing test."""
+    out, later = [], []
+    for session in chosen:
+        for test in session.get("tests", []):
+            runs = ((test.get("metrics") or {}).get("runs")) or []
+            for run in runs:
+                row = [session["run_id"], rt.test_name(test["nodeid"]), run.get("label"),
+                       test["outcome"].upper(), rt.ntg_verdict(run.get("ntg") or {}).upper(),
+                       rt.run_story(test, run)]
+                (out if test["outcome"] != "pass" else later).append(row)
+            if test.get("metrics") and not runs:
+                out.append([session["run_id"], rt.test_name(test["nodeid"]), "no run recorded",
+                            test["outcome"].upper(), None,
+                            "No run was recorded on its summary sheet. " + rt.first_line(test.get("failure_message"))])
+        for f in rt.failures(session):
+            if f["outcome"] != "SKIP" and not any(r[1] == f["test"] for r in out):
+                out.append([session["run_id"], f["test"], None, f["outcome"], None,
+                            f"{f['kind'][0].upper() + f['kind'][1:]}: {f['message']}"])
+    return out + later
+
+
+def failure_rows(chosen: List[dict]) -> List[list]:
+    return [[f["session"], f["test"], f["outcome"], f["kind"], f["message"], "\n".join(f["checks"])]
+            for session in chosen for f in rt.failures(session)]
+
+
+def session_strike_rows(chosen: List[dict]) -> List[list]:
+    out = []
+    for session in chosen:
+        for test in session.get("tests", []):
+            for run in ((test.get("metrics") or {}).get("runs")) or []:
+                ntg = run.get("ntg") or {}
+                if not rt.is_session_strike(ntg):
+                    continue
+                s, server = ntg.get("summary") or {}, (ntg.get("summary") or {}).get("server") or {}
+                checks = (test.get("metrics") or {}).get("checks") or []
+                labels = [r.get("label") for r in test["metrics"]["runs"]]
+                bad = rt.failed_checks(checks, run.get("label"), labels)
+                out.append([session["run_id"], rt.test_name(test["nodeid"]), run.get("label"),
+                            test["outcome"].upper(), rt.ntg_verdict(ntg).upper(),
+                            s.get("connections-total"), s.get("connections-completed"),
+                            s.get("connections-failed"), s.get("connection-error-pct"),
+                            s.get("connections-peak"), s.get("avg-cps"),
+                            server.get("connections-total"), server.get("connections-failed"),
+                            "; ".join(rt.describe_check(c) for c in bad)])
+    return out
+
+
+def _add_sheets(wb, chosen: List[dict]) -> None:
+    """Summary (first), Failures, and Session Strike when there are runs."""
+    boxes = sorted({re.sub(r"^https?://", "", s.get("target") or "?")
+                    + (f" (NTG {s['target_version']})" if s.get("target_version") else "") for s in chosen})
+    sessions_text = (chosen[-1]["run_id"] if len(chosen) == 1
+                     else f"{len(chosen)} sessions, {chosen[0]['run_id']} to {chosen[-1]['run_id']}")
+    totals = {k: sum(rt.counts(s)[k] for s in chosen) for k in ("passed", "failed", "errors", "skipped", "system")}
+    counts = (f"{totals['passed']} passed · {totals['failed']} failed · {totals['errors']} errors · "
+              f"{totals['skipped']} skipped" + (f" · {totals['system']} were the unit, not the test"
+                                                if totals["system"] else ""))
+    ws = wb.create_sheet("Summary", 0)
+    ws.sheet_properties.tabColor = CYAN
+    top = _sheet_title(ws, "Netropy Traffic Generator  ·  What happened",
+                       f"{sessions_text}   ·   {'   |   '.join(boxes)}   ·   {counts}", len(SUMMARY_COLUMNS))
+    _table(ws, top, SUMMARY_COLUMNS, summary_rows(chosen))
+    wb.active = 0
+
+    ws = wb.create_sheet("Failures", 1)
+    ws.sheet_properties.tabColor = DANGER_STRONG
+    rows_ = failure_rows(chosen)
+    top = _sheet_title(ws, "Tests that didn't pass",
+                       "Test failure: the product didn't do what the test expects.  System failure: the unit "
+                       "itself was unhealthy.  Skip: the test couldn't run here (why is in Kind).",
+                       len(FAILURE_COLUMNS))
+    _table(ws, top, FAILURE_COLUMNS, rows_ or [[None, "Every test passed.", None, None, None, None]])
+
+    ss = session_strike_rows(chosen)
+    if ss:
+        ws = wb.create_sheet("Session Strike")
+        ws.sheet_properties.tabColor = ACCENT
+        top = _sheet_title(ws, "Session Strike runs",
+                           "Connections, client side (server side where the server parts reported it). "
+                           "Failed connections and error % are recorded, not yet a pass/fail threshold.",
+                           len(SS_COLUMNS))
+        _table(ws, top, SS_COLUMNS, ss)
 
 
 def write(all_rows: List[list], out: Path, chosen: Optional[List[dict]] = None) -> Path:
@@ -438,6 +629,7 @@ def write(all_rows: List[list], out: Path, chosen: Optional[List[dict]] = None) 
     ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.print_title_rows = f"{_HEADER_ROW}:{_HEADER_ROW}"
+    _add_sheets(wb, chosen or [])
     out.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out)
     return out
@@ -470,7 +662,8 @@ def _send_with_outlook(subject: str, body: str, path: Path, to: List[str]) -> No
                  "Check Outlook's Drafts / Outbox for a leftover copy.")
 
 
-def email(path: Path, all_rows: List[list], to: List[str], dry_run: bool) -> None:
+def email(path: Path, all_rows: List[list], to: List[str], dry_run: bool,
+          chosen: Optional[List[dict]] = None) -> None:
     via = (os.environ.get("REPORT_EMAIL_VIA") or "smtp").lower()
     host, sender = os.environ.get("SMTP_HOST"), os.environ.get("REPORT_EMAIL_FROM") or os.environ.get("SMTP_USER")
     if not to:
@@ -486,8 +679,11 @@ def email(path: Path, all_rows: List[list], to: List[str], dry_run: bool) -> Non
     msg["Subject"] = f"Netropy test runs: {len(runs) - failed}/{len(runs)} passed ({path.stem})"
     msg["From"] = "Outlook signed-in account" if via == "outlook" else (sender or "REPORT_EMAIL_FROM-not-set")
     msg["To"] = ", ".join(to)
-    lines = [f"{r[1]} [{r[2]}]: {r[_COL['Result']]}" for r in runs]
-    msg.set_content("Attached: " + path.name + "\n\n" + "\n".join(lines) + "\n")
+    if chosen:
+        lines = [line for session in chosen for line in rt.session_lines(session) + [""]]
+    else:
+        lines = [f"{r[1]} [{r[2]}]: {r[_COL['Result']]}" for r in runs]
+    msg.set_content("Attached: " + path.name + "\n\n" + "\n".join(lines).rstrip() + "\n")
     if via == "outlook" and not dry_run:
         _send_with_outlook(msg["Subject"], msg.get_body().get_content(), path, to)
         print(f"Sent {path.name} to {msg['To']} via Outlook")
@@ -526,7 +722,7 @@ def main() -> None:
     print(f"Wrote {path} ({runs} runs, {len(all_rows) - runs} port rows)")
     if args.email:
         to = [a.strip() for a in (args.to or os.environ.get("REPORT_EMAIL_TO", "")).split(",") if a.strip()]
-        email(path, all_rows, to, args.dry_run)
+        email(path, all_rows, to, args.dry_run, chosen)
 
 
 if __name__ == "__main__":
