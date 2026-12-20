@@ -35,6 +35,10 @@ import pytest
 from playwright.sync_api import Page
 
 from libraries import PortSpec, StreamSpec, TestbedSpec, UnitHealth
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 # (picker label, testbed name, frame bytes, header minimum incl. FCS)
 CASES = [
@@ -71,7 +75,7 @@ def test_t14_frame_size_vs_protocol_headers(dashboard: Page, traffic_engine, cas
     protocol, name, size, header_min = case
     health = UnitHealth(dashboard)
     print(f"[T14 size] {protocol} @ {size} B: header minimum ~{header_min} B, fits: {size >= header_min}")
-    spec = TestbedSpec(ports={3: PortSpec(rate=500, unit="Mbps"), 4: PortSpec(rate=500, unit="Mbps")},
+    spec = TestbedSpec(ports={A: PortSpec(rate=500, unit="Mbps"), B: PortSpec(rate=500, unit="Mbps")},
                        streams=[StreamSpec(protocol)], frame_size=size, ramp=(2, 15, 2))
 
     health.assert_healthy(context=f"before {protocol} @ {size} B")

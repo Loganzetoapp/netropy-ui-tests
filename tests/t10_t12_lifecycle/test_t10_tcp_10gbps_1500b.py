@@ -11,13 +11,17 @@ import pytest
 from playwright.sync_api import Page
 
 from libraries import CreateTestbedPage, LoginPage
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "TE-TCP10G-34"  # <= 15 chars
-PORTS = (3, 4)
-PORT_LINE_RATES = {3: "10", 4: "10"}  # Gbps
+PORTS = (A, B)
+PORT_LINE_RATES = {A: "10", B: "10"}  # Gbps
 PORT_NETWORKS = {
-    3: {"ip": "30.20.20.2", "mask": "30", "destination_ip": "40.0.0.12"},
-    4: {"ip": "40.0.0.12", "mask": "29", "destination_ip": "30.20.20.2"},
+    A: {"ip": "30.20.20.2", "mask": "30", "destination_ip": "40.0.0.12"},
+    B: {"ip": "40.0.0.12", "mask": "29", "destination_ip": "30.20.20.2"},
 }
 STREAMS = ({"protocol": "TCP", "name": "tcp-stream", "frame_size": 1500,
             "direction": "bidirectional"},)  # or e.g. "1->2": only Port 1 sends

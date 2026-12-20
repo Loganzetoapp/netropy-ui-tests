@@ -11,6 +11,13 @@ from libraries.stop_request import check_stop
 # no saved run and no error (seen 4/4 for NTP, 2026-10-01).
 _ARMED_IDLE = re.compile(r"Ports are armed and idle", re.I)
 _LATENCY_MS = re.compile(r"([\d,]+(?:\.\d+)?)\s*ms")
+# A saved run's Result when the testbed has no pass/fail rules. Up to 5.0.16
+# such a run read "pass" (a loss-based default); 5.0.34 shows "No rules" and
+# the Controller saves verdict null. The NTG hasn't judged the run, so it
+# neither passes nor fails it: the summary sheet's enforced checks decide.
+NOT_JUDGED = "no rules"
+# Verdicts a test treats as "the NTG didn't fail the run".
+ACCEPTED_VERDICTS = ("pass", NOT_JUDGED)
 
 
 class RunPage(BasePage):
@@ -18,7 +25,16 @@ class RunPage(BasePage):
 
     def __init__(self, page: Page):
         super().__init__(page)
-        self.heading = page.get_by_role("heading", name=re.compile(r"^Statistics"))
+        self.heading = self.loaded_marker(page)
+
+    @staticmethod
+    def loaded_marker(page: Page):
+        """Visible exactly while the Statistics page is up. Up to 5.0.16 its
+        heading read "Statistics — <testbed>"; 5.0.34 heads it with the
+        testbed's name and says "Statistics" only in the breadcrumb."""
+        old = page.get_by_role("heading", name=re.compile(r"^Statistics"))
+        crumb = page.get_by_role("navigation", name="Breadcrumb").get_by_text("Statistics", exact=True)
+        return old.or_(crumb).first
 
     def run_row(self, run_number: int):
         # Row text runs straight into the badge ("#1LATEST…"), so no \b here.
@@ -52,15 +68,21 @@ class RunPage(BasePage):
 
     @staticmethod
     def verdict(row) -> str:
-        """The RESULT cell of a Test Reports row, lowercased ("pass"/"fail")."""
-        cell = row.get_by_text(re.compile(r"^(pass|fail)$", re.I))
-        expect(cell).to_be_visible(timeout=30_000)
-        return cell.inner_text().strip().lower()
+        """The Result cell of a Test Reports row, lowercased: "pass",
+        "fail", or NOT_JUDGED ("no rules") when the testbed has no pass/fail
+        rules (5.0.34)."""
+        judged = row.get_by_text(re.compile(r"^(pass|fail)$", re.I))
+        no_rules = row.get_by_role("button", name="No rules", exact=True)
+        expect(judged.or_(no_rules).first).to_be_visible(timeout=30_000)
+        if judged.count():
+            return judged.first.inner_text().strip().lower()
+        return NOT_JUDGED
 
     def assert_passed(self, row) -> None:
-        """The whole row goes in the message, so a FAIL says why."""
+        """The NTG didn't fail the run: "pass", or "no rules" (not judged).
+        The whole row goes in the message, so a FAIL says why."""
         verdict = self.verdict(row)
-        assert verdict == "pass", f"run verdict {verdict!r}; saved run row: {row.inner_text()!r}"
+        assert verdict in ACCEPTED_VERDICTS, f"run verdict {verdict!r}; saved run row: {row.inner_text()!r}"
 
     def verdict_once(self, row, expected: str, timeout: int = 15_000) -> str:
         """The row's verdict once it reads `expected`, or whatever it still
@@ -75,8 +97,11 @@ class RunPage(BasePage):
         return self.verdict(row)
 
     # --- pass criteria ------------------------------------------------
-    # The result cell's ⚙ button ("Edit pass criteria", a tooltip only)
-    # opens a popover per saved run. Its three rules are number inputs
+    # Up to 5.0.16 the result cell's ⚙ button ("Edit pass criteria", a
+    # tooltip only) opened a popover per saved run. 5.0.34 replaced it with
+    # "No rules" / "Edit this run's rules" buttons; the popover's new fields
+    # have not been mapped yet (it only exists on a saved run), so
+    # set_pass_criteria is unverified on 5.0.34. Its three rules are number inputs
     # whose <label> isn't tied to them, so they have no accessible names
     # (a11y; data-testid wanted): each is found inside its rule's block.
     _CRITERIA_RULES = {"max_loss_pct": "Max loss", "max_latency_ms": "Max latency",
@@ -93,7 +118,9 @@ class RunPage(BasePage):
         ("0 = require zero loss"). The NTG re-judges the run against them."""
         values = {"max_loss_pct": max_loss_pct, "max_latency_ms": max_latency_ms,
                   "min_rx_pct": min_rx_pct}
-        self.run_row(run_number).get_by_role("button", name="⚙").click()
+        self.run_row(run_number).get_by_role(
+            "button", name=re.compile(r"^(⚙|Edit this run.s rules)$")
+        ).click()
         popover = self.criteria_popover(run_number)
         expect(popover).to_be_visible()
         for key, label in self._CRITERIA_RULES.items():

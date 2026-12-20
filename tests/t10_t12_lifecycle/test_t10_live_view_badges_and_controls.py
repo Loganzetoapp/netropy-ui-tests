@@ -26,7 +26,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import RunPage, PortSpec, StreamSpec, TestbedSpec
 
 NAME = "T10-LiveView"
 SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},
@@ -40,7 +40,7 @@ def test_t10_live_badges_and_t11_stats_controls(dashboard: Page, traffic_engine)
     traffic_engine.start(NAME)
 
     # --- Live: badges + dashboard active counter + non-zero per-port table ---
-    expect(page.get_by_role("heading", name=re.compile(r"^Statistics"))).to_be_visible(timeout=15_000)
+    expect(RunPage.loaded_marker(page)).to_be_visible(timeout=15_000)
     expect(page.locator(".pill", has_text="active")).to_be_visible(timeout=15_000)
     # "LIVE" alone also matches the testbed name "T10-LiveView" — match the
     # badge's "LIVE ·" separator instead.

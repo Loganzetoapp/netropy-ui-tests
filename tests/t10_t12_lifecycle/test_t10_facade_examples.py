@@ -15,6 +15,10 @@ import pytest
 from playwright.sync_api import Page
 
 from libraries import CreateTestbedPage
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 PAIR_NETWORKS = {
     "a": {"ip": "30.20.20.2", "mask": "30", "destination_ip": "40.0.0.12"},
@@ -33,15 +37,15 @@ def _case(name, ports, rate, duration, streams):
 CASES = [
     _case("TE-UDP1500-12", (1, 2), "1", 5,
           ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500},)),
-    _case("TE-UDP1500-34", (3, 4), "1", 10,
+    _case("TE-UDP1500-34", (A, B), "1", 10,
           ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500},)),
-    _case("TE-TCP1500-34", (3, 4), "1", 10,
+    _case("TE-TCP1500-34", (A, B), "1", 10,
           ({"protocol": "TCP", "name": "tcp-stream", "frame_size": 1500},)),
     _case("TE-TCPUDP-12", (1, 2), "1", 10,
           ({"protocol": "TCP", "name": "tcp-stream", "frame_size": 1500},
            {"protocol": "UDP", "name": "udp-stream", "frame_size": 1500})),
     # 10 Gbps on Ports 3/4 (requested 2026-10-23); ran at ~9.84 Gbps per port that day.
-    _case("TE-UDP10G-34", (3, 4), "10", 10,
+    _case("TE-UDP10G-34", (A, B), "10", 10,
           ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500},)),
 ]
 

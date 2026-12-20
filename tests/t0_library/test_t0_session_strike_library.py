@@ -93,32 +93,33 @@ def test_t0_ss_roles_swap(ss):
 @pytest.mark.hardware_free
 def test_t0_ss_single_client_port_targets_an_external_server(ss, api):
     ss.configure_ports({A: "Client"})
-    ss.port_network({A: {"ip": "10.10.10.100", "mask": "32"}})
-    ss.stream_config("HTTP", {"target_ip": "10.10.10.200", "concurrent": 3})
+    ss.port_network({A: {"ip": "10.10.10.100", "mask": "24", "vhosts": 3}})
+    ss.stream_config("HTTP", {"target_ip": "10.10.10.200", "concurrent": 3})   # old name, still accepted
     ss.load_profile(20)
     assert ss.editor.enabled_ports() == [A]
     assert ss.editor.route() == f"P{A} client ▸ external"
-    _, _, stream = _saved(ss, api)
+    _, ports, stream = _saved(ss, api)
     assert stream["client"]["target-ip"] == "10.10.10.200", stream
     assert stream["client"]["concurrency"] == 3, stream
+    assert stream["client"]["virtual-hosts"] == 3, stream
 
 
 @pytest.mark.hardware_free
 def test_t0_ss_http_options_are_stored(ss, api):
-    """Plain and Advanced fields, checkboxes and the method select."""
+    """Text fields, the selects, the checkbox, and a file size in bytes."""
     ss.configure_ports({A: "Server", B: "Client"})
     ss.stream_config("HTTP", {
-        "concurrent": 7, "max_requests": 100, "file_size": 1500, "method": "POST",
-        "path": "/upload", "keep_alive": True, "randomize": True,
-        "vhosts": 2, "think_ms": 25, "ramp_ms": 500,
+        "connections": 7, "requests_per_connection": 4, "max_requests": 100, "file_size": 1500,
+        "method": "POST", "http_version": "HTTP/1.1", "path": "/upload", "randomize": True,
+        "port": 8080, "think_ms": 25, "ramp_ms": 500,
     })
-    assert not ss.editor.advanced_switch.is_checked(), "configure_stream left Advanced on"
     _, _, stream = _saved(ss, api)
     client = stream["client"]
-    expected = {"concurrency": 7, "max-requests": 100, "request-body-size": 1500,
-                "http-method": "POST", "target-path": "/upload", "keep-alive": True,
-                "randomize-body": True, "virtual-hosts": 2, "think-time-ms": 25, "ramp-up-ms": 500}
+    expected = {"concurrency": 7, "requests-per-connection": 4, "max-requests": 100,
+                "request-body-size": 1500, "http-method": "POST", "target-path": "/upload",
+                "randomize-body": True, "think-time-ms": 25, "ramp-up-ms": 500}
     assert {k: client.get(k) for k in expected} == expected, client
+    assert "8080" in repr(stream), stream
 
 
 @pytest.mark.hardware_free
@@ -132,22 +133,45 @@ def test_t0_ss_each_protocol_adds_its_stream(ss, api, protocol):
     ss.stream_config(protocol, STREAM_OPTIONS[protocol])
     assert ss.editor.stream_protocol() == protocol
     for option, value in STREAM_OPTIONS[protocol].items():
-        if option not in ("method",):
+        if option not in ("method", "size_unit"):
             expect(ss.editor.field(option)).to_have_value(str(value))
     _, _, stream = _saved(ss, api)
     assert stream["profile"] == protocol.lower(), stream
+    assert stream["client"]["request-body-size"] == 1500, stream
 
 
 @pytest.mark.hardware_free
-def test_t0_ss_stream_config_replaces_the_stream(ss, api):
-    """One stream per testbed: a second stream_config swaps it."""
+def test_t0_ss_several_streams_in_one_testbed(ss, api):
+    """Since 5.0.34 each stream_config adds a stream; options go to that
+    stream's own card, and a stream can be removed by index."""
+    ss.configure_ports({A: "Server", B: "Client"})
+    ss.stream_config("HTTP", {"name": "web", "connections": 2})
+    ss.stream_config("QUIC", {"name": "q", "connections": 5})
+    ss.stream_config("SMTP", {"name": "mail"})
+    expect(ss.editor.add_stream_button()).to_be_enabled()
+    assert [ss.editor.stream_protocol(i) for i in range(3)] == ["HTTP", "QUIC", "SMTP"]
+    expect(ss.editor.field("connections", 0)).to_have_value("2")
+    expect(ss.editor.field("connections", 1)).to_have_value("5")
+    ss.editor.remove_stream(2)
+    assert ss.editor.stream_count() == 2
+    ss.editor.save()
+    cfg = _stored(api, ready=lambda c: len(c.get("stream", [])) == 2)
+    got = [(s["name"], s["profile"], s["client"]["concurrency"]) for s in cfg["stream"]]
+    assert got == [("web", "http", 2), ("q", "quic", 5)], got
+
+
+@pytest.mark.hardware_free
+def test_t0_ss_evaluation_rule_is_stored(ss, api):
+    """Step 3's pass/fail rule (5.0.34): metric, side, at least / at most
+    and the limit land in the stored "evaluation"."""
     ss.configure_ports({A: "Server", B: "Client"})
     ss.stream_config("HTTP")
-    expect(ss.editor.add_stream_button()).to_be_disabled()
-    ss.stream_config("QUIC", {"name": "q"})
-    expect(ss.editor.stream_name()).to_have_value("q")
-    _, _, stream = _saved(ss, api)
-    assert stream["profile"] == "quic", stream
+    ss.evaluation_rule(1, on=True, metric="Average connections/s", side="server", op="at least", value=10)
+    ss.editor.save()
+    cfg = _stored(api, ready=lambda c: (c.get("evaluation") or {}).get("rule", [{}])[0].get("enabled"))
+    rule = cfg["evaluation"]["rule"][0]
+    assert {k: rule.get(k) for k in ("metric", "scope", "op", "value", "enabled")} == {
+        "metric": "avg-cps", "scope": "server", "op": "at-least", "value": 10.0, "enabled": True}, rule
 
 
 @pytest.mark.hardware_free
@@ -159,9 +183,12 @@ def test_t0_ss_bad_input_fails_before_any_clicking(ss):
         ss.configure_ports({A: "Client", B: "Client"})
     with pytest.raises(ValueError, match="use one of"):
         editor.add_stream("DNS")
-    with pytest.raises(ValueError, match="/25 to /32"):
-        editor.set_port_address(A, "10.0.0.1", 24)
     ss.configure_ports({A: "Server", B: "Client"})
+    with pytest.raises(ValueError, match=r"prefixes are /1 to /30"):
+        editor.set_port_address(A, "10.0.0.1", 32)
+    with pytest.raises(ValueError, match="removed in 5.0.34"):
+        ss.stream_config("HTTP", {"keep_alive": True})
+    assert editor.stream_count() == 0, "a refused stream_config still added a stream"
     ss.stream_config("QUIC")
     with pytest.raises(ValueError, match="Stream options"):
         editor.configure_stream({"frame_size": 64})          # not an option at all
@@ -169,6 +196,8 @@ def test_t0_ss_bad_input_fails_before_any_clicking(ss):
         editor.configure_stream({"method": "GET"})           # QUIC has no method
     with pytest.raises(ValueError, match="has no such field"):
         editor.configure_stream({"target_ip": "10.0.0.9"})   # needs a Client port alone
+    with pytest.raises(ValueError, match="Rule metric"):
+        editor.set_rule(1, metric="Throughput")
 
 
 @pytest.mark.hardware_free

@@ -187,10 +187,14 @@ from playwright.sync_api import Page, expect
 from libraries import PortSpec, StreamSpec, TestbedSpec
 from libraries.testbed_editor_page import START_POPUP_TITLE
 from tests.t10_t12_lifecycle.known_issues import DOUBLE_CLICK_STATS_STUCK
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-DblClick"
 SPEC = TestbedSpec(
-    ports={3: PortSpec(rate=1, ip="10.0.11.1", cidr=25), 4: PortSpec(rate=1, ip="10.0.11.2", cidr=25)},
+    ports={A: PortSpec(rate=1, ip="10.0.11.1", cidr=25), B: PortSpec(rate=1, ip="10.0.11.2", cidr=25)},
     streams=[StreamSpec("UDP")], frame_size=1500, ramp=(10, 60, 10),
 )
 PREMATURE_END_THRESHOLD_S = 25

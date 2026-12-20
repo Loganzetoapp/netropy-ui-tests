@@ -48,11 +48,15 @@ Runs are recorded on the summary sheet (traffic_engine fixture).
 import pytest
 
 from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-AsymCIDR"
 # Same /24 range, different mask widths at the two ends: /25 vs /28.
 SPEC = TestbedSpec(
-    ports={3: PortSpec(rate=1, ip="10.0.20.1", cidr=25), 4: PortSpec(rate=1, ip="10.0.20.2", cidr=28)},
+    ports={A: PortSpec(rate=1, ip="10.0.20.1", cidr=25), B: PortSpec(rate=1, ip="10.0.20.2", cidr=28)},
     streams=[StreamSpec("UDP")], frame_size=1500, ramp=(10, 50, 10),
 )
 

@@ -53,11 +53,15 @@ no longer mean "max". UDP only: a 2026-09-30 email reports TCP/HTTP
 import pytest
 
 from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-FailPath"
 # Default line rate = each port's max; 64 B frames: as hard as the box can be pushed.
 SPEC = TestbedSpec(
-    ports={3: PortSpec(ip="10.0.8.1", cidr=25), 4: PortSpec(ip="10.0.8.2", cidr=25)},
+    ports={A: PortSpec(ip="10.0.8.1", cidr=25), B: PortSpec(ip="10.0.8.2", cidr=25)},
     streams=[StreamSpec("UDP")], frame_size=64, ramp=(2, 20, 2),
 )
 

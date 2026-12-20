@@ -38,6 +38,7 @@ from libraries.wan_emulator_page import WanEmulatorPage
 from libraries.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
 from libraries.wan_preflight import WanPreflight
 from run_metrics import SEQUENCE_KEY
+from libraries.run_page import ACCEPTED_VERDICTS
 
 # Tolerances from docs/wan-integration-plan.md §7.3 (still to be confirmed
 # by Travis): latency ±5 % or ±0.5 ms, whichever is larger.
@@ -228,7 +229,7 @@ class WanBench:
         self.emulator.open_engine()
         self.emulator.require_idle()
         run = self._measured_run("baseline", testbed, spec, ["Bypass"])
-        if run.result.verdict == "pass":
+        if run.result.verdict in ACCEPTED_VERDICTS:
             self._baselines[key] = run
         return run
 
@@ -812,7 +813,7 @@ class WanBench:
         verdicts = {run.label: run.result.verdict for run in self.runs}
         judged = {run.result.verdict for run in self.runs if not run.loses_frames}
         failed = self.metrics.failed_checks()
-        assert judged <= {"pass"} and not failed, (
+        assert judged <= set(ACCEPTED_VERDICTS) and not failed, (
             f"NTG verdicts {verdicts}; failed checks "
             + "; ".join(f"{c['name']}: expected {c['expected']}, measured {c['measured']}"
                         for c in failed)

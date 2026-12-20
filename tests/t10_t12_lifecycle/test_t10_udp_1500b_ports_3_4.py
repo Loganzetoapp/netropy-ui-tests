@@ -9,13 +9,17 @@ import pytest
 from playwright.sync_api import Page
 
 from libraries import CreateTestbedPage, LoginPage
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "TE-UI-UDP-34"  # <= 15 chars
-PORTS = (3, 4)
-PORT_LINE_RATES = {3: "1", 4: "1"}  # Gbps
+PORTS = (A, B)
+PORT_LINE_RATES = {A: "1", B: "1"}  # Gbps
 PORT_NETWORKS = {
-    3: {"ip": "30.20.20.2", "mask": "30"},
-    4: {"ip": "40.0.0.12", "mask": "29"},
+    A: {"ip": "30.20.20.2", "mask": "30"},
+    B: {"ip": "40.0.0.12", "mask": "29"},
 }
 STREAMS = ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500,
             "direction": "bidirectional"},)  # or e.g. "3->4": only Port 3 sends

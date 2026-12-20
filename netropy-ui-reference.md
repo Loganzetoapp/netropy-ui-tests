@@ -9,6 +9,118 @@ Compiled against the live box, chromium, logged in as `test`.
 
 ---
 
+## What changed in 5.0.34 (mapped 2026-12-18 on 192.168.173.135)
+
+The unit went from 5.0.16 to **5.0.34** without notice (Menu → About, or `GET /ctrl/v1/system`).
+Mapped by opening every menu, dialog and editor control on throwaway drafts named `zz-prb-*`,
+deleted afterwards. Nothing was started, activated, reserved or released, and no unit setting was
+saved. Library changes that follow from this are in `libraries/` (see its README).
+
+**Dashboard**
+- Testbed rows gained a selection checkbox (`checkbox "Select <name>"`, plus "Select every
+  testbed shown" in the header) and a `button "<name> details"` beside the name. Column filters
+  (Feature / State / User / Created) open a `dialog "Filter by …"` with a `listbox` and Clear.
+- Expanded row: `button "Edit <name>"`, the run mode, port/host/stream counts, `button "Copy UID
+  <uid>"`, `tablist "Show"` (Streams / Hosts), "Continue setup", and a "Results" panel with the
+  latest run. The UID is also still a `data-tip` on the row.
+- **Export** on an incomplete draft asks first: "Export "<name>" … the exported JSON is the
+  saved draft as it stands" with Cancel / **Export anyway** (no download until then).
+- The Start button on an incomplete testbed is disabled, its tooltip says why ("Not ready — At
+  least one port is required").
+- **New Network Profile** opens a full page, not a dialog: Profile name, Description, a
+  Topology view (Spreadsheet "coming soon") with a DUT node, "Add ports", a Network Table and
+  "Connections" (paths between hosts). Breadcrumb Dashboard › Network profiles.
+- Create dialog: modules Traffic Engine, Session Strike, **RFC 2544 (now available, was
+  "Coming soon")**, AppPlayback / DNS Storm / DDoS Storm / Attack Library (not licensed). Name
+  field `textbox "Testbed name Up to 16 characters"`, placeholder "Pick a module".
+- Top bar: **Account** opens a dialog (name, email, testbed and reserved-port counts,
+  Preferences: Animation, **Dashboard: New / Classic**, Color tone, Dark mode, Centered
+  layout, High contrast; "Change password — Soon"). **Menu** lists Dark mode, User, Settings,
+  About, Help, Sign out; it closes on a click outside, not on Escape. The theme and layout
+  preferences live in the browser's localStorage (`tgen-theme`, `tgen-layout`, …).
+- **Settings** is one page with sections Status, Management (management port, DHCP address),
+  Ports, Users, Testbeds & Units, License, Firmware. **Help** links to the REST API docs
+  (Swagger) and the OpenAPI spec.
+
+**Statistics page**
+- Its heading is now the testbed's name (h1); "Statistics" appears only in the breadcrumb
+  (Dashboard › Testbeds › <name> › Statistics). Earlier builds had "Statistics — <name>".
+- An inactive testbed shows "Live statistics / <name> isn't active" with **Activate & Start**
+  and **Open Editor**, plus "Configure Test". A saved run is reached by `button "Last run #N
+  <duration>"` ("Opens the saved report"); the runs table (RUN / STARTED / DURATION /
+  BENCHMARKS / REPORT, row "#1LATEST …", PDF link) is still there.
+- After a Traffic Engine run: `status "Run duration and status"` ("0:00:10 / 0:00:10 Saved run ·
+  #1 100%"), Started / Ended times, "↩ Return to live", `button "Test Reports 1 Latest #1 · …"`
+  over a table **Run / Started / Duration / Result / Report**. With no pass/fail rules the
+  Result cell is `button "No rules"` + "Edit this run's rules" (was "pass" + ⚙); Report has PDF,
+  "More formats", "Delete this run". Port Statistics (Display Values Long/Short, Latency
+  Auto/ms/µs, Columns ▾; per-port Tx/Rx frames, loss %, rates, latency, jitter), Graphs
+  (Throughput, Packet Rate, Frame Loss, Latency, Jitter; window, Aggregate / Per Stream, scope,
+  direction) and Stream Statistics follow.
+
+**Traffic Engine editor** (same four steps; what is new)
+- Header: `button "Options"` opens `menu "Options"`: Save, Rename…, Stats, Save network as
+  profile…, Start, Activate, Delete testbed. `button "Edit name and description"` opens
+  `dialog "Test details"` (Name 16, Description 200). The "Traffic and Load Profile" tab now
+  starts complete ("✓ … until stopped").
+- Step 1: the port label button opens `dialog "Port N label"` (Letter, 10 label colours).
+  Advanced adds a port-card view (Add port, Remove port A, Select ports).
+- Step 2: **Tagging is None / C-Tag / S-Tag / MPLS** (was None / 802.1Q / 802.1ad / QinQ /
+  MPLS). C-Tag: VLAN ID (default 100) + Priority (PCP). S-Tag: outer tag type (802.1ad or
+  QinQ), outer VLAN ID (300) and PCP, plus the inner tag. The row button is "Add tagging: C-Tag".
+  **IP assignment adds IPv6** (Static / DHCP / Random / IPv6; IPv6 hosts default to
+  2001:db8:1::a/64, prefixes /128–/32, gateways by Neighbour Discovery). The Address button
+  opens a `listbox "Address"`. Gateway "Static" needs a gateway MAC (the step turns ✗ until it
+  has one); an empty MAC means ARP.
+- Step 3: **Load mode** (Percent / Rate (L1) / Packet rate) above the table and in step 4.
+  New default frame size **1500 B** (was 1024). Toolbar: "Edit the selected streams" (bulk) and
+  "Remove the selected streams". The protocol chip opens `dialog "Edit stream N"` (packet
+  profile, route, name, frame size, load; "Save as protocol profile"). Source / Destination open
+  a `listbox` of hosts; Destination also offers **External** (an address reached through the
+  sender's gateway; receive-only). The Direction button now cycles with the label "Source sends
+  to destination. Swap source and destination". Advanced adds `dialog "View and columns"`
+  (Streams / Paths view, Compact / Standard / Full, column toggles).
+- Add streams catalogue: **IPv6** group (UDP (IPv6), TCP (IPv6), ICMPv6), Application gained
+  **SSH, Telnet, FTP, IMAP, POP3**, plus **VoIP** (SIP, RTP, RTCP, MGCP, MEGACO/H.248),
+  **Layer 2** (ARP, Raw Ethernet) and **Tunnel** (VXLAN, MPLS). "Custom stack" builds a stream
+  layer by layer (starts as Raw Ethernet, "Add layer", frame layout bar, "Add N streams").
+- Step 4: Run Length, Traffic Load and Connectivity Checks are cards collapsed behind "<card>:
+  show the settings". Connectivity Checks offers Ping (to each stream's destination, each
+  host's gateway, or an address), Traceroute, ARP and DHCP, each with its own Run button.
+- Stored config gains `load-profile` and `evaluation` (pass/fail rules).
+
+**Session Strike editor**
+- **Several streams per testbed** (was one): each stream is a collapsible card ("Collapse
+  stream <PROTOCOL> … <name> …"), "Add Stream" stays enabled.
+- **No Advanced switch**: every field is always shown.
+- Step 1: **V-Hosts moved to the port** (`spinbutton "Port N virtual hosts"`, 1–255). Prefixes
+  are **/1 to /30** (were /25–/32; /31 and /32 are gone); a new port defaults to 10.0.0.2/24.
+  The step mentions ports "on this unit or a peer".
+- Step 2 fields: **Concurrent → Connections**; HTTP/HTTPS gained **Requests per connection**,
+  **HTTP Version** (HTTP/1.1) and **Headers** (add, presets, paste, up to 16); "Max req" is now
+  **Max requests** (HTTP, HTTPS, QUIC), **Max transfers** (FTP) or **Max messages** (SMTP);
+  SMTP "Hostname" is **Server hostname**; FTP's default path is /upload.dat. **Keep-alive and
+  the TLS switch are gone.** File size defaults to **1 GB** (was 1024 B), and changing the size
+  unit converts the number shown (1500 GB → 1500000000000 B) rather than reinterpreting it.
+  Protocol radios read "HTTP HTTP/1.1 · TCP · port 80", "HTTPS HTTP/1.1 · TCP, TLS · port 443".
+- Step 3 adds **Test Evaluation**: a run passes when every rule that is on holds. Rules pick
+  Connection errors (%) or Average connections/s (conn/s), Client or Server side, at most / at
+  least, and a limit. New testbeds have rule 1 (Connection errors, client, at most 1 %) **off**.
+  Rules can be saved and loaded as a "Test profile". Stored as `evaluation.rule[]` (`metric`
+  `conn-errors` / `avg-cps`, `scope`, `op`, `value`, `unit`, `enabled`).
+
+**RFC 2544 editor** (new module)
+- Steps: 1 Ports (exactly two; the DUT sits between them), 2 Network Configuration (per-port
+  L2/L3), 3 Benchmarks, 4 Summary. Steps 2–4 stay locked until two ports are on.
+- Benchmarks: East/West port and UDP port (10000 / 20000), Test direction (unidirectional by
+  default), **Throughput** (frame sizes 64–1518 B plus a custom size, trial duration 60 s, max
+  trials 16, search resolution 1 %), **Latency**, **Frame Loss Rate**. Stored under `rfc2544`.
+
+**Accessibility notes** (reported in netropy-ui-findings.md): Session Strike stream cards have no
+role or name (tests fall back to the `.ss-uni-row` class); the RFC 2544 Throughput / Latency /
+Frame Loss Rate enable checkboxes have no accessible name; the testbed row's Export / Clone /
+Delete icons are still unnamed buttons.
+
 ## What changed in 5.0.9 (mapped 2026-10-11 on 192.168.173.212)
 
 The firmware version is on **Menu → Settings** ("Version 5.0.9") and in `GET /ctrl/v1/system`

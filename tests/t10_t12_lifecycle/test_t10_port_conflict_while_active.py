@@ -153,14 +153,18 @@ from playwright.sync_api import Page, expect
 from libraries import PortSpec, StreamSpec, TestbedSpec
 from libraries.testbed_editor_page import START_POPUP_TITLE
 from tests.t10_t12_lifecycle.known_issues import PORT_CONFLICT_SILENT
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_A_NAME = "T10-Conflict-A"
 TESTBED_B_NAME = "T10-Conflict-B"
 SPEC_A = TestbedSpec(
-    ports={3: PortSpec(rate=1, ip="10.0.7.1", cidr=25), 4: PortSpec(rate=1, ip="10.0.7.2", cidr=25)},
+    ports={A: PortSpec(rate=1, ip="10.0.7.1", cidr=25), B: PortSpec(rate=1, ip="10.0.7.2", cidr=25)},
     streams=[StreamSpec("UDP")], frame_size=1000, ramp=(5, 90, 5),
 )
-SPEC_B = TestbedSpec(ports={3: PortSpec(rate=1), 4: PortSpec(rate=1)},
+SPEC_B = TestbedSpec(ports={A: PortSpec(rate=1), B: PortSpec(rate=1)},
                      streams=[StreamSpec("UDP")], duration_s=20)
 
 
@@ -177,7 +181,7 @@ def test_t10_port_conflict_while_active(dashboard: Page, traffic_engine):
     board.keeps_running(TESTBED_A_NAME, 5)
 
     traffic_engine.create(TESTBED_B_NAME, SPEC_B)
-    for port in (3, 4):
+    for port in (A, B):
         expect(ed.port_row(port)).to_contain_text("in use", ignore_case=True)
 
     ed.start_button.click()

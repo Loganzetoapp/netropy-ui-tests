@@ -31,6 +31,9 @@ DRAFT_PORTS = tuple(sorted(int(p) for p in (os.environ.get("NTG_DRAFT_PORTS") or
 # The appliance saves a testbed name longer than this, then permanently
 # 502s on activate for it (project bugs, 2026-09-09).
 MAX_TESTBED_NAME_LEN = 15
+# The NTG port pair the Traffic Engine traffic tests (T10-T12, T14) run on.
+# Default: the original .212 bench's Ports 3/4; .135 has only Ports 1/2.
+TRAFFIC_PORTS = tuple(int(p) for p in (os.environ.get("NTG_TRAFFIC_PORTS") or "3,4").split(","))
 # Session Strike tests (tests/t23_session_strike): the Server port and the
 # Client port of the two-port cases; the first is the lone Client of the
 # single-port cases, which connects to SS_TARGET_IP (an external server).

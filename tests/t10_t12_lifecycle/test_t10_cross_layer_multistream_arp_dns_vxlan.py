@@ -136,10 +136,14 @@ import pytest
 
 from libraries import PortSpec, StreamSpec, TestbedSpec
 from tests.t10_t12_lifecycle.known_issues import VXLAN_START_IDLE
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-XLayer"
 SPEC = TestbedSpec(
-    ports={3: PortSpec(rate=1, ip="10.0.13.1", cidr=27), 4: PortSpec(rate=1, ip="10.0.13.2", cidr=27)},
+    ports={A: PortSpec(rate=1, ip="10.0.13.1", cidr=27), B: PortSpec(rate=1, ip="10.0.13.2", cidr=27)},
     streams=[StreamSpec("ARP", frame_size=64), StreamSpec("DNS", frame_size=128),
              StreamSpec("VXLAN", frame_size=1500)],
     ramp=(4, 20, 4),

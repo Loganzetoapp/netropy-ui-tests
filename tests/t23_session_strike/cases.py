@@ -30,7 +30,8 @@ TWO_PORT_ROLES = {SERVER_PORT: "Server", CLIENT_PORT: "Client"}
 PORTS_CROSS_THE_EMULATOR = bool(settings.WAN_URL) and set(PORTS) == set(settings.WAN_NTG_PORTS)
 SINGLE_PORT_ROLES = {SERVER_PORT: "Client"}  # the single-port scripts used the lower port
 
-_LOAD = {"concurrent": 1, "file_size": 1500}
+# 1500 B per request, as the 3.5.15 scripts sent (5.0.34 defaults to 1 GB).
+_LOAD = {"connections": 1, "file_size": 1500, "size_unit": "B"}
 # What the emulated FTP client logs in with on the emulated server: traffic
 # payload, not a login to any box.
 _FTP_LOGIN = {"user": "test", "password": "test"}
@@ -44,15 +45,16 @@ STREAM_OPTIONS = {
     "QUIC": dict(_LOAD),
 }
 
-# Addresses as the 3.5.15 scripts had them: HTTP put both ports' hosts on
-# /32s, the other protocols put the two ports on different subnets.
-_SAME_NET = {SERVER_PORT: {"ip": "10.10.10.100", "mask": "32"},
-             CLIENT_PORT: {"ip": "10.10.10.10", "mask": "32"}}
+# Addresses as the 3.5.15 scripts had them: HTTP put both ports' hosts in
+# 10.10.10.0 (on /32s, which 5.0.34 no longer offers: /1 to /30, so /24),
+# the other protocols put the two ports on different subnets.
+_SAME_NET = {SERVER_PORT: {"ip": "10.10.10.100", "mask": "24"},
+             CLIENT_PORT: {"ip": "10.10.10.10", "mask": "24"}}
 _TWO_NETS = {SERVER_PORT: {"ip": "10.10.10.10", "mask": "30"},
              CLIENT_PORT: {"ip": "20.20.20.20", "mask": "29"}}
 TWO_PORT_NETWORKS = {"HTTP": _SAME_NET, "HTTPS": _TWO_NETS, "FTP": _TWO_NETS,
                      "SMTP": _TWO_NETS, "QUIC": _TWO_NETS}
-SINGLE_PORT_NETWORK = {SERVER_PORT: {"ip": "10.10.10.100", "mask": "32"}}
+SINGLE_PORT_NETWORK = {SERVER_PORT: {"ip": "10.10.10.100", "mask": "24"}}
 
 
 def protocol_cases():

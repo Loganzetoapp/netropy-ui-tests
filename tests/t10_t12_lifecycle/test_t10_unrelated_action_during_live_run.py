@@ -188,11 +188,15 @@ from playwright.sync_api import Page
 
 from libraries import PortSpec, StreamSpec, TestbedSpec
 from tests.t10_t12_lifecycle.known_issues import LIVE_RUN_INTERRUPTED
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 LIVE_NAME = "T10-LiveCtrl"
 UNRELATED_NAME = "T10-Unrelated"
 SPEC = TestbedSpec(
-    ports={3: PortSpec(rate=1, ip="10.0.22.1", cidr=25), 4: PortSpec(rate=1, ip="10.0.22.2", cidr=25)},
+    ports={A: PortSpec(rate=1, ip="10.0.22.1", cidr=25), B: PortSpec(rate=1, ip="10.0.22.2", cidr=25)},
     streams=[StreamSpec("UDP")], frame_size=1500, ramp=(5, 90, 5),
 )
 

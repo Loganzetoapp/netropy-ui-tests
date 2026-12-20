@@ -120,12 +120,16 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-DeactLive"
-PORTS = ["Port 3", "Port 4"]
+PORTS = [f"Port {A}", f"Port {B}"]
 # 5/90/5 = 100s: Deactivate lands ~15s into a ~90s hold.
 SPEC = TestbedSpec(
-    ports={3: PortSpec(rate=1), 4: PortSpec(rate=1)},
+    ports={A: PortSpec(rate=1), B: PortSpec(rate=1)},
     streams=[StreamSpec("UDP")], frame_size=1500, ramp=(5, 90, 5),
 )
 
@@ -139,7 +143,7 @@ def test_t10_deactivate_mid_run_skips_stop_cleanly(dashboard: Page, traffic_engi
     board.open()
     tile = board.testbed_entry(TESTBED_NAME)
     expect(board.is_running(TESTBED_NAME)).to_be_visible(timeout=15_000)
-    port3_live = board.port_row(3).inner_text()
+    port3_live = board.port_row(A).inner_text()
     print(f"[deactivate-mid-run] Port 3 dashboard row while live: {port3_live!r}")
     page.wait_for_timeout(15_000)
 

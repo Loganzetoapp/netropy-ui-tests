@@ -11,7 +11,8 @@ port line for line:
         ss.configure_ports({1: "Client", 2: "Server"})
         ss.port_network({1: {"ip": "10.10.10.10", "mask": "29"},
                          2: {"ip": "10.10.10.11", "mask": "29"}})
-        ss.stream_config("HTTP", {"concurrent": 10, "file_size": 1500, "method": "GET"})
+        ss.stream_config("HTTP", {"connections": 10, "file_size": 1500, "method": "GET"})
+        ss.stream_config("QUIC")                     # a second stream (5.0.34)
         ss.load_profile(50)
         ss.start_test()
     finally:
@@ -22,10 +23,12 @@ has the rules every facade follows):
 
 * One port alone is a Client that connects to stream option "target_ip"
   (an external server), or a Server that only listens.
-* A testbed has one stream: stream_config() replaces a stream left by an
-  earlier call instead of failing on the disabled "Add Stream".
+* Each stream_config() call adds a stream (a testbed holds several since
+  NTG 5.0.34) and sets that stream's options.
 * An option the stream has no field for raises, naming it, instead of
-  being skipped.
+  being skipped. "concurrent" still means Connections, and a "file_size"
+  without "size_unit" is still bytes (5.0.34 defaults the unit to GB).
+* Prefixes are /1 to /30 since 5.0.34: the old scripts' /32 raises.
 * start_test() waits for the saved run and checks it: the NTG verdict is
   pass and connections were opened (run_metrics.session_strike_checks).
   The originals slept for duration + 15 s and passed whatever happened.
@@ -73,23 +76,35 @@ class CreateSessionStrikeTestbedPage(TestbedFacade):
             assert shown == role, f"Port {port} shows role {shown!r}, wanted {role!r}"
 
     def port_network(self, port_networks):
-        """{port: {"ip": ..., "mask": "29", "gateway_ip": ...}}; "gateway_ip"
-        is optional and "mask" is /25 to /32."""
+        """{port: {"ip": ..., "mask": "29", "gateway_ip": ..., "vhosts": 4}};
+        "gateway_ip" and "vhosts" (virtual hosts, 1-255) are optional and
+        "mask" is /1 to /30."""
         for port, cfg in port_networks.items():
             self.editor.set_port_address(port, cfg["ip"], cfg["mask"], gateway_ip=cfg.get("gateway_ip"))
+            if cfg.get("vhosts") is not None:
+                self.editor.set_virtual_hosts(port, cfg["vhosts"])
 
     def stream_config(self, stream, options=None):
-        """The testbed's stream: "HTTP", "HTTPS", "FTP", "SMTP" or "QUIC",
-        with `options` as SessionStrikeEditorPage.configure_stream takes
-        them, plus "name" for the stream's name."""
+        """Add a stream: "HTTP", "HTTPS", "FTP", "SMTP" or "QUIC", with
+        `options` as SessionStrikeEditorPage.configure_stream takes them,
+        plus "name" for the stream's name. Bad options fail before the
+        stream is added."""
+        from libraries.session_strike_editor_page import STREAM_OPTIONS, _REMOVED_OPTIONS
+
         options = dict(options or {})
         name = options.pop("name", None)
-        self.editor.open_step(2)
-        if self.editor.stream_name().count():
-            self.editor.remove_stream()
+        removed = {k: why for k, why in _REMOVED_OPTIONS.items() if k in options}
+        unknown = sorted(set(options) - set(STREAM_OPTIONS) - set(removed))
+        if removed or unknown:
+            raise ValueError(f"Stream options: removed in 5.0.34 {removed}, unknown {unknown}")
         self.editor.add_stream(stream, name=name)
         if options:
             self.editor.configure_stream(options)
+
+    def evaluation_rule(self, number=1, **rule):
+        """Pass/fail rule `number` (step 3's Test Evaluation, 5.0.34):
+        SessionStrikeEditorPage.set_rule's on / metric / side / op / value."""
+        self.editor.set_rule(number, **rule)
 
     def load_profile(self, duration):
         self._duration = int(duration)

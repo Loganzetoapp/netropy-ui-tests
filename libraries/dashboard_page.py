@@ -257,10 +257,10 @@ class DashboardPage(BasePage):
         expect(self.page.get_by_role("tablist", name="Editor steps")).to_be_visible(timeout=15_000)
 
     def open_stats(self, name: str) -> None:
+        from libraries.run_page import RunPage
+
         self.testbed_entry(name).get_by_role("button", name="Stats").click()
-        expect(self.page.get_by_role("heading", name=re.compile(r"^Statistics"))).to_be_visible(
-            timeout=30_000
-        )
+        expect(RunPage.loaded_marker(self.page)).to_be_visible(timeout=30_000)
 
     def active_cell(self, name: str):
         """Visible exactly while testbed `name` is active: its row's State

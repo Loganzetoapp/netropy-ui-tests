@@ -32,7 +32,7 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
   (`libraries/create_SS_testbed_page.py`) and live in `tests/t23_session_strike/`, with
   their cases in one `cases.py`.
 - Which ports a test uses comes from `.env` through `libraries/settings.py`
-  (`NTG_DRAFT_PORTS`, `NTG_SS_PORTS`, `WAN_NTG_PORTS`, `WAN_ENGINE`), not from literals in
+  (`NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`, `WAN_NTG_PORTS`, `WAN_ENGINE`), not from literals in
   new tests: lab units differ (.135 has only Ports 1/2).
 - A UI change is fixed in `libraries/`, then verified with `pytest tests/t0_library`
   (hardware-free self-tests of every library method), then the suite.

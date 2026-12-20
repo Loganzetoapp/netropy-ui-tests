@@ -96,26 +96,31 @@ When a scenario needs to act mid-run (stop, edit, clone, ...), use the pieces di
 ## Add a Session Strike test
 
 Session Strike is the stateful L7 module: a **Client** port opens connections to a **Server**
-port, one stream (HTTP, HTTPS, FTP, SMTP or QUIC) per testbed. `CreateSessionStrikeTestbedPage`
-mirrors `CreateTestbedPage`, with the method names of the 3.5.15 Session Strike scripts:
+port. Since NTG 5.0.34 a testbed holds **several streams** (HTTP, HTTPS, FTP, SMTP, QUIC), each
+its own card. `CreateSessionStrikeTestbedPage` mirrors `CreateTestbedPage`, with the method names
+of the 3.5.15 Session Strike scripts:
 
 ```python
 import pytest
 from playwright.sync_api import Page
-from libraries import CreateSessionStrikeTestbedPage
+from libraries import CreateSessionStrikeTestbedPage, settings
 
 @pytest.mark.stateful
 def test_t23_my_case(dashboard: Page, run_metrics):
     ss = CreateSessionStrikeTestbedPage(dashboard, metrics=run_metrics)
-    name, ports = "SS-MyCase", (3, 4)                         # name <= 15 chars
+    server, client = ports = settings.SS_PORTS                # from .env, not literals
+    name = "SS-MyCase"                                        # <= 15 chars
     try:
         ss.create_testbed(name, ports)
         ss.ensure_ports_reserved(ports)                       # free or ours, never stolen
         ss.edit_testbed(name)
-        ss.configure_ports({3: "Server", 4: "Client"})        # one or two ports
-        ss.port_network({3: {"ip": "10.10.10.10", "mask": "29"},      # /25 to /32
-                         4: {"ip": "10.10.10.11", "mask": "29"}})     # "gateway_ip" optional
-        ss.stream_config("HTTP", {"concurrent": 10, "file_size": 1500, "method": "GET"})
+        ss.configure_ports({server: "Server", client: "Client"})     # one or two ports
+        ss.port_network({server: {"ip": "10.10.10.10", "mask": "24"},   # /1 to /30
+                         client: {"ip": "10.10.10.11", "mask": "24", "vhosts": 4}})
+        ss.stream_config("HTTP", {"connections": 10, "file_size": 1500, "method": "GET"})
+        ss.stream_config("QUIC", {"connections": 5})          # each call adds a stream
+        ss.evaluation_rule(1, on=True, metric="Connection errors", side="client",
+                           op="at most", value=1)             # optional pass/fail rule
         ss.load_profile(50)
         ss.start_test()                # waits for the saved run; pass + connections opened
     finally:
@@ -124,12 +129,24 @@ def test_t23_my_case(dashboard: Page, run_metrics):
 
 * **One port alone** is a Client that connects to the stream option `"target_ip"` (an external
   server), or a Server that only listens. Two ports are always one Client and one Server.
-* **Stream options** (`SessionStrikeEditorPage.STREAM_OPTIONS`): `concurrent`, `max_requests`,
-  `file_size` + `size_unit`, `randomize` everywhere; `method` and `path` on HTTP / HTTPS / FTP;
-  `keep_alive` on HTTP / HTTPS; `certificate`, `key`, `tls` on HTTPS; `user`, `password` on FTP;
-  `ehlo`, `mail_from`, `rcpt_to`, `hostname` on SMTP; `target_ip` with a lone Client port. `port`,
-  `vhosts`, `think_ms`, `ramp_ms`, `delay_ms` sit behind the editor's Advanced switch, which the
-  library turns on for them and puts back. An option the stream has no field for raises.
+* **Port options**: `ip`, `mask` (/1 to /30 since 5.0.34), `gateway_ip`, `vhosts` (virtual
+  hosts, 1–255; a stream setting before 5.0.34).
+* **Stream options** (`SessionStrikeEditorPage.STREAM_OPTIONS`): `connections` (`concurrent`
+  still accepted), `max_requests` (the field is "Max transfers" on FTP, "Max messages" on SMTP),
+  `file_size` + `size_unit`, `port`, `think_ms`, `ramp_ms` (not QUIC), `delay_ms`, `randomize`
+  everywhere; `method` and `path` on HTTP / HTTPS / FTP; `requests_per_connection` and
+  `http_version` on HTTP / HTTPS; `certificate`, `key` on HTTPS; `user`, `password` on FTP;
+  `ehlo`, `mail_from`, `rcpt_to`, `hostname` on SMTP; `target_ip` with a lone Client port.
+  A `file_size` without `size_unit` is in bytes (the editor's own default unit is now GB, and
+  the library always sets the unit first, because changing it converts the number shown).
+  `keep_alive`, `tls` and a stream's `vhosts` were removed in 5.0.34 and raise with the reason;
+  so does any option the stream has no field for.
+* **Several streams**: the editor addresses them by index in the order added (0 = first; left
+  out = the newest): `field("connections", 1)`, `stream_protocol(0)`, `remove_stream(2)`,
+  `route(0)`.
+* **Pass/fail rules** (step 3's Test Evaluation, 5.0.34): `evaluation_rule(number, on=,
+  metric=, side=, op=, value=)` with metric "Connection errors" (%) or "Average connections/s",
+  side "client" / "server", op "at most" / "at least". New testbeds have rule 1 off.
 * **The summary sheet** holds a Session Strike run to `run_metrics.session_strike_checks`:
   connections were opened (enforced); failed connections, connection error % and run length are
   recorded until a threshold is agreed. Pass `expect_traffic=False` to `start_test()` for a
@@ -227,7 +244,7 @@ method on `WanBench`.
 | `create_TE_testbed_page.py` | `CreateTestbedPage`, the API for new Traffic Engine tests, built on the above |
 | `create_SS_testbed_page.py` | `CreateSessionStrikeTestbedPage`, the same for Session Strike |
 | `stop_request.py` | Stop pressed on the web dashboard: checked between tests and in the library's long waits |
-| `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` |
+| `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` / `PortsMissingError` (both skip the test) |
 
 ## Rules
 - Selectors only here. Role-based and scoped to a row, tile or modal. No `nth()` on lists of

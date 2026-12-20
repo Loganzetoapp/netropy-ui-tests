@@ -26,17 +26,20 @@ _RUN_SLACK_MS = 3 * 60_000
 @dataclass
 class RunResult:
     testbed: str
-    verdict: str          # the NTG's saved verdict, from the Test Reports row
+    verdict: str          # the Test Reports row's Result: "pass", "fail" or "no rules" (5.0.34)
     row_text: str
     ntg: Optional[dict]   # the run digest recorded on the summary sheet
     metrics: object = None
     samples: Optional[list] = None   # the saved run's per-second sample[] (never in history)
 
     def assert_passed(self) -> None:
-        """NTG verdict is pass AND the summary sheet's enforced checks hold
-        (traffic was really sent and received)."""
+        """The NTG didn't fail the run ("pass", or "no rules" when the
+        testbed has no pass/fail rules) AND the summary sheet's enforced
+        checks hold (traffic was really sent and received)."""
+        from libraries.run_page import ACCEPTED_VERDICTS
+
         failed = self.metrics.failed_checks() if self.metrics else []
-        assert self.verdict == "pass" and not failed, (
+        assert self.verdict in ACCEPTED_VERDICTS and not failed, (
             f"{self.testbed}: verdict {self.verdict!r}; failed checks "
             f"{[(c['name'], c['measured']) for c in failed]}; saved run row: {self.row_text!r}"
         )

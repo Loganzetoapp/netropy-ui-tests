@@ -110,8 +110,7 @@ def wait_for_run_to_finish(page: Page, run_number: int = 1, timeout: int = 5 * 6
 
 
 def assert_run_passed(row) -> None:
-    verdict = RunPage.verdict(row)
-    assert verdict == "pass", f"run verdict {verdict!r}; saved run row: {row.inner_text()!r}"
+    RunPage(row.page).assert_passed(row)
 
 
 def run_verdict(row) -> str:

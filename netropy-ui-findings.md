@@ -40,6 +40,55 @@ to confirm, because each would act on someone else's testbed or on shared hardwa
 4. **WAN emulator .213 Engine Log: "redundant power supply failure"**
    (Oct 06 00:32:49). This is a hardware warning for whoever owns the box.
 
+## Observed 2026-12-18 (NTG 5.0.34 on .135)
+
+.135 went from 5.0.16 to **5.0.34** without notice. Every menu, dialog and editor control was
+opened on throwaway `zz-prb-*` drafts (deleted afterwards); nothing was started or activated.
+The full map is in netropy-ui-reference.md, "What changed in 5.0.34". Points worth raising:
+
+1. **Session Strike scripts written for 5.0.16 or earlier break on this build** in four ways a
+   user would hit too: /31 and /32 prefixes are gone (the 3.5.15 scripts used /32), "Concurrent"
+   is now "Connections", Keep-alive and the TLS switch were removed, and File size defaults to
+   **1 GB** instead of 1024 B. A saved script that sets only a number now sends gigabytes.
+2. **Changing Session Strike's size unit converts the number** instead of reinterpreting it:
+   type 1500 with GB selected, then pick B, and the field reads 1500000000000. Surprising when
+   the intent is "1500 bytes"; the library always sets the unit first.
+3. **Session Strike stream cards have no role or accessible name.** Each stream's fields sit in
+   a bare `div.ss-uni-row`; with several streams a screen reader hears repeated "Connections",
+   "Port", "Max requests" fields with nothing saying which stream they belong to. Tests fall back
+   to the CSS class. A `role="group"` named after the stream would fix both.
+4. **RFC 2544's Throughput, Latency and Frame Loss Rate enable checkboxes have no accessible
+   name** (bare `checkbox` in the accessibility tree).
+5. **Session Strike "Requests per connection" shows 1 but a new stream stores 0**
+   (`requests-per-connection: 0` in `/tests/<name>`). Setting it stores what was typed. Either
+   0 means "the default" or the field and the config disagree; worth asking.
+6. **"Add a rule" in Session Strike's Test Evaluation added nothing** on one try (no Rule 2
+   appeared). Not retried; could be a one-rule-per-metric limit with no message.
+7. **Traffic Engine: switching Load mode to Rate (L1) or Packet rate and back to Percent turns
+   Auto shares into fixed ones** ("Load mode set to Packet rate: 4 values rounded"). A stream
+   duplicated afterwards copies its fixed 50 %, and the ports went to 150 % with step 4 marked
+   ✗ "Over 100%". Seen once; not yet reduced to the minimal steps.
+8. **The Stats page lost its "Statistics" heading**: the h1 is now the testbed name and
+   "Statistics" is only in the breadcrumb. Harmless for users; it broke the suite's
+   run-completion wait, now fixed in `RunPage.loaded_marker`.
+9. **Testbed tagging renamed**: 802.1Q / 802.1ad / QinQ became C-Tag / S-Tag (outer type
+   802.1ad or QinQ). Saved profiles and docs that say "802.1Q" no longer match the UI.
+11. **A run with no pass/fail rules is no longer "pass".** First traffic run on 5.0.34
+    (2026-12-18, 1 Gbps UDP, 10 s, Ports 1/2 through the idle emulator): 822.4K frames each
+    way, 0.000 % loss, saved as run #1, but its Result cell reads "No rules" and the Controller
+    saves `verdict: null` (5.0.16 and earlier said "pass", a loss-based default). Sensible, but
+    it changes what "passed" means for anyone reading verdicts: the suite now treats "no rules"
+    as not judged and lets its own enforced checks decide (`RunPage.NOT_JUDGED`). The per-run
+    "⚙ Edit pass criteria" is now "Edit this run's rules"; its form is not mapped yet.
+    Rerun after the fix: passed, 1,644,720 frames sent and received, 0 % loss, 986.8 Mbps avg
+    TX per port, 37.4 µs avg latency, run length 10.0 s. A Traffic Engine testbed now also
+    carries a default rule (average latency at most 5 ms per stream, off) in its saved run's
+    `criteria`; where it is edited in the editor was not found.
+10. The Account preferences include **Dashboard: New / Classic**. If the shared `test`
+    account is ever switched to Classic, the suite's dashboard selectors (written for New) would
+    all fail at once. The theme settings are per browser (localStorage); where the Dashboard
+    choice is stored was not checked.
+
 ## Observed 2026-11-11 / 12 (NTG 5.0.16 on .135, WAN emulator 5.1.6 on .136)
 
 The lab unit for this work is now **NTG 192.168.173.135** (build 5.0.16,

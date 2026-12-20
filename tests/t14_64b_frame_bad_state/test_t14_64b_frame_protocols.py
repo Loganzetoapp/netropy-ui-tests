@@ -47,6 +47,10 @@ import pytest
 from playwright.sync_api import Page
 
 from libraries import DashboardPage, PortSpec, StreamSpec, SystemBadStateError, TestbedSpec, UnitHealth
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 RATE_MBPS = 500
 FRAME_BYTES = 64
@@ -101,7 +105,7 @@ def _teardown(page: Page, name: str) -> None:
 
 def _run_case(page: Page, engine, request, protocol: str, name: str, frame: int) -> None:
     health = UnitHealth(page)
-    spec = TestbedSpec(ports={3: PortSpec(rate=RATE_MBPS, unit="Mbps"), 4: PortSpec(rate=RATE_MBPS, unit="Mbps")},
+    spec = TestbedSpec(ports={A: PortSpec(rate=RATE_MBPS, unit="Mbps"), B: PortSpec(rate=RATE_MBPS, unit="Mbps")},
                        streams=[StreamSpec(protocol)], frame_size=frame, ramp=(2, 15, 2))
     try:
         health.assert_healthy(context=f"before {protocol} {frame}B")

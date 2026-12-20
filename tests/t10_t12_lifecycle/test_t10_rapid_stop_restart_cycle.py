@@ -69,11 +69,15 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import DashboardPage, PortSpec, StreamSpec, TestbedSpec
+from libraries import settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-RapidCycle"
 # 5/120/5 = 130s: room to interrupt twice well clear of the natural end.
 SPEC = TestbedSpec(
-    ports={3: PortSpec(rate=1), 4: PortSpec(rate=1)},
+    ports={A: PortSpec(rate=1), B: PortSpec(rate=1)},
     streams=[StreamSpec("UDP")], frame_size=1500, ramp=(5, 120, 5),
 )
 
@@ -114,19 +118,19 @@ def test_t10_rapid_stop_restart_cycle(dashboard: Page, traffic_engine):
 
     # Cycle 1: Start (popup -> activate), confirm live, Stop mid-hold.
     _start_and_confirm_live(board)
-    _confirm_traffic_flowing(page, board, "Port 3")
+    _confirm_traffic_flowing(page, board, f"Port {A}")
     page.wait_for_timeout(15_000)
     board.stop_from_tile(TESTBED_NAME, timeout=20_000)
 
     # Cycle 2: restart the SAME still-active tile: no deactivate, no edit.
     _start_and_confirm_live(board)
-    _confirm_traffic_flowing(page, board, "Port 3")
+    _confirm_traffic_flowing(page, board, f"Port {A}")
     page.wait_for_timeout(15_000)
     board.stop_from_tile(TESTBED_NAME, timeout=20_000)
 
     # Cycle 3: restart once more and let it finish naturally.
     _start_and_confirm_live(board)
-    _confirm_traffic_flowing(page, board, "Port 3")
+    _confirm_traffic_flowing(page, board, f"Port {A}")
     expect(board.is_running(TESTBED_NAME)).to_have_count(0, timeout=200_000)
 
     # Run history: exactly one clean row per cycle, three distinct starts.
