@@ -1,0 +1,421 @@
+{
+  "run_id": "20261220T015632Z",
+  "run_code": "RUN-244",
+  "timestamp": "2026-12-20T01:56:32Z",
+  "git_sha": "b7aacf4",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.135",
+  "target_version": null,
+  "duration": 1215.247,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 14.223,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 3.555,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate[chromium]",
+      "outcome": "pass",
+      "duration": 14.536,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "pass",
+      "duration": 15.294,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_add_stream_route[chromium]",
+      "outcome": "pass",
+      "duration": 25.936,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "fail",
+      "duration": 36.898,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 8h 6m\n- img\n- text: Dec 19, 2026 17:38:28 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Loading\u2026 Powered by\n- link \"Apposite Technologies\":\n  - /url: https://www.apposite-tech.com\n- text: \u00a9 2026 \u00b7 Netropy Traffic Generator\nError: element(s) not found \nCall log:\n  - Expect \"to_be_visible\" with timeout 15000ms\n  - waiting for get_by_role(\"tabl",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-facade-host-count-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "error",
+      "duration": 29.802,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator checking\u2026\n- img\n- text: Dec 19, 2026 17:38:54 PST\n- button \"Account\": TE test User\n- button \"Menu\":\n  - img\n- text: Loading\u2026 Powered by\n- link \"Apposite Technologies\":\n  - /url: https://www.apposite-tech.com\n- text: \u00a9 2026 \u00b7 Netropy Traffic Generator\nError: element(s) not found \nCall log:\n  - Expect \"to_be_visible\" with timeout 20000ms\n  - waiting ",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-facade-host-count-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "error",
+      "duration": 35.746,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-facade-frame-size-per-protocol-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "error",
+      "duration": 39.475,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 8h 8m\n- img\n- text: Dec 19, 2026 17:40:11 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- region \"Ports\":\n  - heading \"Ports\" [level=2]:\n    - button \"Ports\" [expanded]\n    - img\n  - table:\n    - rowgroup:\n      - row \"Port Link Testbed State Held by Actions\":\n        - columnheader \"Port\"\n        - columnheader \"Link\"\n        ",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-facade-port-config-rejects-port-direction-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "error",
+      "duration": 60.075,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "error",
+      "duration": 53.703,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-load-profile-toggle-and-ramp-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "fail",
+      "duration": 45.479,
+      "failure_message": "AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 8h 10m\n- img\n- text: Dec 19, 2026 17:42:52 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Loading\u2026 Powered by\n- link \"Apposite Technologies\":\n  - /url: https://www.apposite-tech.com\n- text: \u00a9 2026 \u00b7 Netropy Traffic Generator\nError: element(s) not found \nCall log:\n  - Expect \"to_be_visible\" with timeout 15000ms\n  - waiting for get_by_role(\"tab",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-gateway-next-hop-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "error",
+      "duration": 32.049,
+      "failure_message": "failed on teardown with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 8h 11m\n- img\n- text: Dec 19, 2026 17:43:21 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- main:\n  - status: Loading configuration\u2026\n- text: Powered by\n- link \"Apposite Technologies\":\n  - /url: https://www.apposite-tech.com\n- text: \u00a9 2026 \u00b7 Netropy Traffic Generator\nError: element(s) not found \nCall log:\n  - Expect \"to_be_vis",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-editor-gateway-next-hop-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "error",
+      "duration": 39.197,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-speaker1-facade-builds-their-config-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "error",
+      "duration": 36.45,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-library-contract-py-test-t0-port-holders-reads-ownership-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_create_makes_a_session_strike_draft[chromium]",
+      "outcome": "error",
+      "duration": 43.605,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-create-makes-a-session-strike-draft-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_two_ports_roles_addresses_duration[chromium]",
+      "outcome": "error",
+      "duration": 37.043,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-two-ports-roles-addresses-duration-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_roles_swap[chromium]",
+      "outcome": "error",
+      "duration": 33.643,
+      "failure_message": "failed on setup with \"AssertionError: Locator expected to be visible\nActual value: - img \"Apposite Technologies\"\n- text: Netropy Traffic Generator NTG10G1 8h 14m\n- img\n- text: Dec 19, 2026 17:46:34 PST\n- button \"Account\": TU test User\n- button \"Menu\":\n  - img\n- text: Loading\u2026 Powered by\n- link \"Apposite Technologies\":\n  - /url: https://www.apposite-tech.com\n- text: \u00a9 2026 \u00b7 Netropy Traffic Generator\nError: element(s) not found \nCall log:\n  - Expect \"to_be_visible\" with timeout 15000ms\n  - waitin",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-roles-swap-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_single_client_port_targets_an_external_server[chromium]",
+      "outcome": "error",
+      "duration": 31.432,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-single-client-port-targets-an-external-server-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_http_options_are_stored[chromium]",
+      "outcome": "error",
+      "duration": 30.946,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-http-options-are-stored-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTP]",
+      "outcome": "error",
+      "duration": 34.243,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-each-protocol-adds-its-stream-chromium-http/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_several_streams_in_one_testbed[chromium]",
+      "outcome": "error",
+      "duration": 34.479,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-several-streams-in-one-testbed-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_evaluation_rule_is_stored[chromium]",
+      "outcome": "error",
+      "duration": 41.293,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-evaluation-rule-is-stored-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_bad_input_fails_before_any_clicking[chromium]",
+      "outcome": "error",
+      "duration": 37.894,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-bad-input-fails-before-any-clicking-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_until_stopped_and_back[chromium]",
+      "outcome": "error",
+      "duration": 37.347,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-until-stopped-and-back-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_form_round_trip[chromium]",
+      "outcome": "error",
+      "duration": 30.04,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.136/login\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_edit_is_stored[chromium]",
+      "outcome": "error",
+      "duration": 30.051,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.136/login\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_preset_creates_a_path[chromium]",
+      "outcome": "error",
+      "duration": 30.056,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.136/login\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_endpoint_create_and_delete[chromium]",
+      "outcome": "error",
+      "duration": 30.062,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.136/login\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_a_port_the_unit_lacks_is_reported_not_timed_out",
+      "outcome": "fail",
+      "duration": 10.007,
+      "failure_message": "requests.exceptions.ConnectTimeout: HTTPConnectionPool(host='192.168.173.135', port=80): Max retries exceeded with url: /ctrl/v1/login (Caused by ConnectTimeoutError(<HTTPConnection(host='192.168.173.135', port=80) at 0x107657220>, 'Connection to 192.168.173.135 timed out. (connect timeout=10)'))",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_parse_direction",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTPS]",
+      "outcome": "error",
+      "duration": 60.098,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-FTP]",
+      "outcome": "error",
+      "duration": 60.105,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-SMTP]",
+      "outcome": "error",
+      "duration": 60.097,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-QUIC]",
+      "outcome": "error",
+      "duration": 60.093,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_new_impairments_type_their_fields_method_first",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_impairment_refuses_what_the_emulator_refuses",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_frame_changing_impairments_are_known",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_reads_back_as_the_same_spec",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_with_unmodelled_settings_says_which",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_enabled_inbound_link_tightens_the_cap",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_uniform_delay_with_reordering_round_trips",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_loss_tolerance_widens_only_for_small_runs",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_burst_queueing_matches_the_lte_measurement",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_idle_engine_goes_ahead",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_cleans_up_our_own_leftovers",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_never_touches_a_setup_with_traffic",
+      "outcome": "pass",
+      "duration": 0.007,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_skips_an_idle_setup_unless_borrowing_is_on",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_borrows_and_the_lease_puts_it_back",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_lease_leaves_a_changed_engine_alone",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_deletes_our_endpoints_before_their_paths",
+      "outcome": "pass",
+      "duration": 0.036,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}
