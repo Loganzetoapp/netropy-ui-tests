@@ -12,7 +12,7 @@ Pure: no imports from `libraries`, so it is testable with no browser and no
 lab box.
 """
 from datetime import date
-from typing import Optional
+from typing import Callable, Optional
 
 
 def parse_date(text: Optional[str]) -> Optional[date]:
@@ -31,3 +31,24 @@ def skip_reason(expires: Optional[date], today: date, notice_shown: bool) -> Opt
         f"WAN emulator license expired on {expires:%Y-%m-%d} (its License Installation "
         "notice is still up): install the key; see netropy-ui-findings.md"
     )
+
+
+def gate(expires: Optional[date], today: date, notice_shown: Callable[[], bool]) -> Optional[str]:
+    """What the `wan_page` fixture asks once per WAN test: a skip reason, or
+    None to run. Before the date (or with none set) the emulator is not
+    checked here, so a failure there raises as usual. From the date on,
+    `notice_shown()` signs in and looks for the notice; nobody has seen the
+    box after its license lapses, so if that fails in any way the test
+    skips with the error, rather than every WAN test erroring each run."""
+    if expires is None or today < expires:
+        return None
+    try:
+        shown = notice_shown()
+    except Exception as exc:
+        lines = str(exc).strip().splitlines()
+        first = lines[0] if lines else ""
+        return (
+            f"WAN emulator unusable after its license date {expires:%Y-%m-%d} "
+            f"({type(exc).__name__}: {first}): install the key; see netropy-ui-findings.md"
+        )
+    return skip_reason(expires, today, shown)
