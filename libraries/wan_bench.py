@@ -44,8 +44,6 @@ from libraries.run_page import ACCEPTED_VERDICTS
 # by Travis): latency ±5 % or ±0.5 ms, whichever is larger.
 LATENCY_TOLERANCE_PCT = 5
 LATENCY_TOLERANCE_FLOOR_MS = 0.5
-# The UI card shows 3 decimals of the saved run's µs value.
-UI_CARD_TOLERANCE_MS = 0.001
 # A frame can't arrive before its delay; allow for timestamp granularity.
 MIN_LATENCY_SLACK_MS = 0.05
 # ARP and other control frames also cross the emulator.
@@ -398,7 +396,7 @@ class WanBench:
         self.metrics.attach(label, wan=wan, series={"wan": self._series(list(indices), start, end)})
         run = WanRun(label, self.test, result, delta, loses_frames, per_path, marks)
         self.runs.append(run)
-        self._check_ui_latency_card(run, testbed)
+        self._check_ui_latency(run, testbed)
         self._check_frame_accounting(run)
         self.metrics.check(f"{label}: emulator buffer failures during the run", expected=0,
                            measured=buffers_after - buffers_before, unit="", enforced=False)
@@ -413,16 +411,18 @@ class WanBench:
             return {"error": str(exc)}
 
     # --- checks every run gets -----------------------------------------
-    def _check_ui_latency_card(self, run: WanRun, testbed: str) -> None:
-        """The Statistics page's Avg Latency card shows the saved run's number."""
+    def _check_ui_latency(self, run: WanRun, testbed: str) -> None:
+        """The Statistics page shows each port's saved average latency, to
+        the last digit it displays (5.0.35: in the Port Statistics table;
+        the run-wide Avg Latency card is gone)."""
         self.engine.dashboard.open()
         self.engine.dashboard.open_stats(testbed)
-        self.metrics.check(
-            f"{run.label}: Avg Latency card = saved run",
-            expected=round(run.result.ntg["summary"]["avg-latency"] / 1000, 3),
-            measured=self.engine.runs.last_run_avg_latency_ms(),
-            tolerance=UI_CARD_TOLERANCE_MS, unit="ms",
-        )
+        for port in run.result.ntg["port"]:
+            shown, resolution = self.engine.runs.last_run_port_avg_latency_us(port["port-id"])
+            self.metrics.check(
+                f"{run.label}: Port {port['port-id']} avg latency on the Statistics page = saved run",
+                expected=port["avg-latency"], measured=shown, tolerance=resolution, unit="µs",
+            )
 
     def _check_frame_accounting(self, run: WanRun) -> None:
         """Two witnesses, each way. The emulator's `frames` counts what it

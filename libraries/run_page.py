@@ -2,15 +2,15 @@ import re
 
 from playwright.sync_api import Page, expect
 
-from libraries.base_page import BasePage
+from libraries.base_page import BasePage, port_label
 from libraries.errors import SystemBadStateError
+from libraries.stats_table import parse_stat, stat_column
 from libraries.stop_request import check_stop
 
 # Shown on Statistics when the testbed is active but nothing is running.
 # 5.0 can accept Start, look live for a while, then fall back to this with
 # no saved run and no error (seen 4/4 for NTP, 2026-10-01).
 _ARMED_IDLE = re.compile(r"Ports are armed and idle", re.I)
-_LATENCY_MS = re.compile(r"([\d,]+(?:\.\d+)?)\s*ms")
 # A saved run's Result when the testbed has no pass/fail rules. Up to 5.0.16
 # such a run read "pass" (a loss-based default); 5.0.34 shows "No rules" and
 # the Controller saves verdict null. The NTG hasn't judged the run, so it
@@ -131,14 +131,37 @@ class RunPage(BasePage):
         popover.get_by_role("button", name="Save", exact=True).click()
         expect(popover).to_be_hidden(timeout=15_000)
 
-    def last_run_avg_latency_ms(self) -> float:
-        """The "Avg Latency" card of the latest saved run (e.g. "0.224 ms"),
-        behind the "Last run #N" button. Call on a Statistics page opened
-        after the run was saved (DashboardPage.open_stats)."""
-        self.page.get_by_role("button", name=re.compile(r"^Last run #")).click()
-        card = self.page.get_by_role("button", name="Avg Latency: open graph")
-        expect(card).to_contain_text(_LATENCY_MS, timeout=20_000)
-        return float(_LATENCY_MS.search(card.inner_text()).group(1).replace(",", ""))
+    def _port_stats_table(self):
+        """The Statistics page's Port Statistics table (its group header
+        row reads "Port ▲ ▼ Totals Tx Rate Rx Rate Latency Jitter")."""
+        return self.page.get_by_role("table").filter(
+            has=self.page.get_by_role("row", name=re.compile(r"^Port\b.*\bLatency\b"))
+        )
+
+    def last_run_port_avg_latency_us(self, port):
+        """Port `port`'s average latency in the latest saved run, from the
+        Port Statistics table, as (µs, the display's resolution in µs).
+        5.0.35's saved-run page has no run-wide "Avg Latency" card; latency
+        is per port, for the traffic it received, like the saved run's port
+        records. Call on a Statistics page opened after the run was saved
+        (DashboardPage.open_stats); opens the run with "Last run #N"."""
+        last = self.page.get_by_role("button", name=re.compile(r"^Last run #"))
+        live = self.page.get_by_role("button", name="↩ Return to live")
+        expect(last.or_(live).first).to_be_visible(timeout=20_000)
+        if last.is_visible():
+            last.click()
+            expect(live).to_be_visible()
+        table = self._port_stats_table()
+        header_rows = table.get_by_role("row").filter(has=self.page.get_by_role("columnheader"))
+        expect(header_rows.first).to_be_visible(timeout=20_000)
+        headers = [row.get_by_role("columnheader").evaluate_all(
+                       "hs => hs.map(h => [h.textContent, h.colSpan, h.rowSpan])")
+                   for row in header_rows.all()]
+        col, unit = stat_column(headers, "Latency", "Avg")
+        cell = table.get_by_role("row", name=re.compile(rf"^{re.escape(port_label(port))} ")).get_by_role(
+            "cell").nth(col)
+        expect(cell).to_have_text(re.compile(r"\d"), timeout=20_000)
+        return parse_stat(cell.inner_text(), unit)
 
     def rows(self):
         return self.page.get_by_role("row").filter(has_text=re.compile(r"^\s*#\d+"))
