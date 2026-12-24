@@ -3,10 +3,17 @@ to anything but this machine, so a test that would sign in to a lab box
 (NTG, WAN emulator) fails loudly instead.
 
 Load it with `-p scripts.no_network`. Loopback and Unix sockets still
-work (TestClient, a local listener in a test).
+work (TestClient, a local listener in a test). Each blocked attempt is
+recorded, and the session fails if there was any, even when the code
+under test swallowed the OSError (best-effort lookups do).
+
+It guards this process only: a subprocess a test starts isn't covered.
 """
+import os
 import socket
 from typing import List, Tuple
+
+import pytest
 
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 MESSAGE = "make check: network access to {address} blocked (unit tests must not reach a lab box)"
@@ -14,6 +21,8 @@ MESSAGE = "make check: network access to {address} blocked (unit tests must not 
 REAL_CONNECT = socket.socket.connect
 REAL_CONNECT_EX = socket.socket.connect_ex
 _previous: List[Tuple] = []
+# One line per blocked attempt: the address and the test that made it.
+BLOCKED: List[str] = []
 
 
 def _check(sock: socket.socket, address) -> None:
@@ -21,6 +30,7 @@ def _check(sock: socket.socket, address) -> None:
         return
     host = address[0] if isinstance(address, tuple) else address
     if host not in LOOPBACK_HOSTS:
+        BLOCKED.append(f"{address} from {os.environ.get('PYTEST_CURRENT_TEST', '(outside a test)')}")
         raise OSError(MESSAGE.format(address=address))
 
 
@@ -52,3 +62,15 @@ def pytest_configure(config) -> None:
 
 def pytest_unconfigure(config) -> None:
     uninstall()
+
+
+def pytest_sessionfinish(session, exitstatus) -> None:
+    if BLOCKED and session.exitstatus == pytest.ExitCode.OK:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config) -> None:
+    if BLOCKED:
+        terminalreporter.write_sep("=", "make check: network access blocked (fails the run)", red=True)
+        for line in BLOCKED:
+            terminalreporter.write_line(line)
