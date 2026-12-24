@@ -1,0 +1,173 @@
+{
+  "run_id": "20261218T233435Z",
+  "run_code": "RUN-234",
+  "timestamp": "2026-12-18T23:34:35Z",
+  "git_sha": "c6ee323",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.34",
+  "duration": 114.543,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_create_makes_a_session_strike_draft[chromium]",
+      "outcome": "pass",
+      "duration": 5.315,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_two_ports_roles_addresses_duration[chromium]",
+      "outcome": "pass",
+      "duration": 5.272,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_roles_swap[chromium]",
+      "outcome": "pass",
+      "duration": 3.71,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_single_client_port_targets_an_external_server[chromium]",
+      "outcome": "pass",
+      "duration": 5.311,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_http_options_are_stored[chromium]",
+      "outcome": "pass",
+      "duration": 5.281,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTP]",
+      "outcome": "fail",
+      "duration": 13.709,
+      "failure_message": "AssertionError: Locator expected to have Value '1500'\nActual value: 1500000000000 \nCall log:\n  - Expect \"to_have_value\" with timeout 10000ms\n  - waiting for get_by_role(\"main\").locator(\".ss-uni-row\").first.get_by_role(\"textbox\", name=re.compile(r\"^File size\\b\"))\n    24 \u00d7 locator resolved to <input class=\"fc\" inputmode=\"decimal\" value=\"1500000000000\"/>\n       - unexpected value \"1500000000000\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-each-protocol-adds-its-stream-chromium-http/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_several_streams_in_one_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 5.537,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_evaluation_rule_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 4.784,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_bad_input_fails_before_any_clicking[chromium]",
+      "outcome": "pass",
+      "duration": 4.479,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_until_stopped_and_back[chromium]",
+      "outcome": "pass",
+      "duration": 5.57,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTPS]",
+      "outcome": "fail",
+      "duration": 13.767,
+      "failure_message": "AssertionError: Locator expected to have Value '1500'\nActual value: 1500000000000 \nCall log:\n  - Expect \"to_have_value\" with timeout 10000ms\n  - waiting for get_by_role(\"main\").locator(\".ss-uni-row\").first.get_by_role(\"textbox\", name=re.compile(r\"^File size\\b\"))\n    24 \u00d7 locator resolved to <input class=\"fc\" inputmode=\"decimal\" value=\"1500000000000\"/>\n       - unexpected value \"1500000000000\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-each-protocol-adds-its-stream-chromium-https/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-FTP]",
+      "outcome": "fail",
+      "duration": 13.98,
+      "failure_message": "AssertionError: Locator expected to have Value '1500'\nActual value: 1500000000000 \nCall log:\n  - Expect \"to_have_value\" with timeout 10000ms\n  - waiting for get_by_role(\"main\").locator(\".ss-uni-row\").first.get_by_role(\"textbox\", name=re.compile(r\"^File size\\b\"))\n    24 \u00d7 locator resolved to <input class=\"fc\" inputmode=\"decimal\" value=\"1500000000000\"/>\n       - unexpected value \"1500000000000\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-each-protocol-adds-its-stream-chromium-ftp/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-SMTP]",
+      "outcome": "fail",
+      "duration": 13.783,
+      "failure_message": "AssertionError: Locator expected to have Value '1500'\nActual value: 1500000000000 \nCall log:\n  - Expect \"to_have_value\" with timeout 10000ms\n  - waiting for get_by_role(\"main\").locator(\".ss-uni-row\").first.get_by_role(\"textbox\", name=re.compile(r\"^File size\\b\"))\n    24 \u00d7 locator resolved to <input class=\"fc\" inputmode=\"decimal\" value=\"1500000000000\"/>\n       - unexpected value \"1500000000000\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-each-protocol-adds-its-stream-chromium-smtp/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-QUIC]",
+      "outcome": "fail",
+      "duration": 13.858,
+      "failure_message": "AssertionError: Locator expected to have Value '1500'\nActual value: 1500000000000 \nCall log:\n  - Expect \"to_have_value\" with timeout 10000ms\n  - waiting for get_by_role(\"main\").locator(\".ss-uni-row\").first.get_by_role(\"textbox\", name=re.compile(r\"^File size\\b\"))\n    24 \u00d7 locator resolved to <input class=\"fc\" inputmode=\"decimal\" value=\"1500000000000\"/>\n       - unexpected value \"1500000000000\"",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-each-protocol-adds-its-stream-chromium-quic/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_testbed_names_fit_and_differ",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[HTTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[HTTPS]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[FTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[SMTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[QUIC]",
+      "outcome": "pass",
+      "duration": 0.027,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

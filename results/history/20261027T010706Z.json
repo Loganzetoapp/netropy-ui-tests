@@ -1,0 +1,445 @@
+{
+  "run_id": "20261027T010706Z",
+  "run_code": "RUN-214",
+  "timestamp": "2026-10-27T01:07:06Z",
+  "git_sha": "e7c054d",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.212",
+  "target_version": "5.0.14",
+  "duration": 365.753,
+  "tests": [
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_testbed.py::test_t4_create_testbed_adds_card_and_increments_counter[chromium]",
+      "outcome": "pass",
+      "duration": 4.486,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_disabled_until_module_picked[chromium]",
+      "outcome": "pass",
+      "duration": 1.781,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_duplicate_name_is_rejected[chromium]",
+      "outcome": "pass",
+      "duration": 4.729,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 3.439,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_inside_edit_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 6.863,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "pass",
+      "duration": 5.919,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_export_import_roundtrip.py::test_t4_export_then_import_recreates_equivalent_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 8.302,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_import_malformed_file.py::test_t4_import_malformed_json_shows_error_no_broken_card[chromium]",
+      "outcome": "pass",
+      "duration": 1.184,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_unit_conversion.py::test_t5_line_rate_unit_dropdown_converts_value[chromium]",
+      "outcome": "pass",
+      "duration": 5.874,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_zero_clears_on_blur[chromium]",
+      "outcome": "fail",
+      "duration": 34.611,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"tr\").nth(1).locator(\".toggle .track\")",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-zero-clears-on-blur-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_negative_clears_on_blur[chromium]",
+      "outcome": "fail",
+      "duration": 34.297,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"tr\").nth(1).locator(\".toggle .track\")",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-negative-clears-on-blur-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_no_client_side_upper_bound[chromium]",
+      "outcome": "fail",
+      "duration": 34.036,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"tr\").nth(1).locator(\".toggle .track\")",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-no-client-side-upper-bound-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_rejects_non_numeric_keystrokes[chromium]",
+      "outcome": "fail",
+      "duration": 33.773,
+      "failure_message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"tr\").nth(1).locator(\".toggle .track\")",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-rejects-non-numeric-keystrokes-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_network_profile_dropdown.py::test_t5_network_profile_dropdown_default_state[chromium]",
+      "outcome": "pass",
+      "duration": 4.485,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_next_disabled_on_invalid_config.py::test_t5_next_disabled_when_bidirectional_peer_is_none[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port, so 'bidirectional port with no peer' can't be set. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_peer_port_excludes_self.py::test_t5_peer_port_options_exclude_self[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port select (a stream's source/destination hosts replace it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_roster_topology_view_toggle.py::test_t5_roster_and_topology_views_both_render[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Ports step's Roster/Topology view tabs. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_toggle_off_on_retains_config.py::test_t5_toggle_off_then_on_resets_bandwidth[chromium]",
+      "outcome": "pass",
+      "duration": 5.995,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_use_toggle_controls.py::test_t5_use_toggle_adds_and_removes_row_controls[chromium]",
+      "outcome": "pass",
+      "duration": 5.761,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_cards_table_view_sync.py::test_t6_ip_edited_in_cards_view_appears_in_table_view[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 2's Cards/Table views (one host table now). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_ip_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_mac_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_encap_dropdown.py::test_t6_encap_dropdown_options_render[chromium]",
+      "outcome": "pass",
+      "duration": 6.116,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_gateway_destmac_toggle.py::test_t6_gateway_destmac_toggle_preserves_each_value[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Gateway / Dest MAC next-hop toggle (Gateway is now None / Static / ARP). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_default_32_is_one_host[chromium]",
+      "outcome": "pass",
+      "duration": 5.961,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_31_is_two_hosts[chromium]",
+      "outcome": "pass",
+      "duration": 5.218,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_25_allows_126_hosts[chromium]",
+      "outcome": "fail",
+      "duration": 14.202,
+      "failure_message": "AssertionError: Locator expected to contain text '/ 126'\nActual value: Address10.0.1.10/25 \u00b7 static MACIPMask 255.255.255.128StaticDHCPRandom/32/31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16Hosts/ 128MACStaticRandomRoutingOn-linkGatewayNoneStaticARPOn-link: the far end is on the same subnet, no router.TaggingNoneModeNone802.1QQinQMPLS \nCall log:\n  - Expect \"to_contain_text\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^Port \\S+: change the label or its colour Port\\",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-host-count-math-py-test-t6-host-count-25-allows-126-hosts-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_malformed_source_ip_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 6.52,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_out_of_range_octet_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 5.177,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_bad_mac_format_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 5.578,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_defaults_to_one[chromium]",
+      "outcome": "pass",
+      "duration": 6.422,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_changes_range_end_not_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 5.299,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_add_stream_names.py::test_t7_add_stream_names_auto_increment[chromium]",
+      "outcome": "pass",
+      "duration": 5.984,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_delete_streams_to_zero.py::test_t7_deleting_all_streams_disables_apply[chromium]",
+      "outcome": "fail",
+      "duration": 14.734,
+      "failure_message": "AssertionError: Locator expected to have accessible name\nActual value: \u2717 Streams \nCall log:\n  - Expect \"to_have_accessible_name\" with timeout 10000ms\n  - waiting for get_by_role(\"tablist\", name=\"Editor steps\").get_by_role(\"tab\", name=re.compile(r\"^\\S+\\s+Streams\\b\"))\n    24 \u00d7 locator resolved to <button role=\"tab\" type=\"button\" aria-selected=\"true\" class=\"es-stp act bad\">\u2026</button>\n       - unexpected value \"\u2717 Streams\"",
+      "screenshot": "artifacts/tests-t7-streams-test-t7-delete-streams-to-zero-py-test-t7-deleting-all-streams-disables-apply-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_distribute_across_ports.py::test_t7_distribute_across_ports_alternate_vs_sequence[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-stream Interface Port ID and the All Ports / Alternate / Sequence buttons (a stream's source host sets its port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_duplicate_stream.py::test_t7_clone_stream_creates_distinct_named_copy[chromium]",
+      "outcome": "pass",
+      "duration": 7.595,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_apply_to_all.py::test_t7_frame_size_apply_to_all_then_per_row_edit_sticks[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Streams step's frame size \"Apply to all\". Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_below_64_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 5.919,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_above_9216_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 5.478,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_non_numeric_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 6.054,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_jumbo_max_is_accepted[chromium]",
+      "outcome": "pass",
+      "duration": 5.514,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_layer_chip_opens_editor.py::test_t7_protocol_opens_stack_editor[chromium]",
+      "outcome": "pass",
+      "duration": 5.453,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_stream_state_toggle.py::test_t7_stream_disabled_state_persists_across_navigation[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the per-stream enabled/disabled STATE pill. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py::test_t8_inline_pencil_click_becomes_editable[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py::test_t8_edit_all_opens_stream_bandwidth_modal[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_per_port_selector.py::test_t8_per_port_selector_shows_that_ports_own_mix[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Traffic profile donut and its per-port selector (shares are listed per port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_ramp_math_and_disabled_state.py::test_t8_ramp_disabled_by_default[chromium]",
+      "outcome": "pass",
+      "duration": 6.826,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_ramp_math_and_disabled_state.py::test_t8_ramp_math_updates_total_run_time[chromium]",
+      "outcome": "fail",
+      "duration": 14.39,
+      "failure_message": "AssertionError: Locator expected to have Value '40'\nActual value: 60 \nCall log:\n  - Expect \"to_have_value\" with timeout 10000ms\n  - waiting for get_by_role(\"textbox\", name=\"Hold\", exact=True)\n    24 \u00d7 locator resolved to <input value=\"60\" id=\"te-tc-hold\" class=\"te-p-mono\" aria-label=\"Hold\" inputmode=\"decimal\"/>\n       - unexpected value \"60\"",
+      "screenshot": "artifacts/tests-t8-traffic-load-test-t8-ramp-math-and-disabled-state-py-test-t8-ramp-math-updates-total-run-time-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_over_100_warns.py::test_t8_share_over_100_percent_is_clamped[chromium]",
+      "outcome": "pass",
+      "duration": 6.183,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_rebalances.py::test_t8_stream_mix_splits_evenly_on_add[chromium]",
+      "outcome": "pass",
+      "duration": 6.409,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_rebalances.py::test_t8_editing_one_share_rebalances_the_other[chromium]",
+      "outcome": "pass",
+      "duration": 5.506,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_tx_burst_bandwidth_cap.py::test_t8_tx_burst_defaults_to_max_and_rejects_zero[chromium]",
+      "outcome": "pass",
+      "duration": 7.179,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_tx_burst_bandwidth_cap.py::test_t8_bandwidth_cap_not_yet_configurable[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 4's testbed-wide Bandwidth cap field (per-port Bandwidth in step 1 replaces it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_unit_toggle_conversion.py::test_t8_unit_toggle_converts_share_value[chromium]",
+      "outcome": "pass",
+      "duration": 6.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

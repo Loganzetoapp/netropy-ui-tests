@@ -1,0 +1,277 @@
+{
+  "run_id": "20261112T053740Z",
+  "run_code": "RUN-222",
+  "timestamp": "2026-11-12T05:37:40Z",
+  "git_sha": "80f27b1",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.16",
+  "duration": 108.174,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_create_makes_a_session_strike_draft[chromium]",
+      "outcome": "pass",
+      "duration": 5.075,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_two_ports_roles_addresses_duration[chromium]",
+      "outcome": "fail",
+      "duration": 4.281,
+      "failure_message": "AssertionError: assert 'P2 client' == 'P2 client \u25b8 P1 server'\n  \n  - P2 client \u25b8 P1 server\n  + P2 client",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-two-ports-roles-addresses-duration-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_roles_swap[chromium]",
+      "outcome": "pass",
+      "duration": 3.467,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_single_client_port_targets_an_external_server[chromium]",
+      "outcome": "fail",
+      "duration": 3.749,
+      "failure_message": "AssertionError: assert 'P1 client' == 'P1 client \u25b8 external'\n  \n  - P1 client \u25b8 external\n  + P1 client",
+      "screenshot": "artifacts/tests-t0-library-test-t0-session-strike-library-py-test-t0-ss-single-client-port-targets-an-external-server-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_http_options_are_stored[chromium]",
+      "outcome": "pass",
+      "duration": 5.036,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTP]",
+      "outcome": "pass",
+      "duration": 4.865,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_stream_config_replaces_the_stream[chromium]",
+      "outcome": "pass",
+      "duration": 5.331,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_bad_input_fails_before_any_clicking[chromium]",
+      "outcome": "pass",
+      "duration": 3.935,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_until_stopped_and_back[chromium]",
+      "outcome": "pass",
+      "duration": 5.034,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 2.28,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 1.203,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate[chromium]",
+      "outcome": "pass",
+      "duration": 4.745,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "pass",
+      "duration": 5.053,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_add_stream_route[chromium]",
+      "outcome": "pass",
+      "duration": 4.727,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 5.187,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "pass",
+      "duration": 5.034,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "pass",
+      "duration": 1.15,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 4.965,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "pass",
+      "duration": 4.635,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 5.078,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "skip",
+      "duration": 1.316,
+      "failure_message": "Ports in use by someone else: Port 1 by testbed 'TE-02' (admin), Port 2 by testbed 'TE-02' (admin)",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "pass",
+      "duration": 2.149,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTPS]",
+      "outcome": "pass",
+      "duration": 4.965,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-FTP]",
+      "outcome": "pass",
+      "duration": 5.054,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-SMTP]",
+      "outcome": "pass",
+      "duration": 4.948,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-QUIC]",
+      "outcome": "pass",
+      "duration": 4.782,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_testbed_names_fit_and_differ",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[HTTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[HTTPS]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[FTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[SMTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[QUIC]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_parse_direction",
+      "outcome": "pass",
+      "duration": 0.025,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

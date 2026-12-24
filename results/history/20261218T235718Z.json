@@ -1,0 +1,1141 @@
+{
+  "run_id": "20261218T235718Z",
+  "run_code": "RUN-239",
+  "timestamp": "2026-12-18T23:57:18Z",
+  "git_sha": "c6ee323",
+  "git_branch": "shared-pages-library",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.34",
+  "duration": 411.12,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 4.308,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 1.043,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate[chromium]",
+      "outcome": "pass",
+      "duration": 4.866,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "pass",
+      "duration": 5.024,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_add_stream_route[chromium]",
+      "outcome": "pass",
+      "duration": 5.026,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 5.216,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "pass",
+      "duration": 5.223,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "pass",
+      "duration": 0.929,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 5.3,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "pass",
+      "duration": 4.963,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 4.932,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "pass",
+      "duration": 5.89,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "pass",
+      "duration": 1.338,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_create_makes_a_session_strike_draft[chromium]",
+      "outcome": "pass",
+      "duration": 3.776,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_two_ports_roles_addresses_duration[chromium]",
+      "outcome": "pass",
+      "duration": 5.096,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_roles_swap[chromium]",
+      "outcome": "pass",
+      "duration": 2.982,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_single_client_port_targets_an_external_server[chromium]",
+      "outcome": "pass",
+      "duration": 5.27,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_http_options_are_stored[chromium]",
+      "outcome": "pass",
+      "duration": 5.367,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTP]",
+      "outcome": "pass",
+      "duration": 5.724,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_several_streams_in_one_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 5.584,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_evaluation_rule_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 5.407,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_bad_input_fails_before_any_clicking[chromium]",
+      "outcome": "pass",
+      "duration": 4.958,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_until_stopped_and_back[chromium]",
+      "outcome": "pass",
+      "duration": 5.401,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_form_round_trip[chromium]",
+      "outcome": "pass",
+      "duration": 10.569,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_edit_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 10.737,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_preset_creates_a_path[chromium]",
+      "outcome": "pass",
+      "duration": 8.252,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_endpoint_create_and_delete[chromium]",
+      "outcome": "pass",
+      "duration": 15.069,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_concurrent_sessions.py::test_t1_two_concurrent_sessions_both_work[chromium]",
+      "outcome": "pass",
+      "duration": 3.315,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_invalid_password.py::test_t1_invalid_password_shows_error_no_session[chromium]",
+      "outcome": "pass",
+      "duration": 4.052,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_logout.py::test_t1_logout_returns_to_login_and_kills_session[chromium]",
+      "outcome": "pass",
+      "duration": 1.906,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_valid_login.py::test_t1_valid_login_lands_on_dashboard[chromium]",
+      "outcome": "pass",
+      "duration": 1.433,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t2_dashboard/test_t2_dashboard_loads.py::test_t2_dashboard_loads[chromium]",
+      "outcome": "pass",
+      "duration": 0.962,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t2_dashboard/test_t2_licenses_section_shows_gating.py::test_t2_licenses_section_shows_gating[chromium]",
+      "outcome": "pass",
+      "duration": 0.947,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t2_dashboard/test_t2_port_table_has_a_row_per_port.py::test_t2_port_table_has_a_row_per_port[chromium]",
+      "outcome": "pass",
+      "duration": 1.078,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_testbed.py::test_t4_create_testbed_adds_card_and_increments_counter[chromium]",
+      "outcome": "pass",
+      "duration": 2.393,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_disabled_until_module_picked[chromium]",
+      "outcome": "pass",
+      "duration": 1.132,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_duplicate_name_is_rejected[chromium]",
+      "outcome": "pass",
+      "duration": 2.896,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 2.565,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_inside_edit_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 2.653,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "pass",
+      "duration": 3.382,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_export_import_roundtrip.py::test_t4_export_then_import_recreates_equivalent_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 4.646,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_import_malformed_file.py::test_t4_import_malformed_json_shows_error_no_broken_card[chromium]",
+      "outcome": "pass",
+      "duration": 0.932,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_unit_conversion.py::test_t5_line_rate_unit_dropdown_converts_value[chromium]",
+      "outcome": "pass",
+      "duration": 3.476,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_zero_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 12.961,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"0\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-zero-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_negative_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 12.833,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"-5\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-negative-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_above_link_speed_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 13.046,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"15\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-above-link-speed-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_non_numeric_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 13.182,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"abc\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-non-numeric-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_network_profile_dropdown.py::test_t5_network_profile_dropdown_default_state[chromium]",
+      "outcome": "pass",
+      "duration": 2.662,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_next_disabled_on_invalid_config.py::test_t5_next_disabled_when_bidirectional_peer_is_none[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port, so 'bidirectional port with no peer' can't be set. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_peer_port_excludes_self.py::test_t5_peer_port_options_exclude_self[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port select (a stream's source/destination hosts replace it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_roster_topology_view_toggle.py::test_t5_roster_and_topology_views_both_render[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Ports step's Roster/Topology view tabs. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_toggle_off_on_retains_config.py::test_t5_toggle_off_then_on_resets_bandwidth[chromium]",
+      "outcome": "pass",
+      "duration": 4.885,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_use_toggle_controls.py::test_t5_use_toggle_adds_and_removes_row_controls[chromium]",
+      "outcome": "pass",
+      "duration": 2.911,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_cards_table_view_sync.py::test_t6_ip_edited_in_cards_view_appears_in_table_view[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 2's Cards/Table views (one host table now). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_ip_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_mac_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_encap_dropdown.py::test_t6_encap_dropdown_options_render[chromium]",
+      "outcome": "pass",
+      "duration": 4.503,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_gateway_destmac_toggle.py::test_t6_gateway_destmac_toggle_preserves_each_value[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Gateway / Dest MAC next-hop toggle (Gateway is now None / Static / ARP). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_default_32_is_one_host[chromium]",
+      "outcome": "pass",
+      "duration": 4.198,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_31_is_two_hosts[chromium]",
+      "outcome": "pass",
+      "duration": 4.75,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_25_allows_126_hosts[chromium]",
+      "outcome": "fail",
+      "duration": 13.296,
+      "failure_message": "AssertionError: Locator expected to contain text '/ 126'\nActual value: Address10.0.1.10/25 \u00b7 static MACIPMask 255.255.255.128StaticDHCPRandomIPv6/32/31/30/29/28/27/26/25/24/23/22/21/20/19/18/17/16Hosts/ 128MACStaticRandomRoutingOn-linkGatewayNoneStaticARPOn-link: the far end is on the same subnet, no router.TaggingNoneModeNoneC-TagS-TagMPLSC-Tag and S-Tag are VLAN tagging: a C-Tag is one customer tag, an S-Tag adds an outer service tag. MPLS adds a label. \nCall log:\n  - Expect \"to_contain_text\" ",
+      "screenshot": "artifacts/tests-t6-network-config-test-t6-host-count-math-py-test-t6-host-count-25-allows-126-hosts-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_malformed_source_ip_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 4.514,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_out_of_range_octet_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 4.354,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_bad_mac_format_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 4.398,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_defaults_to_one[chromium]",
+      "outcome": "pass",
+      "duration": 4.394,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_changes_range_end_not_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 4.455,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_add_stream_names.py::test_t7_add_stream_names_auto_increment[chromium]",
+      "outcome": "pass",
+      "duration": 4.376,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_delete_streams_to_zero.py::test_t7_deleting_all_streams_disables_apply[chromium]",
+      "outcome": "pass",
+      "duration": 4.352,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_distribute_across_ports.py::test_t7_distribute_across_ports_alternate_vs_sequence[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-stream Interface Port ID and the All Ports / Alternate / Sequence buttons (a stream's source host sets its port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_duplicate_stream.py::test_t7_clone_stream_creates_distinct_named_copy[chromium]",
+      "outcome": "pass",
+      "duration": 4.897,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_apply_to_all.py::test_t7_frame_size_apply_to_all_then_per_row_edit_sticks[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Streams step's frame size \"Apply to all\". Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_below_64_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 4.589,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_above_9216_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 4.242,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_non_numeric_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 4.423,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_jumbo_max_is_accepted[chromium]",
+      "outcome": "pass",
+      "duration": 4.419,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_layer_chip_opens_editor.py::test_t7_protocol_opens_stack_editor[chromium]",
+      "outcome": "pass",
+      "duration": 4.781,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_stream_state_toggle.py::test_t7_stream_disabled_state_persists_across_navigation[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the per-stream enabled/disabled STATE pill. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py::test_t8_inline_pencil_click_becomes_editable[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py::test_t8_edit_all_opens_stream_bandwidth_modal[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the share pencil and the \"Edit all\" Stream Bandwidth modal (shares are always-editable fields). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_per_port_selector.py::test_t8_per_port_selector_shows_that_ports_own_mix[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Traffic profile donut and its per-port selector (shares are listed per port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_ramp_math_and_disabled_state.py::test_t8_ramp_disabled_by_default[chromium]",
+      "outcome": "pass",
+      "duration": 5.046,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_ramp_math_and_disabled_state.py::test_t8_ramp_math_updates_total_run_time[chromium]",
+      "outcome": "pass",
+      "duration": 5.198,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_over_100_warns.py::test_t8_share_over_100_percent_is_clamped[chromium]",
+      "outcome": "pass",
+      "duration": 4.596,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_rebalances.py::test_t8_stream_mix_splits_evenly_on_add[chromium]",
+      "outcome": "pass",
+      "duration": 5.102,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_stream_mix_rebalances.py::test_t8_editing_one_share_rebalances_the_other[chromium]",
+      "outcome": "pass",
+      "duration": 4.854,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_tx_burst_bandwidth_cap.py::test_t8_tx_burst_defaults_to_max_and_rejects_zero[chromium]",
+      "outcome": "pass",
+      "duration": 4.852,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_tx_burst_bandwidth_cap.py::test_t8_bandwidth_cap_not_yet_configurable[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 4's testbed-wide Bandwidth cap field (per-port Bandwidth in step 1 replaces it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_unit_toggle_conversion.py::test_t8_unit_toggle_converts_share_value[chromium]",
+      "outcome": "pass",
+      "duration": 5.975,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t9_network_profiles/test_t9_export_import_roundtrip.py::test_t9_export_then_import_recreates_profile[chromium]",
+      "outcome": "pass",
+      "duration": 7.363,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t9_network_profiles/test_t9_save_profile_from_wizard.py::test_t9_save_profile_from_wizard_appears_everywhere[chromium]",
+      "outcome": "pass",
+      "duration": 5.113,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t9_network_profiles/test_t9_select_profile_populates_fields.py::test_t9_selecting_profile_populates_ports[chromium]",
+      "outcome": "pass",
+      "duration": 8.203,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_a_port_the_unit_lacks_is_reported_not_timed_out",
+      "outcome": "pass",
+      "duration": 0.22,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_parse_direction",
+      "outcome": "pass",
+      "duration": 0.002,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTPS]",
+      "outcome": "pass",
+      "duration": 5.427,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-FTP]",
+      "outcome": "pass",
+      "duration": 5.064,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-SMTP]",
+      "outcome": "pass",
+      "duration": 5.149,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-QUIC]",
+      "outcome": "pass",
+      "duration": 5.222,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_new_impairments_type_their_fields_method_first",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_impairment_refuses_what_the_emulator_refuses",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_frame_changing_impairments_are_known",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_reads_back_as_the_same_spec",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_with_unmodelled_settings_says_which",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_enabled_inbound_link_tightens_the_cap",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_uniform_delay_with_reordering_round_trips",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_loss_tolerance_widens_only_for_small_runs",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_burst_queueing_matches_the_lte_measurement",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_idle_engine_goes_ahead",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_cleans_up_our_own_leftovers",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_never_touches_a_setup_with_traffic",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_skips_an_idle_setup_unless_borrowing_is_on",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_borrows_and_the_lease_puts_it_back",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_lease_leaves_a_changed_engine_alone",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_deletes_our_endpoints_before_their_paths",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_parse",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[-empty]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[UDP-PROTOCOL:FRAME_SIZE]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[UDP:big-PROTOCOL:FRAME_SIZE]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[DNS:512-protocol is one of]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[HTTP:64-74 to 9216]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[UDP:63-64 to 9216]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_custom_streams_reject_with_a_message[TCP:9217-64 to 9216]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_units[10 Gbps-parsed0]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_units[2.5gbps-parsed1]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_units[500 Mbps-parsed2]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_units[ 800 kbps -parsed3]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_units[64Kbps-parsed4]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[10]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[10 Gb]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[fast]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[0 Mbps]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[-1 Gbps]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[10 bps]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_line_rate_rejects_without_a_unit[]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_matrix_testbed_names_fit_and_differ[test_t22_clean_path_matrix]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_matrix_names.py::test_t22_matrix_testbed_names_fit_and_differ[test_t22_delay_10ms_matrix]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_testbed_names_fit_and_differ",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[HTTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[HTTPS]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[FTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[SMTP]",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[QUIC]",
+      "outcome": "pass",
+      "duration": 0.026,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

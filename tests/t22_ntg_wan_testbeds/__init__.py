@@ -1,0 +1,1 @@
+"""NTG testbeds through the WAN emulator: each test builds its own NTG testbed on the bench's NTG ports (settings.WAN_NTG_PORTS) with CreateTestbedPage and runs it through a path on the bench engine (settings.WAN_ENGINE)."""

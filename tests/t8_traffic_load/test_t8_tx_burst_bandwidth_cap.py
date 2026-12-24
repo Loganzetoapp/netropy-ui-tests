@@ -1,115 +1,46 @@
-"""T8 — TX burst and Bandwidth cap fields.
+"""T8 — TX Burst field.
 
-Confirmed by exploration:
-- TX burst (packets) has real `min="1" max="32"` attributes AND, unlike
-  almost every other numeric field tested in this suite (Line Rate,
-  IP/MAC, Frame size), actually enforces its max on blur: typing "100"
-  gets clamped down to "32". Placeholder reads "1 (blank = device
-  default, 32)" — blank means device default.
-- Bandwidth cap (Gbps) is currently disabled entirely, wrapped in a
-  `data-tip="Testbed-wide bandwidth cap is not configurable yet"` — a
-  known not-yet-implemented field, same as the "Connectivity
-  diagnostics" section below it (WORK IN PROGRESS). Not exercised
-  further; just confirmed disabled with its explanatory tooltip rather
-  than silently treated as broken.
+5.0.14 (probe 2026-10-26): "TX Burst in packets, 1 to 32" is a text box
+(maxlength 2) left blank for the device default, shown as placeholder 32,
+with − / + buttons; "+" is disabled at 32. 0 is rejected: the field keeps
+its previous value. 5.0.9's testbed-wide Bandwidth cap (disabled, "not
+configurable yet") is gone; per-port Bandwidth in step 1 caps what each
+port sends.
 """
 import pytest
 from playwright.sync_api import Page, expect
 
-NAME = "T8-TxBurst-DeleteMe"
+from libraries import DashboardPage, TestbedEditorPage
+from tests.removed_features import removed_in_5014
 
-
-def _tile(page: Page, name: str = NAME):
-    return page.locator(".tb-tile").filter(has_text=name)
-
-
-def _delete_if_present(page: Page, name: str = NAME):
-    tile = _tile(page, name)
-    if tile.count() > 0:
-        tile.locator('[data-tip="Delete"] button').click()
-        page.get_by_role("button", name="Delete", exact=True).click()
-        expect(_tile(page, name)).to_have_count(0, timeout=10000)
-
-
-def _cleanup_from_wherever(page: Page, name: str = NAME):
-    if _tile(page, name).count() > 0:
-        _delete_if_present(page, name)
-        return
-    delete_btn = page.get_by_role("button", name="Delete", exact=True)
-    if delete_btn.count() > 0 and delete_btn.first.is_visible():
-        delete_btn.first.click()
-        page.locator("button.btn-danger", has_text="Delete").click()
-        expect(page.get_by_text("Port Status")).to_be_visible(timeout=10000)
-    _delete_if_present(page, name)
-
-
-def _create_and_open_streams(page: Page, name: str = NAME):
-    page.get_by_role("button", name="✚ Create Testbed", exact=True).click()
-    page.get_by_placeholder("e.g. web-perf-01").fill(name)
-    page.get_by_role("button", name="Traffic Engine", exact=True).click()
-    page.get_by_role("button", name="Create draft", exact=True).click()
-    tile = _tile(page, name)
-    expect(tile).to_have_count(1, timeout=10000)
-    tile.get_by_role("button", name="Edit").click()
-    expect(page.get_by_role("heading", name="Ports", exact=False).first).to_be_visible(
-        timeout=15000
-    )
-    row1 = page.locator("tr").nth(1)
-    row2 = page.locator("tr").nth(2)
-    row1.locator(".toggle .track").click()
-    row2.locator(".toggle .track").click()
-    page.get_by_role("button", name="3 Streams", exact=False).click()
-    expect(page.get_by_role("button", name="✚ Add Stream", exact=True)).to_be_visible(
-        timeout=10000
-    )
-
-
-def _add_stream(page: Page):
-    page.get_by_role("button", name="✚ Add Stream", exact=True).click()
-    expect(page.get_by_role("button", name="Add stream", exact=True)).to_be_visible(
-        timeout=10000
-    )
-    page.get_by_role("button", name="Add stream", exact=True).click()
-
-
-def _open_load_profile(page: Page):
-    header = page.get_by_role("button", name="4 Traffic and Load Profile", exact=False)
-    header.click()
-    expect(header).to_have_attribute("aria-expanded", "true")
-    expect(page.locator(".pill", has_text="used")).to_be_visible(timeout=10000)
-
-
-@pytest.fixture
-def clean_up(dashboard: Page):
-    _cleanup_from_wherever(dashboard)
-    yield
-    _cleanup_from_wherever(dashboard)
+NAME = "T8-TxBurst"
 
 
 @pytest.mark.hardware_free
-def test_t8_tx_burst_clamps_to_declared_max(dashboard: Page, clean_up):
+def test_t8_tx_burst_defaults_to_max_and_rejects_zero(dashboard: Page, clean_up):
     page = dashboard
-    _create_and_open_streams(page)
-    _add_stream(page)
-    _open_load_profile(page)
+    ed = DashboardPage(page).open_draft(NAME, ports=(1, 2))
+    ed.add_stream("UDP")
+    burst = ed.tx_burst()
+    expect(burst).to_have_value("")
+    expect(burst).to_have_attribute("placeholder", "32")
+    expect(page.get_by_role("button", name="One packet more")).to_be_disabled()
 
-    tx_burst = page.locator('input[max="32"]')
-    assert tx_burst.get_attribute("min") == "1"
-    expect(tx_burst).to_have_attribute(
-        "placeholder", "1 (blank = device default, 32)"
-    )
-
-    tx_burst.fill("100")
-    tx_burst.press("Tab")
-    expect(tx_burst).to_have_value("32")
+    burst.fill("5")
+    burst.press("Tab")
+    expect(burst).to_have_value("5")
+    burst.fill("0")
+    burst.press("Tab")
+    expect(burst).to_have_value("5")
 
 
+@removed_in_5014("step 4's testbed-wide Bandwidth cap field (per-port Bandwidth in step 1 replaces it)")
 @pytest.mark.hardware_free
 def test_t8_bandwidth_cap_not_yet_configurable(dashboard: Page, clean_up):
     page = dashboard
-    _create_and_open_streams(page)
-    _add_stream(page)
-    _open_load_profile(page)
+    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
+    TestbedEditorPage(page).add_stream("UDP")
+    TestbedEditorPage(page).open_load_profile()
 
     # Scoped via the data-tip wrapper, not get_by_placeholder("line rate")
     # — the Ports roster table's per-port Line Rate inputs share that

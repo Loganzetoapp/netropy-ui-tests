@@ -22,6 +22,27 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
 - Never mark a test both stateful and hardware_free.
 - Never automate "Reset All" on the dashboard.
 
+## Shared library (`libraries/`), decided 2026-10-11
+- New and changed tests are built from `libraries/` (see `libraries/README.md`). Traffic tests
+  use `CreateTestbedPage` (`libraries/create_TE_testbed_page.py`, decided 2026-10-23); see
+  `tests/t10_t12_lifecycle/test_t10_facade_examples.py`. Scenarios that act mid-run use
+  the `traffic_engine` pieces; WAN emulator tests use `wan_bench`. Tests don't contain
+  selectors, except for a one-off assertion specific to that test.
+- Session Strike tests use `CreateSessionStrikeTestbedPage`
+  (`libraries/create_SS_testbed_page.py`) and live in `tests/t23_session_strike/`, with
+  their cases in one `cases.py`.
+- Which ports a test uses comes from `.env` through `libraries/settings.py`
+  (`NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`, `WAN_NTG_PORTS`, `WAN_ENGINE`), not from literals in
+  new tests: lab units differ (.135 has only Ports 1/2).
+- A UI change is fixed in `libraries/`, then verified with `pytest tests/t0_library`
+  (hardware-free self-tests of every library method), then the suite.
+- Don't add a parallel helper: if `libraries/` lacks an action, add it there.
+- Known product bugs are marked with the shared markers in
+  `tests/t10_t12_lifecycle/known_issues.py` (xfail, non-strict).
+- Every traffic run gets a summary sheet: NTG measurements read from the saved
+  run via the Controller API, read-only (`/runs`, `/tests`, never live `/stats`
+  on a stopped test). Tests without the WAN emulator don't record emulator data.
+
 ## Conventions
 - Selectors: role-based, scoped to a row or card first, e.g.
   `page.get_by_role("row", name="Port 4").get_by_role("switch")`.
