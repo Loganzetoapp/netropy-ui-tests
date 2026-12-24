@@ -6,7 +6,7 @@ spans both header rows, then one row of per-column headers.
 """
 import pytest
 
-from libraries.stats_table import parse_stat, stat_column
+from libraries.stats_table import cell_at, parse_stat, stat_column
 
 PORT_TABLE_HEADERS = [
     [("Port ▲ ▼", 1, 2), ("Totals", 3, 1), ("Tx Rate", 4, 1), ("Rx Rate", 4, 1),
@@ -54,3 +54,31 @@ def test_parse_rejects_an_unknown_unit_or_a_blank_cell():
         parse_stat("21.401", "s")
     with pytest.raises(ValueError):
         parse_stat("—", "µs")
+
+
+# The same headers as the page's DOM text gives them: label, then the
+# aria-hidden sort arrows, then the unit, with no spaces in between.
+RAW_SUB_HEADERS = [[(text.replace(" ▲ ▼ ", "▲▼"), c, r) for text, c, r in row]
+                   for row in PORT_TABLE_HEADERS]
+
+
+def test_headers_without_spaces_around_the_arrows():
+    assert RAW_SUB_HEADERS[1][11][0] == "Avg▲▼µs"
+    assert stat_column(RAW_SUB_HEADERS, "Latency", "Avg") == (12, "µs")
+
+
+def test_a_missing_stat_lists_the_groups_columns():
+    with pytest.raises(LookupError, match=r"Latency.*columns: Avg µs, Min µs, Max µs"):
+        stat_column(PORT_TABLE_HEADERS, "Latency", "Mean")
+
+
+def test_cell_at_counts_spanned_columns():
+    cells = [("Port 1", 1), ("904.6K", 1), ("merged", 2), ("21.401", 1)]
+    assert cell_at(cells, 4) == "21.401"
+    assert cell_at(cells, 3) == "merged"
+    with pytest.raises(LookupError, match="5 columns"):
+        cell_at(cells, 5)
+
+
+def test_parse_us_spelled_without_the_micro_sign():
+    assert parse_stat("21.401", "us") == (21.401, 0.001)

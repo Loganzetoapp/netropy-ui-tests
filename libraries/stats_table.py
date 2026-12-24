@@ -15,13 +15,14 @@ from typing import List, Optional, Sequence, Tuple
 # (text, colspan, rowspan) of one header cell, as the page has it.
 Header = Tuple[str, int, int]
 
-_TO_US = {"µs": 1.0, "ms": 1000.0}
+_TO_US = {"µs": 1.0, "us": 1.0, "ms": 1000.0}
 _NUMBER = re.compile(r"\s*([\d,]+)(?:\.(\d+))?\s*")
 
 
 def _clean(text: str) -> str:
-    """A header's text without its sort arrows: "Avg ▲ ▼ µs" -> "Avg µs"."""
-    return re.sub(r"\s+", " ", text.replace("▲", "").replace("▼", "")).strip()
+    """A header's text without its sort arrows, which also separate the
+    label from the unit: "Avg ▲ ▼ µs" and "Avg▲▼µs" -> "Avg µs"."""
+    return re.sub(r"\s+", " ", re.sub("[▲▼]", " ", text)).strip()
 
 
 def _grid(rows: Sequence[Sequence[Header]]) -> List[List[Optional[str]]]:
@@ -49,7 +50,9 @@ def stat_column(rows: Sequence[Sequence[Header]], group: str, stat: str) -> Tupl
         if name == group and words[:1] == [stat]:
             return c, words[-1]
     groups = ", ".join(dict.fromkeys(n for n in top if n))
-    raise LookupError(f"no {stat!r} column under {group!r} in the table (groups: {groups})")
+    columns = ", ".join(sub[c] or "?" for c, name in enumerate(top) if name == group and c < len(sub))
+    raise LookupError(f"no {stat!r} column under {group!r} in the table "
+                      f"(groups: {groups}; {group} columns: {columns or 'none'})")
 
 
 def parse_stat(text: str, unit: str) -> Tuple[float, float]:
@@ -64,3 +67,14 @@ def parse_stat(text: str, unit: str) -> Tuple[float, float]:
     scale = _TO_US[unit]
     value = float(f"{whole}.{decimals}" if decimals else whole) * scale
     return value, 10 ** -len(decimals) * scale
+
+
+def cell_at(cells: Sequence[Tuple[str, int]], col: int) -> str:
+    """The text of the cell covering table column `col` in one body row,
+    given each cell's (text, colspan) in order (header cells included)."""
+    start = 0
+    for text, colspan in cells:
+        if start <= col < start + max(colspan, 1):
+            return text
+        start += max(colspan, 1)
+    raise LookupError(f"no column {col} in a row of {start} columns")

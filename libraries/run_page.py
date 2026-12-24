@@ -1,16 +1,29 @@
 import re
+import time
 
 from playwright.sync_api import Page, expect
 
 from libraries.base_page import BasePage, port_label
 from libraries.errors import SystemBadStateError
-from libraries.stats_table import parse_stat, stat_column
+from libraries.stats_table import cell_at, parse_stat, stat_column
 from libraries.stop_request import check_stop
 
 # Shown on Statistics when the testbed is active but nothing is running.
 # 5.0 can accept Start, look live for a while, then fall back to this with
 # no saved run and no error (seen 4/4 for NTP, 2026-10-01).
 _ARMED_IDLE = re.compile(r"Ports are armed and idle", re.I)
+# A table cell's text as a screen reader reads it: aria-hidden parts (the
+# sort arrows) skipped, the pieces (label, unit) separated by spaces.
+# textContent would run them together ("Avg▲▼µs").
+_READ_TEXT = """el => {
+    const parts = [];
+    const walk = n => n.childNodes.forEach(c => {
+        if (c.nodeType === Node.TEXT_NODE) parts.push(c.textContent);
+        else if (c.nodeType === Node.ELEMENT_NODE && c.getAttribute("aria-hidden") !== "true") walk(c);
+    });
+    walk(el);
+    return parts.join(" ").replace(/\\s+/g, " ").trim();
+}"""
 # A saved run's Result when the testbed has no pass/fail rules. Up to 5.0.16
 # such a run read "pass" (a loss-based default); 5.0.34 shows "No rules" and
 # the Controller saves verdict null. The NTG hasn't judged the run, so it
@@ -155,13 +168,18 @@ class RunPage(BasePage):
         header_rows = table.get_by_role("row").filter(has=self.page.get_by_role("columnheader"))
         expect(header_rows.first).to_be_visible(timeout=20_000)
         headers = [row.get_by_role("columnheader").evaluate_all(
-                       "hs => hs.map(h => [h.textContent, h.colSpan, h.rowSpan])")
+                       f"hs => hs.map(h => [({_READ_TEXT})(h), h.colSpan, h.rowSpan])")
                    for row in header_rows.all()]
         col, unit = stat_column(headers, "Latency", "Avg")
-        cell = table.get_by_role("row", name=re.compile(rf"^{re.escape(port_label(port))} ")).get_by_role(
-            "cell").nth(col)
-        expect(cell).to_have_text(re.compile(r"\d"), timeout=20_000)
-        return parse_stat(cell.inner_text(), unit)
+        row = table.get_by_role("row", name=re.compile(rf"^{re.escape(port_label(port))} "))
+        expect(row).to_be_visible(timeout=20_000)
+        # The row can show "—" for a moment while the saved run loads.
+        deadline = time.monotonic() + 20
+        while True:
+            text = cell_at(row.evaluate(f"r => Array.from(r.cells, c => [({_READ_TEXT})(c), c.colSpan])"), col)
+            if re.search(r"\d", text) or time.monotonic() > deadline:
+                return parse_stat(text, unit)
+            self.page.wait_for_timeout(250)
 
     def rows(self):
         return self.page.get_by_role("row").filter(has_text=re.compile(r"^\s*#\d+"))
