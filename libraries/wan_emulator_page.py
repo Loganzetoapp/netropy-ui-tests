@@ -74,16 +74,25 @@ class WanEmulatorPage(BasePage):
         page.get_by_role("button", name="Sign in").click()
         expect(page.get_by_text("Topology")).to_be_visible(timeout=20_000)
 
+    def _license_notice(self):
+        return self.page.get_by_role("heading", name="Netropy License Installation")
+
+    def license_notice_shown(self) -> bool:
+        """Whether this page load opened with the "Netropy License
+        Installation" notice. Waits until the notice or the engine tab is
+        visible, then answers. Never clicks."""
+        notice = self._license_notice()
+        tab = self.page.get_by_role("tab", name=self.ENGINE)
+        expect(notice.or_(tab).first).to_be_visible(timeout=20_000)
+        return notice.is_visible()
+
     def dismiss_license_notice(self) -> None:
         """A unit on a temporary license opens every page load with a
         "Netropy License Installation" notice over the engine (seen on .136,
         2026-11-11). Close it; never its "Apply Key"."""
-        notice = self.page.get_by_role("heading", name="Netropy License Installation")
-        tab = self.page.get_by_role("tab", name=self.ENGINE)
-        expect(notice.or_(tab).first).to_be_visible(timeout=20_000)
-        if notice.is_visible():
+        if self.license_notice_shown():
             self.page.get_by_role("button", name="Close", exact=True).click()
-            expect(notice).to_be_hidden()
+            expect(self._license_notice()).to_be_hidden()
 
     def open_engine(self, engine: str = None) -> None:
         """Select an engine tab and land on its Topology view."""

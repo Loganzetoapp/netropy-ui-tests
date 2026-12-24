@@ -247,14 +247,26 @@ def wan_page(browser) -> Page:
     """A logged-in page on the WAN emulator chained between NTG Port 3 and
     Port 4 (libraries/wan_emulator_page.py). Its own browser context, so it
     never shares state with the NTG `page`. Skips when WAN_EMULATOR_URL is
-    unset."""
+    unset, and from WAN_LICENSE_EXPIRES on while the emulator still shows its
+    License Installation notice (libraries/wan_license.py)."""
+    import datetime
+
     from libraries.wan_emulator_page import WanEmulatorPage
+    from libraries.wan_license import skip_reason
 
     if not _settings.WAN_URL:
         pytest.skip("WAN_EMULATOR_URL not set in .env")
     context = browser.new_context(base_url=_settings.WAN_URL)
     pg = context.new_page()
-    WanEmulatorPage(pg).login()
+    emulator = WanEmulatorPage(pg)
+    emulator.login()
+    expires, today = _settings.WAN_LICENSE_EXPIRES, datetime.date.today()
+    if expires is not None and today >= expires:
+        pg.goto("/")
+        reason = skip_reason(expires, today, emulator.license_notice_shown())
+        if reason:
+            context.close()
+            pytest.skip(reason)
     yield pg
     context.close()
 
