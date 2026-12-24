@@ -32,6 +32,7 @@ if __package__ in (None, ""):  # run as `python scripts/<name>.py`: make the rep
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from libraries import paths
+from scripts.history import SCHEMA_VERSION
 from webapp.trace_summary import redact_call_log
 
 # File locking for _next_run_code's counter file — the two platform APIs
@@ -289,6 +290,7 @@ def build_summary(
     run_code = _next_run_code(history_dir)
 
     summary = {
+        "schema_version": SCHEMA_VERSION,
         "run_id": run_id,
         "run_code": run_code,
         "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

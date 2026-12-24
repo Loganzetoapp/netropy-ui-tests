@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import html
-import json
 import re
 import statistics
 import sys
@@ -29,6 +28,7 @@ if __package__ in (None, ""):  # run as `python scripts/<name>.py`: make the rep
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from libraries import paths
+from scripts import history
 
 ROOT = paths.ROOT
 DEFAULT_HISTORY_DIR = paths.HISTORY_DIR
@@ -46,21 +46,8 @@ FLAKY_DISPLAY_CAP = 25
 
 def load_all_runs(history_dir: Path) -> list[dict]:
     """Every valid run summary in history_dir, sorted oldest -> newest. A
-    malformed file is skipped with a warning, never fatal — one bad JSON
-    file (partial write, manual edit gone wrong) shouldn't take the whole
-    dashboard down."""
-    runs = []
-    for path in sorted(history_dir.glob("*.json")):
-        try:
-            data = json.loads(path.read_text())
-        except (json.JSONDecodeError, OSError) as exc:
-            print(f"build_report: WARNING skipping unreadable {path}: {exc}", file=sys.stderr)
-            continue
-        if not isinstance(data, dict) or "tests" not in data or "run_id" not in data:
-            print(f"build_report: WARNING skipping malformed {path}", file=sys.stderr)
-            continue
-        data.setdefault("_source", path.name)
-        runs.append(data)
+    malformed file is skipped with a warning, never fatal (history.load_runs)."""
+    runs = history.load_runs(history_dir)
     runs.sort(key=lambda r: (r.get("timestamp") or "", r.get("run_id") or ""))
     return runs
 

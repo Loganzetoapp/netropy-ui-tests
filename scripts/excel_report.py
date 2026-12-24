@@ -62,6 +62,7 @@ if __package__ in (None, ""):  # run as `python scripts/<name>.py`: make the rep
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from libraries import paths
+from scripts import history
 from scripts import report_text as rt
 
 ROOT = paths.ROOT
@@ -113,13 +114,12 @@ _COL = {name: i for i, (name, _) in enumerate(COLUMNS)}
 
 # --- loading ------------------------------------------------------------
 def sessions(run_id: Optional[str], every: bool) -> List[dict]:
-    files = sorted(HISTORY_DIR.glob("*.json"))
     if run_id:
         path = HISTORY_DIR / f"{run_id}.json"
         if not path.exists():
             sys.exit(f"No session {run_id!r} in {HISTORY_DIR}")
         return [json.loads(path.read_text())]
-    loaded = [json.loads(f.read_text()) for f in files]
+    loaded = history.load_runs(HISTORY_DIR)
     with_traffic = [s for s in loaded if any(_is_traffic(t) for t in s.get("tests", []))]
     if not with_traffic:
         sys.exit(f"No session in {HISTORY_DIR} has traffic tests")
