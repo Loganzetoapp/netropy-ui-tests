@@ -7,8 +7,8 @@ fixtures, and connectivity all work.
 import pytest
 from playwright.sync_api import Page, expect
 
-from ntg_api import NtgApi
 from libraries import DashboardPage, settings
+from ntg_api import NtgApi
 
 
 @pytest.mark.smoke

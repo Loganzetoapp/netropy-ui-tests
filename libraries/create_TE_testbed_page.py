@@ -71,7 +71,7 @@ class CreateTestbedPage(TestbedFacade):
         "<from>-><to>", e.g. "1->2": only Port 1 sends, to Port 2."""
         self.editor.open_step(3)
         index = self.editor.stream_rows().count()  # rows added by an earlier call stay put
-        for i, stream in enumerate(streams or (), start=1):
+        for stream in streams or ():
             if isinstance(stream, str):
                 stream = {"protocol": stream}
             direction = stream.get("direction", "bidirectional")

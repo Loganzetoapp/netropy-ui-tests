@@ -47,8 +47,7 @@ Runs are recorded on the summary sheet (traffic_engine fixture).
 """
 import pytest
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
-from libraries import settings
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS

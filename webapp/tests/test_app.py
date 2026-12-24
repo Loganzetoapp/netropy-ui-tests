@@ -60,7 +60,6 @@ def test_unknown_nodeid_returns_404():
 
 
 def test_headed_flag_defaults_false_and_passes_through(monkeypatch):
-    import webapp.runner as runner_module
 
     captured = {}
 

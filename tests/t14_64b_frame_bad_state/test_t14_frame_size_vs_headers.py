@@ -34,8 +34,7 @@ Stateful: generates real traffic.
 import pytest
 from playwright.sync_api import Page
 
-from libraries import PortSpec, StreamSpec, TestbedSpec, UnitHealth
-from libraries import settings
+from libraries import PortSpec, StreamSpec, TestbedSpec, UnitHealth, settings
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS

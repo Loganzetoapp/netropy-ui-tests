@@ -27,8 +27,7 @@ import re
 
 import pytest
 
-from libraries import CreateTestbedPage, LoginPage, PortSpec, TestbedSpec
-from libraries import settings
+from libraries import CreateTestbedPage, LoginPage, PortSpec, TestbedSpec, settings
 from libraries.wan_bench import MIN_LATENCY_SLACK_MS, latency_tolerance_ms
 from libraries.wan_emulator_page import WanEmulatorPage
 from libraries.wan_preflight import WanPreflight

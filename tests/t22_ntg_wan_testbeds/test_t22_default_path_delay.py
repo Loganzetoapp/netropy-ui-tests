@@ -20,8 +20,7 @@ Stateful: one 100 s run through the emulator's bench engine (settings.WAN_ENGINE
 import pytest
 from playwright.sync_api import Page
 
-from libraries import CreateTestbedPage, LoginPage, PortSpec, TestbedSpec
-from libraries import settings
+from libraries import CreateTestbedPage, LoginPage, PortSpec, TestbedSpec, settings
 from libraries.wan_emulator_page import WanEmulatorPage
 from libraries.wan_path_spec import Impairment, WanPathSpec
 from libraries.wan_preflight import WanPreflight

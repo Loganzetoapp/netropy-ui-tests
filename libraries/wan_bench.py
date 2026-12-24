@@ -33,13 +33,13 @@ from statistics import median
 from typing import Callable, Dict, List, Optional, Tuple
 
 from libraries import settings
+from libraries.rules_form import enabled_rule
+from libraries.run_page import ACCEPTED_VERDICTS
 from libraries.traffic_engine import RunResult, TrafficEngine
 from libraries.wan_emulator_page import WanEmulatorPage
 from libraries.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
 from libraries.wan_preflight import WanPreflight
 from run_metrics import SEQUENCE_KEY
-from libraries.run_page import ACCEPTED_VERDICTS
-from libraries.rules_form import enabled_rule
 
 # Tolerances from docs/wan-integration-plan.md §7.3 (still to be confirmed
 # by Travis): latency ±5 % or ±0.5 ms, whichever is larger.

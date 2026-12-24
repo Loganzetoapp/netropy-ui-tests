@@ -2,7 +2,6 @@
 (batch_id tagging, trace-file lookup). Run with:
     pytest --confcutdir=webapp webapp/tests/test_collect_run_extensions.py -v
 """
-import os
 from pathlib import Path
 
 from scripts.collect_run import _next_run_code, _trace_for, build_summary

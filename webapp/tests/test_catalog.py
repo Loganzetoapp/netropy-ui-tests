@@ -7,7 +7,7 @@ results/history entry for these unit tests too.)
 """
 from pathlib import Path
 
-from webapp.catalog import discover_groups, _group_label, _is_combined_suite_file
+from webapp.catalog import _group_label, _is_combined_suite_file, discover_groups
 
 
 def _write(path: Path, content: str) -> None:
