@@ -369,6 +369,43 @@ def wait_for_testbeds_loaded(page: Page) -> None:
     DashboardPage(page).wait_loaded()
 
 
+# --- the safety marker rule (CLAUDE.md "Markers", scripts/safety_markers.py) ---
+_deselected_stateful = []
+_selected_count = []
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    """Every test is exactly one of hardware_free / stateful. Checked on
+    everything collected, before -m deselects anything, so a test missing
+    its marker can't slip past a run that wouldn't have selected it."""
+    from scripts.safety_markers import problems
+
+    found = problems((item.nodeid, {m.name for m in item.iter_markers()}) for item in items)
+    if found:
+        raise pytest.UsageError("\n".join(found))
+
+
+def pytest_deselected(items):
+    _deselected_stateful.extend(item for item in items if item.get_closest_marker("stateful"))
+
+
+def pytest_collection_finish(session):
+    _selected_count[:] = [len(session.items)]
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    """A plain `pytest <a traffic test>` selects nothing under the default
+    -m: say why and how to run it, instead of a bare "0 selected"."""
+    from scripts.safety_markers import default_marker_hint
+
+    hint = default_marker_hint(config.getoption("markexpr") or "",
+                               selected=(_selected_count or [0])[0],
+                               deselected_stateful=len(_deselected_stateful))
+    if hint:
+        terminalreporter.write_line(hint, yellow=True, bold=True)
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_runtest_setup(item):
     """Stop pressed on the web dashboard (libraries/stop_request.py): start no

@@ -314,19 +314,16 @@ tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_h
 tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[QUIC]
 tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_every_protocol_has_a_case[SMTP]
 tests/t23_session_strike/test_t23_ss_case_names.py::test_t23_ss_testbed_names_fit_and_differ
-tests/t23_session_strike/test_t23_ss_case_names.py::testbed_name
 tests/t23_session_strike/test_t23_ss_single_port.py::test_t23_ss_single_port_client_to_external_server[chromium-FTP]
 tests/t23_session_strike/test_t23_ss_single_port.py::test_t23_ss_single_port_client_to_external_server[chromium-HTTPS]
 tests/t23_session_strike/test_t23_ss_single_port.py::test_t23_ss_single_port_client_to_external_server[chromium-HTTP]
 tests/t23_session_strike/test_t23_ss_single_port.py::test_t23_ss_single_port_client_to_external_server[chromium-QUIC]
 tests/t23_session_strike/test_t23_ss_single_port.py::test_t23_ss_single_port_client_to_external_server[chromium-SMTP]
-tests/t23_session_strike/test_t23_ss_single_port.py::testbed_name
 tests/t23_session_strike/test_t23_ss_two_port.py::test_t23_ss_two_port_client_to_server[chromium-FTP]
 tests/t23_session_strike/test_t23_ss_two_port.py::test_t23_ss_two_port_client_to_server[chromium-HTTPS]
 tests/t23_session_strike/test_t23_ss_two_port.py::test_t23_ss_two_port_client_to_server[chromium-HTTP]
 tests/t23_session_strike/test_t23_ss_two_port.py::test_t23_ss_two_port_client_to_server[chromium-QUIC]
 tests/t23_session_strike/test_t23_ss_two_port.py::test_t23_ss_two_port_client_to_server[chromium-SMTP]
-tests/t23_session_strike/test_t23_ss_two_port.py::testbed_name
 tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[chromium-FTP-clean]
 tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[chromium-FTP-delay-10ms]
 tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[chromium-HTTP-clean]
@@ -337,7 +334,6 @@ tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[ch
 tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[chromium-QUIC-delay-10ms]
 tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[chromium-SMTP-clean]
 tests/t23_session_strike/test_t23_ss_wan.py::test_t23_ss_two_port_through_wan[chromium-SMTP-delay-10ms]
-tests/t23_session_strike/test_t23_ss_wan.py::testbed_name
 tests/t2_dashboard/test_t2_dashboard_loads.py::test_t2_dashboard_loads[chromium]
 tests/t2_dashboard/test_t2_licenses_section_shows_gating.py::test_t2_licenses_section_shows_gating[chromium]
 tests/t2_dashboard/test_t2_port_table_has_a_row_per_port.py::test_t2_port_table_has_a_row_per_port[chromium]

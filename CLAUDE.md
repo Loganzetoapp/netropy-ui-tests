@@ -20,6 +20,8 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
 - `smoke`: subset of hardware_free, the 2-minute sanity set.
 - `quarantine`: known flaky, excluded by default in pytest.ini.
 - Never mark a test both stateful and hardware_free.
+- A bare `pytest` runs only `hardware_free` tests (pytest.ini's default `-m`); a test with
+  neither marker, or both, stops collection with a usage error (conftest.py).
 - Never automate "Reset All" on the dashboard.
 
 ## Shared library (`libraries/`), decided 2026-10-11

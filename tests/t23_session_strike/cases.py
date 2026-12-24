@@ -67,6 +67,11 @@ def testbed_name(prefix: str, protocol: str) -> str:
     return f"{prefix}-{protocol}"
 
 
+# Its name starts with "test", so pytest would collect it as a test in every
+# module that imports it (four fake tests with no safety marker).
+testbed_name.__test__ = False
+
+
 def build(ss: CreateSessionStrikeTestbedPage, name: str, port_role: dict, networks: dict,
           protocol: str, options: dict, duration: int = TEST_DURATION) -> None:
     """Create `name` and configure it up to, not including, Start."""
