@@ -31,8 +31,8 @@ Context relevant to reading any failure here: activation itself is known
 to be intermittently unreliable via a **separate, already-root-caused**
 bug — testbed names over 15 characters permanently 502 on activate (see
 netropy-ui-findings.md, "Testbed activation 502s permanently"). This test
-guards against that with assert_activatable_name() same as every other
-activating test, and the testbed here is created and Applied exactly
+guards against that like every other activating test (DashboardPage.create_testbed
+refuses a longer name), and the testbed here is created and Applied exactly
 once — every Start/Stop cycle after that reuses the *same* already-active
 testbed, it never re-activates. So a failure partway through this test is
 NOT that old 502-on-activate bug resurfacing (this test never calls
@@ -60,7 +60,7 @@ NTG 5.0 rewrite (2026-09-30): there's no Apply step any more. The
 testbed is built and Saved once, then every cycle uses the dashboard
 tile's Start. Cycle 1's Start shows the "Testbed is Inactive" popup
 (Continue activates + starts); cycles 2 and 3 start the already-active,
-synced testbed directly with no popup — start_testbed() handles both. So
+synced testbed directly with no popup — TestbedEditorPage.start() handles both. So
 activation still happens exactly once, as before.
 """
 import re

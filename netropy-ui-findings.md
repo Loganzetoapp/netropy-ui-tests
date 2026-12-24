@@ -471,7 +471,7 @@ Two things worth fixing on the product side:
 
 Status: **root cause confirmed and fixed test-side** (every test that
 activates a testbed now asserts its name is ≤15 characters before trying —
-see `conftest.assert_activatable_name`). Both product-side issues above are
+see `DashboardPage.create_testbed` and `settings.MAX_TESTBED_NAME_LEN`). Both product-side issues above are
 still open, pending Travis.
 
 ### VXLAN: activation succeeds but Start intermittently never begins traffic

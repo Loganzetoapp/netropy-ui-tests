@@ -9,17 +9,22 @@ Then fill in real values in `.env` (created for you from `.env.example`)
 and run `pytest -m smoke --headed` to confirm it works.
 
 `make setup` just automates: creating a `.venv`, `pip install -r
-requirements.txt`, `playwright install chromium` (on Linux, also the
-OS-level libraries headless Chromium needs via `apt` — may prompt for
-your sudo password), and copying `.env.example` to `.env` if you don't
-have one yet — safe to re-run any time (e.g. after `pip install`-ing a
-new dependency).
+requirements.txt -r requirements-dev.txt -c constraints.txt` (the suite's
+packages and the dev tools, at the pinned versions), `playwright install
+chromium` (on Linux, also the OS-level libraries headless Chromium needs
+via `apt` — may prompt for your sudo password), and copying `.env.example`
+to `.env` if you don't have one yet — safe to re-run any time (e.g. after
+pulling a change that adds or re-pins a package).
+
+Step by step, with the Excel report, the T22 WAN matrix and
+troubleshooting: `docs/run-guide.txt`.
 
 ## Running
 - pytest -m hardware_free      # safe anytime
 - pytest -m smoke              # quick sanity
 - pytest -m stateful           # generates traffic — coordinate first
 - add --headed to watch
+- make check                   # before each push: lint, unit suites, test-ID guard (no lab box)
 
 See netropy-ui-test-plan.md for the full plan and CLAUDE.md for conventions.
 

@@ -2,15 +2,17 @@ NETROPY UI TESTS - SETUP AND RUN INSTRUCTIONS
 ==============================================
 
 These steps take you from a fresh Mac or Linux machine to running the
-10 Gbps UDP test (TE-UDP10G-34): Ports 3 and 4, 10 Gbps line rate, one UDP
-stream, 1500-byte frames, 10 seconds.
+10 Gbps UDP test (TE-UDP10G-34): the two NTG ports in NTG_TRAFFIC_PORTS,
+10 Gbps line rate, one UDP stream, 1500-byte frames, 10 seconds.
 
 
 1. BEFORE YOU START
 -------------------
-- A Mac or Linux machine on the lab network that can reach the box at
-  http://192.168.173.212
-- Python 3.9 or newer. Check with:   python3 --version
+- A Mac or Linux machine on the lab network that can reach the boxes
+  (our bench: NTG http://192.168.173.135, WAN emulator
+  http://192.168.173.136)
+- Python 3.9 (the package versions in constraints.txt are pinned for 3.9).
+  Check with:   python3 --version
 - A copy of the netropy-ui-tests project folder.
 - A Netropy username and password (ask a teammate if you don't have one).
 
@@ -21,17 +23,25 @@ stream, 1500-byte frames, 10 seconds.
     make setup
 
 This creates a virtual environment (.venv), upgrades pip, installs the
-Python packages in requirements.txt, downloads the Chromium browser that
-Playwright uses, and copies .env.example to .env. It is safe to re-run.
+Python packages in requirements.txt and the developer tools in
+requirements-dev.txt (at the versions pinned in constraints.txt),
+downloads the Chromium browser that Playwright uses, and copies
+.env.example to .env. It is safe to re-run: do so after pulling changes
+that add or re-pin a package.
 
 
 3. FILL IN .env
 ---------------
 Open the .env file in the project folder and set:
 
-    NETROPY_URL=http://192.168.173.212
+    NETROPY_URL=http://192.168.173.135
     NETROPY_USER=<your username>
     NETROPY_PASS=<your password>
+
+- Ports: set NTG_TRAFFIC_PORTS (and NTG_DRAFT_PORTS, NTG_SS_PORTS,
+  WAN_NTG_PORTS) to the ports cabled on your box. .135 has only Ports 1
+  and 2, so there:  NTG_TRAFFIC_PORTS=1,2  (the default is 3,4).
+  .env.example explains each one.
 
 - WAN emulator: fill in the WAN_EMULATOR_* lines only if you will run the
   WAN tests (t15 and later). Otherwise put a # in front of
@@ -59,7 +69,8 @@ If all tests pass, the login works. Add --headed to watch the browser.
 6. RUN THE 10 GBPS UDP TEST
 ---------------------------
 This test sends real traffic on the shared box. First make sure nobody
-else is using Ports 3 and 4, then run:
+else is using the two ports in NTG_TRAFFIC_PORTS (Ports 1 and 2 on .135),
+then run:
 
     pytest -m stateful -k TE-UDP10G-34
 
@@ -68,7 +79,8 @@ else is using Ports 3 and 4, then run:
   NTG verdict is pass.
 - It skips rather than take ports someone else holds, and it deletes its
   testbed afterwards.
-- On 2026-10-23 it ran at about 9.84 Gbps per port with 0% loss.
+- On 2026-10-23 (on the .212 box, Ports 3 and 4) it ran at about
+  9.84 Gbps per port with 0% loss.
 
 The test is defined in:
     tests/t10_t12_lifecycle/test_t10_facade_examples.py
@@ -174,7 +186,7 @@ impairment (no delay, no loss). Every run:
 Line rate (Gbps, Mbps or Kbps): set once for both T22 matrix files (this
 section and section 10) in tests/t22_ntg_wan_testbeds/matrix.py:
 
-    LINE_RATE = os.environ.get("T22_LINE_RATE") or "10 Gbps"
+    LINE_RATE = os.environ.get("T22_LINE_RATE") or "1 Gbps"
 
 Write a number and its unit: "10 Gbps", "2.5 Gbps", "500 Mbps", "800 Kbps".
 The test sets that rate on both ports and the pre-run check makes sure the
@@ -439,19 +451,20 @@ IF SOMETHING GOES WRONG
 "KeyError: 'NETROPY_URL'" (or NETROPY_USER / NETROPY_PASS)
     .env is missing or a value is blank. Go back to step 3.
 
+"No module named ruff" (from make check)
+    The dev tools came in after your .venv was made. Re-run "make setup".
+
 Login fails in the smoke tests
     The username or password in .env is wrong, or the box isn't reachable
     from your network.
 
 
+MORE EXAMPLES (10 MS DELAY, THEN EMAIL THE REPORT)
+--------------------------------------------------
+Three single-stream tests, each in its own testbed:
 
+    pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-1host or HTTP-1500B-1host or TCP-1500B-1host" --headed; python scripts/excel_report.py --email
 
-to run stream in dual test
-pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "UDP-1500B-1host or HTTP-1500B-1host or TCP-1500B-1host" --headed; python scripts/excel_report.py --email
+Two streams in one testbed:
 
-to run multiple stream one test
-T22_STREAMS="UDP:1500,TCP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "custom and 1host" --headed; python scripts/excel_report.py --email
-
-
-
-    
+    T22_STREAMS="UDP:1500,TCP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py -m stateful -k "custom and 1host" --headed; python scripts/excel_report.py --email

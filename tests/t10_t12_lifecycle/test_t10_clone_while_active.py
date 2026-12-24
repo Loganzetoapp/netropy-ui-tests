@@ -120,7 +120,7 @@ constraint as the rest of this exploratory batch.
 
 Testbed name kept to 10 characters (`T10-CloneX`), shorter than every
 sibling in this file: the product's own default clone name is
-"<name>-copy", and this suite's `assert_activatable_name` 15-char ceiling
+"<name>-copy", and this suite's 15-char ceiling (`settings.MAX_TESTBED_NAME_LEN`)
 (see project bugs memory, 2026-09-09 — the appliance 502s on activate for
 anything longer) has to leave room for that suffix too, so the *clone's*
 name stays activatable if this test — or a human afterward — ever needed

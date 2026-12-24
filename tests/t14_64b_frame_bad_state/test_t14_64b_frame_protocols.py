@@ -17,7 +17,7 @@ stream, 64-byte frames, 2/15/2 s ramp:
   3. checks the unit is still healthy afterwards.
 
 "Healthy" is read from the UI only (this suite never calls the API; see
-conftest.assert_unit_healthy): the top bar must say "online" with no
+UnitHealth.assert_healthy in libraries/unit_health.py): the top bar must say "online" with no
 "offline" / "controller offline" / "RECOVERY" indicator, no testbed may be
 "disconnected", and the run must actually be saved (a run that ends with
 no saved record is the engineer's "stats lost" case). An unhealthy unit

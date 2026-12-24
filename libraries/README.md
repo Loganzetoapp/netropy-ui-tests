@@ -4,6 +4,20 @@ Every selector for the NTG and the WAN emulator lives here. When the UI
 changes, fix it here once, run `pytest tests/t0_library` to confirm, and
 every test picks it up.
 
+## Three ways to build a testbed
+
+All three run on one engine (`TrafficEngine` in `traffic_engine.py`, over the same page
+objects), so a run is checked, recorded on the summary sheet and cleaned up the same way
+whichever you pick.
+
+| Entry point | Use it when | Example |
+|---|---|---|
+| `CreateTestbedPage` (`create_TE_testbed_page.py`) | The default for a new traffic test: build the testbed step by step, then run it. | `tests/t10_t12_lifecycle/test_t10_facade_examples.py` |
+| The `traffic_engine` fixture with a `TestbedSpec` | The test acts while the run is live (stop, edit, clone, reserve), or the whole testbed fits in one spec. | `tests/t10_t12_lifecycle/test_t10_stop_mid_run.py` |
+| The `wan_bench` fixture | The traffic goes through the WAN emulator and the test checks what the emulator did (delay, loss, bandwidth). | `tests/t15_wan_emulator/test_t15_delay_only.py` |
+
+Session Strike testbeds have their own facade (`CreateSessionStrikeTestbedPage`, below).
+
 ## Add a traffic test (the usual case)
 
 Use `CreateTestbedPage` (decided 2026-10-23):
