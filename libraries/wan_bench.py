@@ -39,6 +39,7 @@ from libraries.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
 from libraries.wan_preflight import WanPreflight
 from run_metrics import SEQUENCE_KEY
 from libraries.run_page import ACCEPTED_VERDICTS
+from libraries.rules_form import enabled_rule
 
 # Tolerances from docs/wan-integration-plan.md §7.3 (still to be confirmed
 # by Travis): latency ±5 % or ±0.5 ms, whichever is larger.
@@ -777,10 +778,10 @@ class WanBench:
                            measured=run.result.ntg.get("end-reason"))
 
     def check_verdict(self, run: WanRun, testbed: str, max_loss_pct: float) -> None:
-        """The NTG's own pass/fail rule on a saved run: set Max loss through
-        the run's "Edit pass criteria" popover, then the verdict must follow
-        the run's measured loss, on screen and in the Controller, which
-        must also have stored the threshold as typed."""
+        """The NTG's own pass/fail rule on a saved run: judge it by frame
+        loss alone (the run's "Rules of run N" dialog), then the verdict must
+        follow the run's measured loss, on screen and in the Controller,
+        which must also have stored the rule as set (whole test, %)."""
         from ntg_api import NtgApi
 
         measured = run.result.ntg["summary"]["loss-pct"]
@@ -795,13 +796,14 @@ class WanBench:
         self.engine.runs.set_pass_criteria(number, max_loss_pct=max_loss_pct)
         shown = self.engine.runs.verdict_once(self.engine.runs.run_row(number), expected)
 
-        api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
+        saved = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS).run(testbed, run_id)
+        rule = enabled_rule(saved.get("criteria"), "frame-loss", scope="test", unit="percent")
         name = f"{run.label}: max loss {max_loss_pct:g} % on a {measured:.3f} % run"
-        self.metrics.check(f"{name}, Controller stores the threshold", expected=max_loss_pct,
-                           measured=api.run_criteria(testbed, run_id).get("max-loss-pct"), unit="%")
+        self.metrics.check(f"{name}, Controller stores the rule", expected=max_loss_pct,
+                           measured=rule and rule.get("value"), unit="%")
         self.metrics.check(f"{name}, verdict on screen", expected=expected, measured=shown)
         self.metrics.check(f"{name}, verdict in the Controller", expected=expected,
-                           measured=api.run(testbed, run_id).get("verdict"))
+                           measured=saved.get("verdict"))
 
     def assert_ok(self) -> None:
         """Every run passed (NTG verdict + traffic flowed) and every

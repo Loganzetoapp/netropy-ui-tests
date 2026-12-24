@@ -5,6 +5,7 @@ from playwright.sync_api import Page, expect
 
 from libraries.base_page import BasePage, port_label
 from libraries.errors import SystemBadStateError
+from libraries.rules_form import RulesForm
 from libraries.stats_table import cell_at, parse_stat, stat_column
 from libraries.stop_request import check_stop
 
@@ -110,39 +111,30 @@ class RunPage(BasePage):
         return self.verdict(row)
 
     # --- pass criteria ------------------------------------------------
-    # Up to 5.0.16 the result cell's ⚙ button ("Edit pass criteria", a
-    # tooltip only) opened a popover per saved run. 5.0.34 replaced it with
-    # "No rules" / "Edit this run's rules" buttons; the popover's new fields
-    # have not been mapped yet (it only exists on a saved run), so
-    # set_pass_criteria is unverified on 5.0.34. Its three rules are number inputs
-    # whose <label> isn't tied to them, so they have no accessible names
-    # (a11y; data-testid wanted): each is found inside its rule's block.
-    _CRITERIA_RULES = {"max_loss_pct": "Max loss", "max_latency_ms": "Max latency",
-                       "min_rx_pct": "Min Rx"}
+    # Up to 5.0.16 the result cell's ⚙ button opened a "Pass criteria" popover
+    # (Max loss / Max latency / Min Rx). 5.0.35's "Edit this run's rules"
+    # button opens the "Rules of run N" dialog instead: the same rule list as
+    # the testbed's Test Evaluation (RulesForm), for this run only.
+    def rules_dialog(self, run_number: int):
+        return self.page.get_by_role("dialog", name=f"Rules of run {run_number}")
 
-    def criteria_popover(self, run_number: int):
-        title = self.page.get_by_text(re.compile(rf"^Pass criteria — Run #{run_number}$"))
-        return title.locator("xpath=ancestor::div[.//button[normalize-space()='Save']][1]")
-
-    def set_pass_criteria(self, run_number: int, max_loss_pct=None, max_latency_ms=None,
-                          min_rx_pct=None) -> None:
-        """Set saved run #`run_number`'s pass criteria and save. A rule
-        given as None is turned off (empty field); 0 is a real threshold
-        ("0 = require zero loss"). The NTG re-judges the run against them."""
-        values = {"max_loss_pct": max_loss_pct, "max_latency_ms": max_latency_ms,
-                  "min_rx_pct": min_rx_pct}
+    def set_pass_criteria(self, run_number: int, max_loss_pct) -> None:
+        """Judge saved run #`run_number` by frame loss alone: rule 1 becomes
+        Frame loss, Whole test, at most `max_loss_pct` %, on (0 is a real
+        threshold: zero loss), every other rule is turned off, and the
+        dialog is saved. The NTG then judges the run again."""
         self.run_row(run_number).get_by_role(
-            "button", name=re.compile(r"^(⚙|Edit this run.s rules)$")
+            "button", name=re.compile(r"^Edit this run.s rules$")
         ).click()
-        popover = self.criteria_popover(run_number)
-        expect(popover).to_be_visible()
-        for key, label in self._CRITERIA_RULES.items():
-            field = popover.locator(".fg").filter(has_text=label).get_by_role("spinbutton")
-            text = "" if values[key] is None else f"{values[key]:g}"
-            field.fill(text)
-            expect(field).to_have_value(text)
-        popover.get_by_role("button", name="Save", exact=True).click()
-        expect(popover).to_be_hidden(timeout=15_000)
+        dialog = self.rules_dialog(run_number)
+        expect(dialog).to_be_visible()
+        rules = RulesForm(dialog)
+        rules.set_rule(1, metric="Frame loss", applies_to="Whole test", op="at most",
+                       value=max_loss_pct, unit="%", on=True)
+        for number in range(2, rules.count() + 1):
+            rules.set_rule(number, on=False)
+        dialog.get_by_role("button", name="Save", exact=True).click()
+        expect(dialog).to_be_hidden(timeout=15_000)
 
     def _port_stats_table(self):
         """The Statistics page's Port Statistics table (its group header
