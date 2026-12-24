@@ -13,8 +13,27 @@ from __future__ import annotations
 import json
 import zipfile
 from pathlib import Path
+from typing import Optional
 
 MAX_TRACE_SUMMARY_CHARS = 8000
+
+# Actions whose params carry what was typed: Locator.fill / type /
+# pressSequentially, and page.keyboard.type() / insert_text(), which the
+# trace records as the page's keyboardType / keyboardInsertText.
+TYPING_METHODS = frozenset({"fill", "type", "pressSequentially", "keyboardType", "keyboardInsertText"})
+TYPED_KEYS = ("value", "text")
+REDACTED = "<redacted>"
+
+
+def redact_params(method: Optional[str], params: Optional[dict]) -> Optional[dict]:
+    """A copy of an action's params with anything typed blanked. The
+    summary goes into netropy-ui-findings.md (tracked in git) and to the
+    Claude API, and a test may type a password into a field."""
+    if params is None:
+        return None
+    if method not in TYPING_METHODS:
+        return dict(params)
+    return {k: (REDACTED if k in TYPED_KEYS else v) for k, v in params.items()}
 
 
 def extract_trace_summary(trace_zip_path: Path) -> str:
@@ -44,7 +63,8 @@ def extract_trace_summary(trace_zip_path: Path) -> str:
                     if t == "before":
                         call_id = ev["callId"]
                         actions[call_id] = {
-                            "label": f"{ev.get('class')}.{ev.get('method')}({ev.get('params')})"
+                            "label": f"{ev.get('class')}.{ev.get('method')}"
+                                 f"({redact_params(ev.get('method'), ev.get('params'))})"
                         }
                         order.append(call_id)
                     elif t == "after":
