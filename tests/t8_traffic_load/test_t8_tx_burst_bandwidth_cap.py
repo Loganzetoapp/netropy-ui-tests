@@ -6,6 +6,9 @@ with − / + buttons; "+" is disabled at 32. 0 is rejected: the field keeps
 its previous value. 5.0.9's testbed-wide Bandwidth cap (disabled, "not
 configurable yet") is gone; per-port Bandwidth in step 1 caps what each
 port sends.
+
+5.0.35: the field moved to step 1's "Advanced" section and counts frames
+("TX Burst in frames, 1 to 32", "One frame more"); its behaviour is the same.
 """
 import pytest
 from playwright.sync_api import Page, expect
@@ -24,7 +27,7 @@ def test_t8_tx_burst_defaults_to_max_and_rejects_zero(dashboard: Page, clean_up)
     burst = ed.tx_burst()
     expect(burst).to_have_value("")
     expect(burst).to_have_attribute("placeholder", "32")
-    expect(page.get_by_role("button", name="One packet more")).to_be_disabled()
+    expect(ed.tx_burst_step(more=True)).to_be_disabled()
 
     burst.fill("5")
     burst.press("Tab")
