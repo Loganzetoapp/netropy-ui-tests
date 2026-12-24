@@ -176,3 +176,64 @@ def test_unreadable_metrics_file_is_ignored(tmp_path):
 
     assert entry["outcome"] == "pass"
     assert "metrics" not in entry
+
+
+# --- the NTG version is passed in; building a summary never signs in ---
+
+def _fake_ntg_client(monkeypatch):
+    """Put a fake `ntg_api` where collect_run imports it from, and return
+    the list of sign-ins it saw. Dummy NETROPY_* values let the version
+    lookup get as far as signing in, if anything asks it to."""
+    import sys
+    import types
+
+    sign_ins = []
+
+    class FakeNtgApi:
+        def __init__(self, url, user, password, timeout=None):
+            sign_ins.append(url)
+
+        def system(self):
+            return {"version": "SIGNED-IN"}
+
+    monkeypatch.setitem(sys.modules, "ntg_api", types.SimpleNamespace(NtgApi=FakeNtgApi))
+    for key in ("NETROPY_URL", "NETROPY_USER", "NETROPY_PASS"):
+        monkeypatch.setenv(key, f"dummy-{key.lower()}")
+    return sign_ins
+
+
+def test_build_summary_stores_the_version_it_is_given(tmp_path, monkeypatch):
+    sign_ins = _fake_ntg_client(monkeypatch)
+    junit = tmp_path / "junit.xml"
+    _write_junit(junit)
+
+    summary = build_summary(junit, artifacts_dir=tmp_path / "artifacts",
+                            history_dir=tmp_path / "history", target_version="5.0.35")
+
+    assert summary["target_version"] == "5.0.35"
+    assert sign_ins == []
+
+
+def test_collect_without_a_version_never_signs_in(tmp_path, monkeypatch):
+    import json as _json
+
+    from scripts.collect_run import collect
+
+    sign_ins = _fake_ntg_client(monkeypatch)
+    junit = tmp_path / "junit.xml"
+    _write_junit(junit)
+
+    written = collect(junit_path=junit, history_dir=tmp_path / "history",
+                      artifacts_dir=tmp_path / "artifacts")
+
+    assert _json.loads(written.read_text())["target_version"] is None
+    assert sign_ins == []
+
+
+def test_ntg_version_is_what_asks_the_box(monkeypatch):
+    from scripts import collect_run
+
+    sign_ins = _fake_ntg_client(monkeypatch)
+
+    assert collect_run.ntg_version() == "SIGNED-IN"
+    assert sign_ins == ["dummy-netropy_url"]

@@ -246,9 +246,13 @@ def build_summary(
     run_time: Optional[datetime] = None,
     batch_id: Optional[str] = None,
     history_dir: Path = DEFAULT_HISTORY_DIR,
+    target_version: Optional[str] = None,
 ) -> Optional[dict]:
     """Parse junit_path into a history summary dict, or None if it can't be
-    read/parsed (missing file, no tests ran, malformed XML)."""
+    read/parsed (missing file, no tests ran, malformed XML).
+
+    `target_version` is stored as given: the caller that ran against the box
+    looks it up (ntg_version()); this never signs in to anything."""
     if not junit_path.exists():
         return None
 
@@ -285,7 +289,7 @@ def build_summary(
         "git_branch": _git("rev-parse", "--abbrev-ref", "HEAD") or "unknown",
         "markers": markers or "",
         "target": os.environ.get("NETROPY_URL", ""),
-        "target_version": _target_version(),
+        "target_version": target_version,
         "duration": round(total_duration, 3),
         "tests": tests,
     }
@@ -294,9 +298,11 @@ def build_summary(
     return summary
 
 
-def _target_version():
+def ntg_version() -> Optional[str]:
     """The NTG firmware this run was against (e.g. "5.0.9"), so history can
-    tell builds apart. Best effort: None if the unit can't be asked."""
+    tell builds apart. Signs in to NETROPY_URL, so only the end of a real run
+    calls it (conftest.py's sessionfinish hook, and _main()). Best effort:
+    None if the unit can't be asked."""
     try:
         import sys
 
@@ -330,9 +336,11 @@ def collect(
     artifacts_dir: Path = DEFAULT_ARTIFACTS_DIR,
     markers: str = "",
     batch_id: Optional[str] = None,
+    target_version: Optional[str] = None,
 ) -> Optional[Path]:
     """High-level entry point: parse + write. Returns the written path, or
-    None if there was nothing collectible (never raises)."""
+    None if there was nothing collectible (never raises). Never signs in:
+    pass target_version=ntg_version() from a real run."""
     if batch_id is None:
         batch_id = os.environ.get("NETROPY_WEBAPP_BATCH_ID")
     summary = build_summary(
@@ -341,6 +349,7 @@ def collect(
         artifacts_dir=artifacts_dir,
         batch_id=batch_id,
         history_dir=history_dir,
+        target_version=target_version,
     )
     if summary is None:
         return None
@@ -366,6 +375,7 @@ def _main() -> int:
         history_dir=args.history_dir,
         artifacts_dir=args.artifacts_dir,
         markers=args.markers,
+        target_version=ntg_version(),
     )
     if path is None:
         print(f"collect_run: nothing to collect from {args.junit} (missing or empty)")

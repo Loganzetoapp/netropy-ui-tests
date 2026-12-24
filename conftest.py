@@ -461,7 +461,7 @@ def pytest_sessionfinish(session, exitstatus):
         from scripts import build_report, collect_run
 
         markers = session.config.getoption("markexpr", default="") or ""
-        written = collect_run.collect(markers=markers)
+        written = collect_run.collect(markers=markers, target_version=collect_run.ntg_version())
         if written is not None:
             build_report.build()
     except Exception as exc:  # never fail the run over reporting
