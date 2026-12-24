@@ -248,10 +248,13 @@ class TestbedEditorPage(EditorBar):
             raise NotImplementedError(f"step 2 {view!r} view: there is only the host table since 5.0.14")
 
     def network_row(self, port):
-        """The first host row of `port` in step 2."""
-        return self.page.get_by_role(
-            "row", name=re.compile(rf"^Port \S+: change the label or its colour {re.escape(port_label(port))} ")
-        )
+        """The first host row of `port` in step 2, found by the hardware
+        port's name as a whole word ("Port 1", never "Port 10"). That is the
+        stable part of the row's name: 5.0.35 put a "Select port A" checkbox
+        before it and an "<n> host(s)" count between the label button and it
+        ("Select port A Port A: change the label or its colour 1 host Port 1
+        Link up. ..."). A second match is a strict-mode error, not a guess."""
+        return self.page.get_by_role("row", name=re.compile(rf"(?:^|\s){re.escape(port_label(port))}(?=\s|$)"))
 
     def host_details(self, port):
         """Expand the "More" panel of `port`'s first host and return it
