@@ -22,7 +22,7 @@ import time
 from dataclasses import asdict
 from typing import Dict, Optional
 
-from libraries import settings
+from libraries import paths, settings
 from libraries.dashboard_page import DashboardPage
 from libraries.errors import PortsBusyError, SystemBadStateError
 from libraries.wan_emulator_page import EngineState
@@ -30,7 +30,7 @@ from libraries.wan_emulator_page import EngineState
 # Path names the suite's own tests create (WanPathSpec names).
 # Endpoints (T21) are named after their path, so the same prefixes cover them.
 OUR_PATH_PREFIXES = ("t0-lib-", "t15-", "t16-", "t17-", "t18-", "t19-", "t20-", "t21-", "t22-", "t23-")
-LEASE_FILE = settings.ROOT / "results" / "wan-engine-borrowed.json"
+LEASE_FILE = paths.LEASE_FILE
 # Traffic through the engine is sampled twice this far apart: the
 # emulator's `rate` is a one-second figure.
 _TRAFFIC_SAMPLE_GAP_S = 2

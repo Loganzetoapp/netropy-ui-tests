@@ -11,8 +11,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-HISTORY_DIR = REPO_ROOT / "results" / "history"
+from libraries import paths
+
+REPO_ROOT = paths.ROOT
+HISTORY_DIR = paths.HISTORY_DIR
 
 
 @dataclass

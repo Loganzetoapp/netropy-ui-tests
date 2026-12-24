@@ -25,9 +25,14 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional
 
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_HISTORY_DIR = ROOT / "results" / "history"
-DEFAULT_OUT = ROOT / "results" / "index.html"
+if __package__ in (None, ""):  # run as `python scripts/<name>.py`: make the repo root importable
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from libraries import paths
+
+ROOT = paths.ROOT
+DEFAULT_HISTORY_DIR = paths.HISTORY_DIR
+DEFAULT_OUT = paths.REPORT_HTML
 
 AREA_RE = re.compile(r"^(t\d+)", re.IGNORECASE)
 TREND_WINDOW = 30

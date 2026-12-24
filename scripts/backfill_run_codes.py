@@ -19,8 +19,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Optional
+
+if __package__ in (None, ""):  # run as `python scripts/<name>.py`: make the repo root importable
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.collect_run import DEFAULT_HISTORY_DIR, RUN_SEQ_FILENAME, _next_run_code
 
