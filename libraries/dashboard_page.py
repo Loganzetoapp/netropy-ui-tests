@@ -4,7 +4,8 @@ from playwright.sync_api import Page, expect
 
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
-from libraries.errors import PortsBusyError, PortsMissingError
+from libraries.errors import PortsBusyError
+from libraries.port_ownership import held_by_others
 
 
 class DashboardPage(BasePage):
@@ -120,32 +121,12 @@ class DashboardPage(BasePage):
     @staticmethod
     def port_holders(ports, own_testbed: str = None) -> dict:
         """{port number: "testbed 'X' (user)"} for each of `ports` that is
-        reserved by anything but `own_testbed`. Read from the Controller's
-        port list (`test-name`, `user`), which is exact where the UI's
-        Release button is not (it shows on ports we can't release).
-
-        `mine` is deliberately ignored: it only means "the same login", and
-        the suite's login is a shared account (2026-10-16: another user's
-        SessionStrike testbed held Ports 3/4 as `mine`)."""
+        reserved by anything but `own_testbed`, from the Controller's port
+        list. The rule (never `mine`) is port_ownership.held_by_others."""
         from libraries.ntg_api import NtgApi
 
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
-        wanted = {port_number(p) for p in ports}
-        busy = {}
-        rows = api.ports()
-        missing = sorted(wanted - {row["port-id"] for row in rows})
-        if missing:
-            has = ", ".join(str(row["port-id"]) for row in rows)
-            raise PortsMissingError(
-                f"This unit has no Port {'/'.join(map(str, missing))} (it has Ports {has})"
-            )
-        for row in rows:
-            if row["port-id"] not in wanted or not row.get("reserved"):
-                continue
-            if own_testbed and row.get("test-name") == own_testbed:
-                continue
-            busy[row["port-id"]] = f"testbed {row.get('test-name')!r} ({row.get('user')})"
-        return busy
+        return held_by_others(api.ports(), {port_number(p) for p in ports}, own_testbed)
 
     def require_ports_free(self, ports, own_testbed: str = None) -> None:
         busy = self.port_holders(ports, own_testbed)
