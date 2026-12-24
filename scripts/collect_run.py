@@ -28,6 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
+from webapp.trace_summary import redact_call_log
+
 # File locking for _next_run_code's counter file — the two platform APIs
 # are different enough (fcntl locks a whole open file description;
 # msvcrt.locking locks a byte range at the current position) that there's
@@ -158,7 +160,8 @@ def _parse_testcase(tc: ET.Element, artifacts_dir: Path) -> dict:
         outcome = "pass"
         msg = None
 
-    failure_message = msg.strip()[:FAILURE_MESSAGE_LIMIT] if msg else None
+    # Blanked before truncating, so a cut can't leave half a typed value behind.
+    failure_message = redact_call_log(msg.strip())[:FAILURE_MESSAGE_LIMIT] if msg else None
 
     result = {
         "nodeid": nodeid,

@@ -266,3 +266,23 @@ def test_collect_asks_for_the_version_only_when_it_writes_a_summary(tmp_path):
     assert json.loads(written.read_text())["target_version"] == "5.0.35"
     assert asked == [True]
 
+
+def test_failure_messages_lose_typed_values_before_history(tmp_path):
+    from xml.sax.saxutils import quoteattr
+
+    message = ('TimeoutError: Locator.fill: Timeout 30000ms exceeded.\nCall log:\n'
+               '  - Fill "hunter2" with timeout 30000ms\n    - fill("hunter2")\n')
+    junit = tmp_path / "junit.xml"
+    junit.write_text(
+        '<?xml version="1.0"?><testsuites><testsuite time="1">'
+        '<testcase classname="tests.t1_auth.test_t1_valid_login" name="test_t1_valid_login" time="1" '
+        'file="tests/t1_auth/test_t1_valid_login.py">'
+        f'<failure message={quoteattr(message)}>traceback</failure></testcase></testsuite></testsuites>'
+    )
+
+    entry = build_summary(junit, artifacts_dir=tmp_path / "artifacts",
+                          history_dir=tmp_path / "history")["tests"][0]
+
+    assert entry["outcome"] == "fail"
+    assert "hunter2" not in entry["failure_message"]
+    assert 'fill("<redacted>")' in entry["failure_message"]

@@ -45,3 +45,33 @@ def test_redact_returns_a_copy():
     params = {"selector": "#pw", "value": "hunter2"}
     assert redact_params("fill", params) == {"selector": "#pw", "value": "<redacted>"}
     assert params["value"] == "hunter2"
+
+
+# --- typed values in Playwright's call log (failure messages) -------------
+
+_CALL_LOG = (
+    "TimeoutError: Locator.fill: Timeout 30000ms exceeded.\n"
+    "Call log:\n"
+    '  - Fill "hunter2" with timeout 30000ms\n'
+    '  - waiting for get_by_placeholder("password")\n'
+    '    - locator resolved to <input type="password" placeholder="password"/>\n'
+    '    - fill("hunter2")\n'
+    '    - elementHandle.type("s3cret")\n'
+    '  - Type "s3cret"\n'
+    '  - Insert "w0rd"\n'
+    '  - Expect "to_have_count" with timeout 10000ms\n'
+)
+
+
+def test_call_log_typed_values_are_blanked():
+    from webapp.trace_summary import redact_call_log
+
+    out = redact_call_log(_CALL_LOG)
+
+    for secret in ("hunter2", "s3cret", "w0rd"):
+        assert secret not in out
+    assert 'Fill "<redacted>" with timeout 30000ms' in out
+    assert 'fill("<redacted>")' in out and 'elementHandle.type("<redacted>")' in out
+    assert 'get_by_placeholder("password")' in out  # where it failed is kept
+    assert 'Expect "to_have_count" with timeout 10000ms' in out
+    assert redact_call_log(None) is None and redact_call_log("") == ""

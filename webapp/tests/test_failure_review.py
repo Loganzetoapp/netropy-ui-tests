@@ -261,3 +261,19 @@ def test_append_reviewed_finding_creates_file_if_missing(tmp_path):
     append_reviewed_finding(findings, "tests/a.py::test_a", "A finding.", None, None)
     assert findings.exists()
     assert "A finding." in findings.read_text()
+
+
+_TYPED_DETAIL = 'Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - Fill "hunter2"\n    - fill("hunter2")\n'
+
+
+def test_queued_failure_message_loses_typed_values(tmp_path):
+    findings = tmp_path / "findings.md"
+    queue_pending_review(findings, "tests/a.py::test_a", _TYPED_DETAIL, None, None, None)
+    assert "hunter2" not in findings.read_text()
+
+
+def test_reviewed_failure_message_loses_typed_values():
+    client = _FakeClient()
+    review_failure("tests/a.py::test_a", _TYPED_DETAIL, None, None, client)
+    prompt_text = client.messages.calls[0]["messages"][0]["content"][0]["text"]
+    assert "hunter2" not in prompt_text and "Locator.fill" in prompt_text
