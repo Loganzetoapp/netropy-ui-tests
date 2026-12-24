@@ -1,0 +1,109 @@
+{
+  "run_id": "20261224T085958Z",
+  "run_code": "RUN-264",
+  "timestamp": "2026-12-24T08:59:58Z",
+  "git_sha": "4459309",
+  "git_branch": "refactor/p2-ntg-5035",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": null,
+  "duration": 61.291,
+  "tests": [
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-UDP-64B-1host]",
+      "outcome": "error",
+      "duration": 30.256,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-UDP-64B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-UDP-1500B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-UDP-1500B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-TCP-64B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-TCP-64B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-TCP-1500B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-TCP-1500B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-HTTP-64B-1host]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "HTTP frames are at least 74 B in the editor (tests/t0_library checks the rule)",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-HTTP-64B-1host]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "HTTP frames are at least 74 B in the editor (tests/t0_library checks the rule)",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-HTTP-1500B-1host]",
+      "outcome": "error",
+      "duration": 0.0,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-HTTP-1500B-1host]",
+      "outcome": "error",
+      "duration": 30.061,
+      "failure_message": "failed on setup with \"playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://192.168.173.135/\", waiting until \"load\"\"",
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

@@ -1,0 +1,844 @@
+{
+  "run_id": "20261224T200823Z",
+  "run_code": "RUN-272",
+  "timestamp": "2026-12-24T20:08:23Z",
+  "git_sha": "3b4fe6d",
+  "git_branch": "refactor/p2-ntg-5035",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 186.36,
+  "tests": [
+    {
+      "nodeid": "tests/t16_wan_loss/test_t16_loss_criteria.py::test_t16_loss_criteria_decide_the_verdict[chromium]",
+      "outcome": "pass",
+      "duration": 186.338,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t16_wan_loss/test_t16_loss_criteria.py::test_t16_loss_criteria_decide_the_verdict[chromium]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t16-criteria",
+          "a-to-b": {
+            "loss": "random 2 %"
+          },
+          "b-to-a": {
+            "loss": "random 2 %"
+          }
+        },
+        "checks": [
+          {
+            "name": "baseline: frames sent",
+            "expected": 1,
+            "measured": 1809192,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: frames received",
+            "expected": 1,
+            "measured": 1809192,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "baseline: NTG Port 1 avg TX = configured rate",
+            "expected": 500,
+            "measured": 482.221,
+            "tolerance": 75.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "baseline: NTG Port 2 avg TX = configured rate",
+            "expected": 500,
+            "measured": 482.221,
+            "tolerance": 75.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "baseline: run length",
+            "expected": 24,
+            "measured": 24.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "baseline: Port 1 avg latency on the Statistics page = saved run",
+            "expected": 21.498,
+            "measured": 21.498,
+            "tolerance": 0.001,
+            "unit": "\u00b5s",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: Port 2 avg latency on the Statistics page = saved run",
+            "expected": 21.711,
+            "measured": 21.711,
+            "tolerance": 0.001,
+            "unit": "\u00b5s",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: 1\u21922 emulator frames delivered = NTG frames received",
+            "expected": 904596,
+            "measured": 904597,
+            "tolerance": 4522.9800000000005,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: 1\u21922 emulator frames delivered + dropped - duplicated = NTG frames sent",
+            "expected": 904596,
+            "measured": 904597,
+            "tolerance": 4522.9800000000005,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: 2\u21921 emulator frames delivered = NTG frames received",
+            "expected": 904596,
+            "measured": 904597,
+            "tolerance": 4522.9800000000005,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: 2\u21921 emulator frames delivered + dropped - duplicated = NTG frames sent",
+            "expected": 904596,
+            "measured": 904597,
+            "tolerance": 4522.9800000000005,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "baseline: emulator buffer failures during the run",
+            "expected": 0,
+            "measured": 0,
+            "tolerance": null,
+            "unit": "",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: frames sent",
+            "expected": 1,
+            "measured": 1809192,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: frames received",
+            "expected": 1,
+            "measured": 1773326,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: NTG Port 1 avg TX = configured rate",
+            "expected": 500,
+            "measured": 468.567,
+            "tolerance": 75.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: NTG Port 2 avg TX = configured rate",
+            "expected": 500,
+            "measured": 468.567,
+            "tolerance": 75.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: run length",
+            "expected": 24,
+            "measured": 24.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: Port 1 avg latency on the Statistics page = saved run",
+            "expected": 22.329,
+            "measured": 22.329,
+            "tolerance": 0.001,
+            "unit": "\u00b5s",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: Port 2 avg latency on the Statistics page = saved run",
+            "expected": 22.393,
+            "measured": 22.393,
+            "tolerance": 0.001,
+            "unit": "\u00b5s",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 1\u21922 emulator frames delivered = NTG frames received",
+            "expected": 886775,
+            "measured": 886775,
+            "tolerance": 4433.875,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 1\u21922 emulator frames delivered + dropped - duplicated = NTG frames sent",
+            "expected": 904596,
+            "measured": 904596,
+            "tolerance": 4522.9800000000005,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 2\u21921 emulator frames delivered = NTG frames received",
+            "expected": 886551,
+            "measured": 886551,
+            "tolerance": 4432.755,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 2\u21921 emulator frames delivered + dropped - duplicated = NTG frames sent",
+            "expected": 904596,
+            "measured": 904596,
+            "tolerance": 4522.9800000000005,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: emulator buffer failures during the run",
+            "expected": 0,
+            "measured": 0,
+            "tolerance": null,
+            "unit": "",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: 1\u21922 NTG loss %",
+            "expected": 2,
+            "measured": 1.9701,
+            "tolerance": 0.2,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 1\u21922 NTG frames lost = emulator WAN drops",
+            "expected": 17821,
+            "measured": 17821,
+            "tolerance": 89.105,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 1\u21922 emulator drop rate",
+            "expected": 2,
+            "measured": 1.9701,
+            "tolerance": 0.2,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: 1\u21922 avg latency added (loss adds none)",
+            "expected": 0,
+            "measured": 0.001,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 2\u21921 NTG loss %",
+            "expected": 2,
+            "measured": 1.9948,
+            "tolerance": 0.2,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 2\u21921 NTG frames lost = emulator WAN drops",
+            "expected": 18045,
+            "measured": 18045,
+            "tolerance": 90.22500000000001,
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: 2\u21921 emulator drop rate",
+            "expected": 2,
+            "measured": 1.9948,
+            "tolerance": 0.2,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "t16-criteria: 2\u21921 avg latency added (loss adds none)",
+            "expected": 0,
+            "measured": 0.001,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: max loss 1 % on a 1.982 % run, Controller stores the rule",
+            "expected": 1,
+            "measured": 1.0,
+            "tolerance": null,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: max loss 1 % on a 1.982 % run, verdict on screen",
+            "expected": "fail",
+            "measured": "fail",
+            "tolerance": null,
+            "unit": "",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: max loss 1 % on a 1.982 % run, verdict in the Controller",
+            "expected": "fail",
+            "measured": "fail",
+            "tolerance": null,
+            "unit": "",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: max loss 5 % on a 1.982 % run, Controller stores the rule",
+            "expected": 5,
+            "measured": 5.0,
+            "tolerance": null,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: max loss 5 % on a 1.982 % run, verdict on screen",
+            "expected": "pass",
+            "measured": "pass",
+            "tolerance": null,
+            "unit": "",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "t16-criteria: max loss 5 % on a 1.982 % run, verdict in the Controller",
+            "expected": "pass",
+            "measured": "pass",
+            "tolerance": null,
+            "unit": "",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "borrowed someone else's idle setup EngineState(emulation=True, actions={'port-a': 'Default Path', 'port-b': 'Default Path'}); restored at session end"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T20:08:04.857351+00:00",
+        "runs": [
+          {
+            "label": "baseline",
+            "ntg": {
+              "run-id": "1798142798897",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 2.0,
+                "main-sec": 20.0,
+                "ramp-down-sec": 2.0,
+                "tail-sec": 3.116
+              },
+              "summary": {
+                "tx-rate": 964.443,
+                "rx-rate": 964.443,
+                "tx-frames": 1809192,
+                "rx-frames": 1809192,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 21.605,
+                "min-latency": 9.921,
+                "max-latency": 48.367,
+                "avg-jitter": 12.597,
+                "max-jitter": 37.282,
+                "duration": 24.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 482.221,
+                  "avg-rx-rate": 482.221,
+                  "tx-frames": 904596,
+                  "rx-frames": 904596,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.498
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 482.221,
+                  "avg-rx-rate": 482.221,
+                  "tx-frames": 904596,
+                  "rx-frames": 904596,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.711
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 904596,
+                  "rx-frames": 904596,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.711,
+                  "min-latency": 9.921,
+                  "max-latency": 44.379,
+                  "avg-jitter": 12.635
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 904596,
+                  "rx-frames": 904596,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.498,
+                  "min-latency": 9.995,
+                  "max-latency": 48.367,
+                  "avg-jitter": 12.559
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-1",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 904596,
+                      "rx-frames": 904596,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.711,
+                      "min-latency": 9.921,
+                      "max-latency": 44.379,
+                      "avg-jitter": 12.635
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 904596,
+                      "rx-frames": 904596,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.498,
+                      "min-latency": 9.995,
+                      "max-latency": 48.367,
+                      "avg-jitter": 12.559
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 20.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 500,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 500,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": {
+              "engine": 1,
+              "path": "Bypass",
+              "path-index": 0,
+              "delta": {
+                "a-to-b": {
+                  "index": 0,
+                  "direction": "a-to-b",
+                  "first": 891658,
+                  "rate": 0,
+                  "frames": 904597,
+                  "bytes": 1356894064
+                },
+                "b-to-a": {
+                  "index": 0,
+                  "direction": "b-to-a",
+                  "first": 891658,
+                  "rate": 0,
+                  "frames": 904597,
+                  "bytes": 1356894064
+                }
+              },
+              "buffer-failures": 0,
+              "seq": [
+                1280382,
+                1280425
+              ]
+            }
+          },
+          {
+            "label": "t16-criteria",
+            "ntg": {
+              "run-id": "1798142867567",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 2.0,
+                "main-sec": 20.0,
+                "ramp-down-sec": 2.0,
+                "tail-sec": 3.111
+              },
+              "summary": {
+                "tx-rate": 937.134,
+                "rx-rate": 918.561,
+                "tx-frames": 1809192,
+                "rx-frames": 1773326,
+                "loss-frames": 35866,
+                "loss-pct": 1.9824,
+                "avg-latency": 22.361,
+                "min-latency": 10.141,
+                "max-latency": 46.65,
+                "avg-jitter": 12.542,
+                "max-jitter": 35.606,
+                "duration": 25.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 468.567,
+                  "avg-rx-rate": 459.223,
+                  "tx-frames": 904596,
+                  "rx-frames": 886551,
+                  "dropped": 18045,
+                  "loss-pct": 1.9948,
+                  "avg-latency": 22.329
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 468.567,
+                  "avg-rx-rate": 459.338,
+                  "tx-frames": 904596,
+                  "rx-frames": 886775,
+                  "dropped": 17821,
+                  "loss-pct": 1.9701,
+                  "avg-latency": 22.393
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 904596,
+                  "rx-frames": 886775,
+                  "dropped": 17821,
+                  "loss-pct": 1.9701,
+                  "avg-latency": 22.393,
+                  "min-latency": 10.141,
+                  "max-latency": 45.676,
+                  "avg-jitter": 12.548
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 904596,
+                  "rx-frames": 886551,
+                  "dropped": 18045,
+                  "loss-pct": 1.9948,
+                  "avg-latency": 22.329,
+                  "min-latency": 10.259,
+                  "max-latency": 46.65,
+                  "avg-jitter": 12.535
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 2,
+                  "name": "udp-1",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 904596,
+                      "rx-frames": 886775,
+                      "dropped": 17821,
+                      "loss-pct": 1.9701,
+                      "avg-latency": 22.393,
+                      "min-latency": 10.141,
+                      "max-latency": 45.676,
+                      "avg-jitter": 12.548
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 904596,
+                      "rx-frames": 886551,
+                      "dropped": 18045,
+                      "loss-pct": 1.9948,
+                      "avg-latency": 22.329,
+                      "min-latency": 10.259,
+                      "max-latency": 46.65,
+                      "avg-jitter": 12.535
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 20.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 500,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 500,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": {
+              "engine": 1,
+              "path": "t16-criteria",
+              "path-index": 2,
+              "delta": {
+                "a-to-b": {
+                  "index": 2,
+                  "direction": "a-to-b",
+                  "first": 1280429,
+                  "rate": 0,
+                  "frames": 886775,
+                  "bytes": 1330162500,
+                  "drops": 17821,
+                  "inflow": {
+                    "rate": 0,
+                    "frames": 904596,
+                    "bytes": 1356894000,
+                    "queue": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "length": "0/0",
+                      "drops": 0
+                    },
+                    "background": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "drops": 0
+                    }
+                  },
+                  "wan": {
+                    "drops": 17821,
+                    "duplicates": 0,
+                    "reorders": 0,
+                    "corruptions": 0
+                  },
+                  "outflow": {
+                    "rate": 0,
+                    "frames": 0,
+                    "bytes": 0,
+                    "queue": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "length": "0/0",
+                      "drops": 0
+                    },
+                    "background": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "drops": 0
+                    }
+                  }
+                },
+                "b-to-a": {
+                  "index": 2,
+                  "direction": "b-to-a",
+                  "first": 1280429,
+                  "rate": 0,
+                  "frames": 886551,
+                  "bytes": 1329826500,
+                  "drops": 18045,
+                  "inflow": {
+                    "rate": 0,
+                    "frames": 904596,
+                    "bytes": 1356894000,
+                    "queue": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "length": "0/0",
+                      "drops": 0
+                    },
+                    "background": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "drops": 0
+                    }
+                  },
+                  "wan": {
+                    "drops": 18045,
+                    "duplicates": 0,
+                    "reorders": 0,
+                    "corruptions": 0
+                  },
+                  "outflow": {
+                    "rate": 0,
+                    "frames": 0,
+                    "bytes": 0,
+                    "queue": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "length": "0/0",
+                      "drops": 0
+                    },
+                    "background": {
+                      "frames": 0,
+                      "bytes": 0,
+                      "drops": 0
+                    }
+                  }
+                }
+              },
+              "buffer-failures": 0,
+              "seq": [
+                1280443,
+                1280494
+              ]
+            }
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t16-wan-loss-test-t16-loss-criteria-py-test-t16-loss-criteria-decide-the-verdict-chromium-20261224T200804Z.json"
+    }
+  ]
+}
