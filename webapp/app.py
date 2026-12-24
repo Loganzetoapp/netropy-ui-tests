@@ -62,7 +62,27 @@ async def _require_checked_launch(application: FastAPI):
     yield
 
 
+class _RefuseUncheckedLaunch:
+    """The same check on every request, for a launcher that skips the
+    startup check (`uvicorn ... --lifespan off`): 503 with LAUNCH_MESSAGE
+    until serve() has run. Plain ASGI, so streamed responses pass through
+    untouched once the launch is checked."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket") and not getattr(scope["app"].state, "launch_checked", False):
+            if scope["type"] == "websocket":
+                await send({"type": "websocket.close", "code": 1013})
+            else:
+                await Response(LAUNCH_MESSAGE, status_code=503, media_type="text/plain")(scope, receive, send)
+            return
+        await self.inner(scope, receive, send)
+
+
 app = FastAPI(title="Netropy Test Dashboard", lifespan=_require_checked_launch)
+app.add_middleware(_RefuseUncheckedLaunch)
 runner = TestRunner()
 
 # (name, icon filename under webapp/static/icons/) — see DESIGN.md's

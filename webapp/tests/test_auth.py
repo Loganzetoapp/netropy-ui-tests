@@ -143,3 +143,18 @@ def test_serve_adds_login_and_runs(monkeypatch):
     assert a.state.launch_checked is True
     assert len(calls) == 1 and calls[0][0] is a and calls[0][1]["host"] == "0.0.0.0"
     assert calls[0][1]["port"] == 8765
+
+
+def test_requests_are_refused_until_the_launch_is_checked(monkeypatch):
+    """`uvicorn webapp.app:app --lifespan off` never runs the startup check,
+    so every request is checked too: refused with the launch message."""
+    from webapp import app as app_module
+
+    monkeypatch.setattr(app_module.app.state, "launch_checked", False, raising=False)
+    client = TestClient(app_module.app)  # no `with`: no lifespan, like --lifespan off
+    response = client.get("/api/modules")
+    assert response.status_code == 503
+    assert "make run-dashboard" in response.text
+
+    monkeypatch.setattr(app_module.app.state, "launch_checked", True)
+    assert client.get("/api/modules").status_code == 200
