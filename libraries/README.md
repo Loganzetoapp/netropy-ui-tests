@@ -7,13 +7,16 @@ every test picks it up.
 ## Three ways to build a testbed
 
 All three run on one engine (`TrafficEngine` in `traffic_engine.py`, over the same page
-objects), so a run is checked, recorded on the summary sheet and cleaned up the same way
-whichever you pick.
+objects), so a run is checked and recorded on the summary sheet the same way whichever you
+pick. Cleanup is not the same: the `traffic_engine` and `wan_bench` fixtures delete the
+testbeds a test created at teardown, but with `CreateTestbedPage` the test must call
+`cleanup_testbed()` in a `finally` (as below), or a failed run leaves an active testbed
+holding ports on the shared box.
 
 | Entry point | Use it when | Example |
 |---|---|---|
 | `CreateTestbedPage` (`create_TE_testbed_page.py`) | The default for a new traffic test: build the testbed step by step, then run it. | `tests/t10_t12_lifecycle/test_t10_facade_examples.py` |
-| The `traffic_engine` fixture with a `TestbedSpec` | The test acts while the run is live (stop, edit, clone, reserve), or the whole testbed fits in one spec. | `tests/t10_t12_lifecycle/test_t10_stop_mid_run.py` |
+| The `traffic_engine` fixture with a `TestbedSpec` | The test acts while the run is live (stop, edit, clone, reserve). Existing tests also use it for plain runs; new plain runs use `CreateTestbedPage`. | `tests/t10_t12_lifecycle/test_t10_stop_mid_run.py` |
 | The `wan_bench` fixture | The traffic goes through the WAN emulator and the test checks what the emulator did (delay, loss, bandwidth). | `tests/t15_wan_emulator/test_t15_delay_only.py` |
 
 Session Strike testbeds have their own facade (`CreateSessionStrikeTestbedPage`, below).

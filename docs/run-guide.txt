@@ -37,15 +37,25 @@ Open the .env file in the project folder and set:
     NETROPY_URL=http://192.168.173.135
     NETROPY_USER=<your username>
     NETROPY_PASS=<your password>
+    NTG_TRAFFIC_PORTS=1,2
+    NTG_SS_PORTS=1,2
 
-- Ports: set NTG_TRAFFIC_PORTS (and NTG_DRAFT_PORTS, NTG_SS_PORTS,
-  WAN_NTG_PORTS) to the ports cabled on your box. .135 has only Ports 1
-  and 2, so there:  NTG_TRAFFIC_PORTS=1,2  (the default is 3,4).
-  .env.example explains each one.
+- Ports: .135 has only Ports 1 and 2, so set the two port lines above
+  (their defaults, 3,4, fit the old .212 box). On another box, set them
+  to the ports cabled there; .env.example explains each one.
+- WAN emulator: only if you will run the WAN tests (T15 and later). Set
+  all five lines, for our bench:
 
-- WAN emulator: fill in the WAN_EMULATOR_* lines only if you will run the
-  WAN tests (t15 and later). Otherwise put a # in front of
-  WAN_EMULATOR_URL and those tests will skip.
+    WAN_EMULATOR_URL=http://192.168.173.136
+    WAN_EMULATOR_USER=<your username>
+    WAN_EMULATOR_PASS=<your password>
+    WAN_ENGINE=1
+    WAN_NTG_PORTS=1,2
+
+  .136 has one engine, Engine 1 (the default, Engine 2, fits the old .213
+  box). Never point WAN_EMULATOR_URL at another bench's emulator. With
+  WAN_EMULATOR_URL left unset (with a # in front, as in .env.example),
+  the WAN tests skip.
 - Leave everything else as it is.
 - Never commit .env or share it. It is already in .gitignore.
 
