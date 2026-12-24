@@ -237,3 +237,32 @@ def test_ntg_version_is_what_asks_the_box(monkeypatch):
 
     assert collect_run.ntg_version() == "SIGNED-IN"
     assert sign_ins == ["dummy-netropy_url"]
+
+
+def test_collect_asks_for_the_version_only_when_it_writes_a_summary(tmp_path):
+    """A session that ran nothing (0 selected, a usage error, --fixtures)
+    has no summary to write, so it must not sign in to the box either."""
+    import json
+
+    from scripts.collect_run import collect
+
+    asked = []
+
+    def lookup():
+        asked.append(True)
+        return "5.0.35"
+
+    dirs = dict(history_dir=tmp_path / "history", artifacts_dir=tmp_path / "artifacts")
+    assert collect(junit_path=tmp_path / "missing.xml", version_lookup=lookup, **dirs) is None
+    empty = tmp_path / "empty.xml"
+    empty.write_text('<?xml version="1.0"?><testsuites><testsuite time="0"/></testsuites>')
+    assert collect(junit_path=empty, version_lookup=lookup, **dirs) is None
+    assert asked == []
+
+    junit = tmp_path / "junit.xml"
+    _write_junit(junit)
+    written = collect(junit_path=junit, version_lookup=lookup, **dirs)
+
+    assert json.loads(written.read_text())["target_version"] == "5.0.35"
+    assert asked == [True]
+

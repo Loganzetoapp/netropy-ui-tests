@@ -26,7 +26,7 @@ import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 # File locking for _next_run_code's counter file — the two platform APIs
 # are different enough (fcntl locks a whole open file description;
@@ -300,8 +300,9 @@ def build_summary(
 
 def ntg_version() -> Optional[str]:
     """The NTG firmware this run was against (e.g. "5.0.9"), so history can
-    tell builds apart. Signs in to NETROPY_URL, so only the end of a real run
-    calls it (conftest.py's sessionfinish hook, and _main()). Best effort:
+    tell builds apart. Signs in to NETROPY_URL, so only collect() calls it,
+    and only when a real run left results to write (conftest.py's
+    sessionfinish hook and _main() pass it as version_lookup). Best effort:
     None if the unit can't be asked."""
     try:
         import sys
@@ -337,10 +338,13 @@ def collect(
     markers: str = "",
     batch_id: Optional[str] = None,
     target_version: Optional[str] = None,
+    version_lookup: Optional[Callable[[], Optional[str]]] = None,
 ) -> Optional[Path]:
     """High-level entry point: parse + write. Returns the written path, or
-    None if there was nothing collectible (never raises). Never signs in:
-    pass target_version=ntg_version() from a real run."""
+    None if there was nothing collectible (never raises). Stores
+    target_version as given; with none, calls version_lookup (a real run
+    passes ntg_version, which signs in to the box) only once there is a
+    summary to write, so a session that ran nothing never signs in."""
     if batch_id is None:
         batch_id = os.environ.get("NETROPY_WEBAPP_BATCH_ID")
     summary = build_summary(
@@ -353,6 +357,8 @@ def collect(
     )
     if summary is None:
         return None
+    if target_version is None and version_lookup is not None:
+        summary["target_version"] = version_lookup()
     return write_summary(summary, history_dir)
 
 
@@ -375,7 +381,7 @@ def _main() -> int:
         history_dir=args.history_dir,
         artifacts_dir=args.artifacts_dir,
         markers=args.markers,
-        target_version=ntg_version(),
+        version_lookup=ntg_version,
     )
     if path is None:
         print(f"collect_run: nothing to collect from {args.junit} (missing or empty)")
