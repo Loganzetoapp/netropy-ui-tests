@@ -1,0 +1,27 @@
+# make check on every push and pull request: lint, the unit suites (no
+# network), and the collect guard. No lab box, no browser, no secrets:
+# the NETROPY_* values are placeholders that only let collection import.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NETROPY_URL: http://127.0.0.1:9
+      NETROPY_USER: ci
+      NETROPY_PASS: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - run: pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+      - run: make check PY=python
