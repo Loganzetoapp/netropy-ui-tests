@@ -103,3 +103,43 @@ def test_middleware_rejects_wrong_credentials():
     client = TestClient(_protected_test_app())
     resp = client.get("/secret", headers={"Authorization": _basic_header("alice", "wrong")})
     assert resp.status_code == 401
+
+
+# --- however the dashboard is started (refactor Task 6) ----------------------
+import uvicorn  # noqa: E402
+
+import webapp.app as app_module  # noqa: E402
+
+
+def test_unchecked_launch_refuses_to_start(monkeypatch):
+    """Another launcher (`uvicorn webapp.app:app`, a test harness) never
+    ran serve()'s login check, so the app refuses to start at all."""
+    monkeypatch.setattr(app_module.app.state, "launch_checked", False, raising=False)
+    with pytest.raises(RuntimeError, match="make run-dashboard"):
+        with TestClient(app_module.app):
+            pass
+
+
+def test_checked_launch_starts(monkeypatch):
+    monkeypatch.setattr(app_module.app.state, "launch_checked", True, raising=False)
+    with TestClient(app_module.app) as client:
+        assert client.get("/api/modules").status_code == 200
+
+
+def test_serve_refuses_lan_without_credentials():
+    with pytest.raises(SystemExit):
+        app_module.serve("0.0.0.0", 8765, None, None, application=FastAPI())
+
+
+def test_serve_adds_login_and_runs(monkeypatch):
+    calls = []
+    monkeypatch.setattr(uvicorn, "run", lambda application, **kw: calls.append((application, kw)))
+    monkeypatch.setattr(app_module, "_ensure_port_free", lambda host, port: None)
+    monkeypatch.setattr(app_module, "_guess_lan_ip", lambda: None)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    a = FastAPI()
+    app_module.serve("0.0.0.0", 8765, "u", "p", application=a)
+    assert any(m.cls is BasicAuthMiddleware for m in a.user_middleware)
+    assert a.state.launch_checked is True
+    assert len(calls) == 1 and calls[0][0] is a and calls[0][1]["host"] == "0.0.0.0"
+    assert calls[0][1]["port"] == 8765

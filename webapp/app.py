@@ -13,7 +13,9 @@ import json
 import os
 import re
 import secrets
+import socket
 from collections import defaultdict
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
@@ -44,7 +46,23 @@ from webapp.trace_summary import extract_trace_summary
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = Path(__file__).parent / "static"
 
-app = FastAPI(title="Netropy Test Dashboard")
+LAUNCH_MESSAGE = (
+    "Start the dashboard with `make run-dashboard` (python -m webapp.app): other launchers "
+    "skip its login check, and it can start real traffic on shared lab hardware."
+)
+
+
+@asynccontextmanager
+async def _require_checked_launch(application: FastAPI):
+    """Refuse to start unless serve() ran first. `uvicorn webapp.app:app`
+    (or any other launcher) would skip the login and the refusal to serve
+    the network without one."""
+    if not getattr(application.state, "launch_checked", False):
+        raise RuntimeError(LAUNCH_MESSAGE)
+    yield
+
+
+app = FastAPI(title="Netropy Test Dashboard", lifespan=_require_checked_launch)
 runner = TestRunner()
 
 # (name, icon filename under webapp/static/icons/) — see DESIGN.md's
@@ -891,8 +909,6 @@ def _ensure_port_free(host: str, port: int) -> None:
     an Errno 48 bind error, which reads like the dashboard itself is broken.
     SO_REUSEADDR matches uvicorn's own bind, so a socket in TIME_WAIT from
     a just-stopped dashboard doesn't count as taken."""
-    import socket
-
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
@@ -907,23 +923,17 @@ def _ensure_port_free(host: str, port: int) -> None:
             ) from None
 
 
-if __name__ == "__main__":
-    import socket
-
+def serve(host: str, port: int, user: Optional[str], password: Optional[str],
+          application: FastAPI = app) -> None:
+    """Start the dashboard the one safe way: refuse a network bind without
+    a login, fail fast on a taken port, add the login when it's set, then
+    mark the launch checked (see _require_checked_launch) and run."""
     import uvicorn
-    from dotenv import load_dotenv
-
-    load_dotenv()
-
-    host = os.environ.get("WEBAPP_HOST", "127.0.0.1")
-    port = int(os.environ.get("WEBAPP_PORT", "8765"))
-    user = os.environ.get("WEBAPP_USER")
-    password = os.environ.get("WEBAPP_PASSWORD")
 
     _validate_sharing_config(host, user, password)
     _ensure_port_free(host, port)
     if user and password:
-        app.add_middleware(BasicAuthMiddleware, user=user, password=password)
+        application.add_middleware(BasicAuthMiddleware, user=user, password=password)
         print(f"Netropy Test Dashboard (login required): http://{host}:{port}/", flush=True)
     else:
         print(f"Netropy Test Dashboard: http://{host}:{port}/", flush=True)
@@ -940,8 +950,21 @@ if __name__ == "__main__":
         runner.enable_failure_review(anthropic.Anthropic(api_key=anthropic_key))
         print("Automatic Claude failure review: enabled (see netropy-ui-findings.md)", flush=True)
 
+    application.state.launch_checked = True
     # Passing the app object directly (not the "webapp.app:app" string form)
     # avoids uvicorn re-importing this module under a different name — that
-    # second import wouldn't hit this __main__ block, so the middleware just
-    # added above would silently vanish from the server uvicorn actually runs.
-    uvicorn.run(app, host=host, port=port, reload=False)
+    # second import wouldn't be this one, so the middleware just added above
+    # would silently vanish from the server uvicorn actually runs.
+    uvicorn.run(application, host=host, port=port, reload=False)
+
+
+if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    serve(
+        os.environ.get("WEBAPP_HOST", "127.0.0.1"),
+        int(os.environ.get("WEBAPP_PORT", "8765")),
+        os.environ.get("WEBAPP_USER"),
+        os.environ.get("WEBAPP_PASSWORD"),
+    )
