@@ -17,6 +17,40 @@ of the dashboard's Findings tab).
 
 ---
 
+## Observed 2026-12-24 (NTG 5.0.35 on .135, WAN emulator 5.1.6 on .136)
+
+From the approved WAN batch (T15–T21 and a 12-case T22 sample, Ports 1/2 through Engine 1;
+evidence in `results/golden/2026-12-wan-batch/`). Points worth raising:
+
+1. **The NTG no longer sends in 32-frame bursts, but the editor still says it does.** Finding 6
+   of 2026-10-19 below measured exactly a 32-frame burst's queueing behind a WAN cap. On 5.0.35
+   the same presets add the delay plus one frame's transmission at the cap and nothing more:
+   4G LTE 25 ms + 0.80 ms (1,504 B at 15 Mbps) and + 0.96 ms (12.5 Mbps), GEO 350 ms + 0.8 ms /
+   + 3.7 ms. The minimum latency equals the average, so frames reach the cap evenly spaced.
+   Step 1's TX Burst field is still blank with placeholder 32 ("device default"). Either the
+   datapath default changed and the placeholder is stale, or this is a regression. T20's LTE and
+   GEO cases fail on it (their model assumes 32); the test is unchanged. A run with TX Burst set
+   to 32 by hand would tell the two apart.
+2. **TCP at 64 B is now refused at activation, but the editor still saves it.** Activation fails
+   with "headers total 54 bytes but the latency signature sits at offset 44 in a 60-byte frame
+   (frame_size 64 less the FCS) — raise frame_size.min to at least 74". This is the validation
+   asked for in "a frame smaller than the stream's header size silently loses the run" below (a
+   clear refusal instead of a lost run), but only at activation: the editor accepts 64 B for TCP,
+   while it holds HTTP at 74 B. T22's TCP-64B cases fail on it; how T22 should treat the refusal
+   (skip like HTTP-64B, or assert the message) is still to be decided.
+3. **The saved-run Statistics page has no run-wide figures any more.** The summary cards (Avg
+   Latency and the rest) are gone; latency is only per port and per stream in the Port and
+   Stream Statistics tables, in µs or ms. The column headers' text runs label, sort arrows and
+   unit together ("Avg▲▼µs"); screen readers get "Avg µs" because the arrows are aria-hidden.
+4. **A saved run's rules are now the Test Evaluation rule list.** "Edit this run's rules" opens
+   "Rules of run N" (rules for that run only; saving judges it again) instead of the old
+   Max loss / Max latency / Min Rx popover, and the Controller stores the run's `criteria` as a
+   rule list. The new dialog's controls are all labelled ("Rule 1: limit value" and so on),
+   which fixes the old popover's unlabelled inputs.
+5. **The emulator on .136 is still on its temporary license, expiring 2027-01-02.** From that
+   date the WAN tests skip with the reason (`WAN_LICENSE_EXPIRES` in `.env`) until the key is
+   installed.
+
 ## Observed 2026-10-11 on NTG 5.0.9 / WAN emulator 5.1.5 (not yet reproduced as tests)
 
 Seen while mapping the UI and building `libraries/`. None was clicked through
