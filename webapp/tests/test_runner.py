@@ -493,6 +493,28 @@ def test_no_new_history_file_reports_error_not_stale_match(tmp_path):
     assert events[2].passed == 0
 
 
+def test_a_run_the_lab_lock_refused_says_why(tmp_path):
+    """Another pytest run holds the lab lock: the child exits before any
+    test (conftest.py's pytest_sessionstart), so there's no history file.
+    The dashboard shows the lock's message, not "No result recorded"."""
+    history_dir = tmp_path / "history"
+    message = ("Another pytest run is using the lab boxes (pid 4242, since 2026-12-24T22:00:00+00:00). "
+               "Wait for it to finish or stop it; never run two at once.")
+
+    def _refused(cmd, cwd, env, capture_output, text, timeout):
+        class _Result:
+            returncode = 3
+            stdout = ""
+            stderr = f"Exit: {message}\n"
+
+        return _Result()
+
+    runner = TestRunner(repo_root=tmp_path, history_dir=history_dir, subprocess_run=_refused)
+    events = list(runner.events(runner.start("tests/x.py::test_x", "hardware_free", 1)))
+    assert events[1].status == "error"
+    assert events[1].detail == message
+
+
 def test_new_history_file_still_matched_alongside_stale_one(tmp_path):
     """Sanity check for the other side of the fix: when the subprocess
     DOES write a genuine new file, it must still be picked correctly even

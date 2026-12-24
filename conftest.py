@@ -33,6 +33,7 @@ expect.set_options(timeout=10_000)
 from libraries import settings as _settings
 from libraries.dashboard_page import DashboardPage
 from libraries.errors import PortsBusyError, SystemBadStateError
+from libraries.lab_lock import BUSY_EXIT_CODE, LabLock, LabLockBusy
 from libraries.login_page import LoginPage
 from libraries.stop_request import stop_requested
 
@@ -346,6 +347,26 @@ def pytest_runtest_makereport(item, call):
         item.user_properties.append(("failure_kind", "system"))
 
 
+_LAB_LOCK = pytest.StashKey[LabLock]()
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_sessionstart(session):
+    """One pytest run at a time on the lab boxes (libraries/lab_lock.py): a
+    second run exits with BUSY_EXIT_CODE before any test, naming the run
+    that holds the lock. Listing tests (--collect-only: the web dashboard's
+    case list, make check's collect guard) isn't a run and never takes it.
+    pytest_sessionfinish gives it back; the OS does if the run dies."""
+    if session.config.getoption("collectonly", default=False):
+        return
+    lock = LabLock()
+    try:
+        lock.acquire()
+    except LabLockBusy as exc:
+        pytest.exit(str(exc), returncode=BUSY_EXIT_CODE)
+    session.config.stash[_LAB_LOCK] = lock
+
+
 @pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session, exitstatus):
     """Results dashboard wire-up: after every session, collect this run's
@@ -367,14 +388,20 @@ def pytest_sessionfinish(session, exitstatus):
     fact, not part of the suite itself. See scripts/collect_run.py and
     scripts/build_report.py for the real logic.
     """
-    if session.config.getoption("collectonly", default=False):
-        return  # listing tests (e.g. the web dashboard's case list) isn't a run
     try:
-        from scripts import build_report, collect_run
+        if session.config.getoption("collectonly", default=False):
+            return  # listing tests (e.g. the web dashboard's case list) isn't a run
+        try:
+            from scripts import build_report, collect_run
 
-        markers = session.config.getoption("markexpr", default="") or ""
-        written = collect_run.collect(markers=markers, version_lookup=collect_run.ntg_version)
-        if written is not None:
-            build_report.build()
-    except Exception as exc:  # never fail the run over reporting
-        print(f"\n[results dashboard] WARNING: history/report step failed: {exc}")
+            markers = session.config.getoption("markexpr", default="") or ""
+            written = collect_run.collect(markers=markers, version_lookup=collect_run.ntg_version)
+            if written is not None:
+                build_report.build()
+        except Exception as exc:  # never fail the run over reporting
+            print(f"\n[results dashboard] WARNING: history/report step failed: {exc}")
+    finally:
+        # After the history write, so the run code (results/history/.run_seq) is minted under the lock.
+        lock = session.config.stash.get(_LAB_LOCK, None)
+        if lock is not None:
+            lock.release()

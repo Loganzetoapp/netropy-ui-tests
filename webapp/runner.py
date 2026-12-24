@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from libraries.lab_lock import BUSY_PREFIX
 from webapp import failure_review
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -154,6 +155,15 @@ def _run_code_for(history_file: Path) -> Optional[str]:
     except (OSError, json.JSONDecodeError):
         return None
     return data.get("run_code")
+
+
+def _lab_lock_refusal(completed) -> Optional[str]:
+    """The lab lock's message, if another pytest run held the lock and this
+    one exited before running anything (conftest.py's pytest_sessionstart)."""
+    for line in (getattr(completed, "stderr", None) or "").splitlines():
+        if BUSY_PREFIX in line:
+            return line[line.index(BUSY_PREFIX):].strip()
+    return None
 
 
 def _find_test_result(history_file: Path, nodeid: str) -> Optional[dict]:
@@ -405,7 +415,7 @@ class TestRunner:
             if batch.headed:
                 cmd.append("--headed")
             try:
-                self._subprocess_run(
+                completed = self._subprocess_run(
                     cmd,
                     cwd=self._repo_root,
                     env=env,
@@ -419,7 +429,8 @@ class TestRunner:
                 )
                 run_code = _run_code_for(history_file) if history_file else None
                 if test_result is None:
-                    status, detail = "error", "No result recorded for this run"
+                    status = "error"
+                    detail = _lab_lock_refusal(completed) or "No result recorded for this run"
                 else:
                     status = _OUTCOME_TO_STATUS.get(test_result["outcome"], "error")
                     detail = test_result.get("failure_message")
