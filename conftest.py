@@ -216,9 +216,9 @@ def wan_bench(traffic_engine, wan_page: Page, run_metrics, wan_engine_lease, req
     """NTG Port 3 -> emulator Engine 2 -> NTG Port 4 as one bench
     (libraries/wan_bench.py). Pre-run checks (libraries/wan_preflight.py) run
     before its first run: busy ports or an Engine 2 in use skip the test."""
+    from libraries.wan_api import WanApi
     from libraries.wan_bench import WanBench
     from libraries.wan_emulator_page import WanEmulatorPage
-    from wan_api import WanApi
 
     return WanBench(traffic_engine, WanEmulatorPage(wan_page),
                     WanApi(_settings.WAN_URL, _settings.WAN_USER, _settings.WAN_PASS),
@@ -230,7 +230,7 @@ def run_metrics(request):
     """A RunMetrics (run_metrics.py) for the test to fill in. Written to
     results/metrics/ on teardown, pass or fail, and linked into the run
     history through the junit property `metrics`."""
-    from run_metrics import RunMetrics
+    from libraries.run_metrics import RunMetrics
     from scripts.artifact_paths import slugify
 
     metrics = RunMetrics(request.node.nodeid)

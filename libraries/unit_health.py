@@ -47,7 +47,7 @@ class UnitHealth(BasePage):
         """Controller health and, for `testbed`, its datapath state and
         latest saved run. Errors are captured, not raised: an unreachable
         Controller is itself the finding."""
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
         snap = {}

@@ -261,6 +261,9 @@ method on `WanBench`.
 | `create_TE_testbed_page.py` | `CreateTestbedPage`, the API for new Traffic Engine tests, built on the above |
 | `create_SS_testbed_page.py` | `CreateSessionStrikeTestbedPage`, the same for Session Strike |
 | `stop_request.py` | Stop pressed on the web dashboard: checked between tests and in the library's long waits |
+| `ntg_api.py`, `wan_api.py` | read-only Controller / emulator API clients (never live `/stats` on a stopped test). The root `ntg_api.py` / `wan_api.py` are shims for older imports |
+| `run_metrics.py` | the `run_metrics` fixture's `RunMetrics`: the summary sheet, written to `results/metrics/`; the summary-sheet checks |
+| `paths.py` | every `results/` path (imports only `pathlib`, so `scripts/` and `webapp/` can use it) |
 | `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` / `PortsMissingError` (both skip the test) |
 
 ## Rules

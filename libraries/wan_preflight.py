@@ -97,7 +97,7 @@ class WanPreflight:
 
     # --- NTG ------------------------------------------------------------
     def _ntg(self, testbed: str, spec) -> None:
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
         health = api.health()

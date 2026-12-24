@@ -315,7 +315,7 @@ def ntg_version() -> Optional[str]:
         import sys
 
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         api = NtgApi(os.environ["NETROPY_URL"], os.environ["NETROPY_USER"], os.environ["NETROPY_PASS"],
                      timeout=5)

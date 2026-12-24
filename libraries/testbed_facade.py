@@ -68,7 +68,7 @@ class TestbedFacade:
 
     def release_port(self, port_number_):
         """Release only a port held by this facade's own testbed."""
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
         row = next((p for p in api.ports() if p["port-id"] == port_number(port_number_)), None)

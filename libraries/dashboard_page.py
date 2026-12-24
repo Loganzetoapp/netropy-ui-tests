@@ -127,7 +127,7 @@ class DashboardPage(BasePage):
         `mine` is deliberately ignored: it only means "the same login", and
         the suite's login is a shared account (2026-10-16: another user's
         SessionStrike testbed held Ports 3/4 as `mine`)."""
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
         wanted = {port_number(p) for p in ports}

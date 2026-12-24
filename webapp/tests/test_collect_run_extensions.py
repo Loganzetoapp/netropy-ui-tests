@@ -180,7 +180,7 @@ def test_unreadable_metrics_file_is_ignored(tmp_path):
 # --- the NTG version is passed in; building a summary never signs in ---
 
 def _fake_ntg_client(monkeypatch):
-    """Put a fake `ntg_api` where collect_run imports it from, and return
+    """Put a fake `libraries.ntg_api` where collect_run imports it from, and return
     the list of sign-ins it saw. Dummy NETROPY_* values let the version
     lookup get as far as signing in, if anything asks it to."""
     import sys
@@ -195,7 +195,7 @@ def _fake_ntg_client(monkeypatch):
         def system(self):
             return {"version": "SIGNED-IN"}
 
-    monkeypatch.setitem(sys.modules, "ntg_api", types.SimpleNamespace(NtgApi=FakeNtgApi))
+    monkeypatch.setitem(sys.modules, "libraries.ntg_api", types.SimpleNamespace(NtgApi=FakeNtgApi))
     for key in ("NETROPY_URL", "NETROPY_USER", "NETROPY_PASS"):
         monkeypatch.setenv(key, f"dummy-{key.lower()}")
     return sign_ins
