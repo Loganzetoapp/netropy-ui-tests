@@ -253,3 +253,14 @@ method on `WanBench`.
 - No `wait_for_timeout` except as a poll interval; every action ends with an `expect()`.
 - Set, don't toggle: read a checkbox's state before clicking it.
 - Never release, stop or delete anything this test didn't create.
+
+## Before you push: `make check`
+`make check` takes a few seconds and needs no lab box and no browser. It runs three things:
+- `ruff check .` (settings in `pyproject.toml`);
+- the unit suites in `scripts/tests`, `webapp/tests` and `libraries/tests`, with any connection
+  off this machine blocked (`scripts/no_network.py`), so a unit test can't sign in to a box;
+- the collect guard (`scripts/collect_guard.py`): every test ID in `scripts/reference/nodeids.txt`
+  still collects, and no test file fails to import. A test you add or rename changes the IDs:
+  update `nodeids.txt` in the same commit (the guard prints the lines).
+
+It doesn't run any UI test; for those, `pytest -m hardware_free`.

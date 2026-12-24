@@ -1,4 +1,26 @@
-.PHONY: setup report excel excel-email run-dashboard
+.PHONY: setup report excel excel-email run-dashboard lint unit collect-guard check
+
+# The venv's Python when there is one (scripts/setup.sh makes it); CI passes PY=python.
+PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python)
+# Unit suites run hermetic: no pytest.ini addopts (no junit.xml, no history), no
+# browser plugin, and scripts/no_network.py blocks any connection off this machine.
+UNIT_FLAGS = -o addopts="" -p no:playwright -p no:cacheprovider -p scripts.no_network -q
+
+# Before each push: lint, the unit suites, and the collect guard (every test
+# ID in scripts/reference/nodeids.txt still collects; no file fails to
+# import). No lab box, no browser; a few seconds.
+check: lint unit collect-guard
+
+lint:
+	$(PY) -m ruff check .
+
+unit:
+	$(PY) -m pytest scripts/tests --confcutdir=scripts $(UNIT_FLAGS)
+	$(PY) -m pytest webapp/tests --confcutdir=webapp $(UNIT_FLAGS)
+	$(PY) -m pytest libraries/tests --confcutdir=libraries $(UNIT_FLAGS)
+
+collect-guard:
+	$(PY) scripts/collect_guard.py
 
 # One-time setup on a new machine: venv, Python deps, the Chromium browser
 # Playwright drives, and a starter .env. Safe to re-run.
