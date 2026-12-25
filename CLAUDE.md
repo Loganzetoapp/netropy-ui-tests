@@ -58,7 +58,7 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
 
 ## Workflow
 - Run tests with `pytest -m hardware_free` (add `--headed` when debugging).
-- Run `make check` before each push (lint, unit suites, collect guard; no lab box).
+- Run `make check` before each push (lint, unit suites, collect guard, selector ratchet; no lab box).
 - On failure: inspect the trace/screenshot in results/artifacts, fix the
   selector or the test, re-run. If the failure looks like a product bug,
   stop and report it to the user instead of changing the test to pass.

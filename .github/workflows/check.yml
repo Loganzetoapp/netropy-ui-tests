@@ -1,5 +1,5 @@
 # make check on every push and pull request: lint, the unit suites (no
-# network), and the collect guard. No lab box, no browser, no secrets:
+# network), the collect guard and the selector ratchet. No lab box, no browser, no secrets:
 # the NETROPY_* values are placeholders that only let collection import.
 name: check
 

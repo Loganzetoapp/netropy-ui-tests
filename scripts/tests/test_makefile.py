@@ -19,6 +19,7 @@ def _first_command(target: str) -> str:
     return out.split()[0]
 
 
-@pytest.mark.parametrize("target", ["report", "excel", "excel-email", "run-dashboard", "lint", "unit", "collect-guard"])
+@pytest.mark.parametrize("target", ["report", "excel", "excel-email", "run-dashboard", "lint", "unit", "collect-guard",
+                                    "selector-ratchet"])
 def test_every_target_runs_the_repos_python(target):
     assert _first_command(target) == EXPECTED

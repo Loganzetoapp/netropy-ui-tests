@@ -1,4 +1,4 @@
-.PHONY: setup report excel excel-email run-dashboard lint unit collect-guard check
+.PHONY: setup report excel excel-email run-dashboard lint unit collect-guard selector-ratchet check
 
 # The venv's Python when there is one (scripts/setup.sh makes it), else python3
 # (stock macOS has no `python`). Every target uses it; CI passes PY=python.
@@ -7,10 +7,11 @@ PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 # browser plugin, and scripts/no_network.py blocks any connection off this machine.
 UNIT_FLAGS = -o addopts="" -p no:playwright -p no:cacheprovider -p scripts.no_network -q
 
-# Before each push: lint, the unit suites, and the collect guard (every test
-# ID in scripts/reference/nodeids.txt still collects; no file fails to
-# import). No lab box, no browser; a few seconds.
-check: lint unit collect-guard
+# Before each push: lint, the unit suites, the collect guard (every test ID
+# in scripts/reference/nodeids.txt still collects; no file fails to import)
+# and the selector ratchet (no test file gained a selector). No lab box, no
+# browser; a few seconds.
+check: lint unit collect-guard selector-ratchet
 
 lint:
 	$(PY) -m ruff check .
@@ -22,6 +23,9 @@ unit:
 
 collect-guard:
 	$(PY) scripts/collect_guard.py
+
+selector-ratchet:
+	$(PY) scripts/selector_ratchet.py
 
 # One-time setup on a new machine: venv, Python deps, the Chromium browser
 # Playwright drives, and a starter .env. Safe to re-run.
