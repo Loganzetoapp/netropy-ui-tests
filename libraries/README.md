@@ -287,6 +287,7 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
   update `nodeids.txt` in the same commit (the guard prints the lines);
 - the selector ratchet (`scripts/selector_ratchet.py`): no test file holds more selectors than its
   line in `scripts/reference/selector-counts.txt`. Put a new selector in `libraries/`. When you
-  move one out of a test, lower that test's number in the same commit.
+  move one out of a test, lower that test's number in the same commit. For the one exception
+  CLAUDE.md allows, a one-off assertion specific to that test, raise the number and say why in the PR.
 
 It doesn't run any UI test; for those, `pytest -m hardware_free`.

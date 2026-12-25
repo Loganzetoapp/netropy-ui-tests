@@ -17,13 +17,20 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = REPO_ROOT / "scripts" / "reference" / "selector-counts.txt"
 _REF_NAME = "scripts/reference/selector-counts.txt"
 
-_FINDERS = {"locator", "frame_locator", "query_selector", "query_selector_all", "wait_for_selector"}
+_FINDERS = {"locator", "frame_locator", "query_selector", "query_selector_all", "wait_for_selector",
+            "eval_on_selector", "eval_on_selector_all", "drag_and_drop"}
 # Page's shortcuts take the selector first. The same methods on a locator
 # take one argument less, so the number of arguments tells them apart.
+# Options (timeout=, force=, ...) don't count as arguments; these do.
 _SELECTOR_IF_ARGS = {
-    **dict.fromkeys(("click", "dblclick", "hover", "is_visible", "inner_text", "text_content", "input_value"), 1),
-    **dict.fromkeys(("fill", "press", "type", "select_option"), 2),
+    **dict.fromkeys(("click", "dblclick", "hover", "tap", "focus", "uncheck", "is_visible", "is_hidden",
+                     "is_enabled", "is_disabled", "is_editable", "is_checked", "inner_text", "inner_html",
+                     "text_content", "input_value"), 1),
+    **dict.fromkeys(("fill", "press", "type", "select_option", "get_attribute", "set_checked",
+                     "set_input_files", "dispatch_event"), 2),
 }
+_ARGUMENT_KEYWORDS = {"selector", "value", "label", "index", "element", "key", "text", "name", "checked",
+                      "files", "type"}
 
 
 def count_selectors(source: str) -> int:
@@ -34,8 +41,10 @@ def _is_selector(node: ast.AST) -> bool:
     if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
         return False
     method = node.func.attr
-    return (method in _FINDERS or method.startswith("get_by_")
-            or len(node.args) >= _SELECTOR_IF_ARGS.get(method, len(node.args) + 1))
+    if method in _FINDERS or method.startswith("get_by_"):
+        return True
+    given = len(node.args) + sum(k.arg in _ARGUMENT_KEYWORDS for k in node.keywords)
+    return method in _SELECTOR_IF_ARGS and given >= _SELECTOR_IF_ARGS[method]
 
 
 def count_tree(root: Path) -> Dict[str, int]:
