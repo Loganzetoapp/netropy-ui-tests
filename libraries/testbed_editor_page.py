@@ -77,9 +77,13 @@ class EditorBar(BasePage):
         expect(self.save_button).to_be_disabled(timeout=15_000)
 
     def delete_testbed(self) -> None:
-        """Delete the open testbed: the editor's Delete, then the confirm's.
-        The app then goes back to the dashboard. Only for a testbed this
-        test created."""
+        """Delete the open testbed: the editor's Delete, then the confirm's;
+        returns once the app has left the editor for the dashboard. Only for
+        a testbed this test created."""
+        # The editor has to be up: on the dashboard, "Delete" would match a
+        # Network Profiles row, and that profile may be a colleague's.
+        steps = self.page.get_by_role("tablist", name="Editor steps")
+        expect(steps).to_be_visible()
         delete = self.page.get_by_role("button", name="Delete", exact=True)
         expect(delete).to_be_visible(timeout=10_000)
         delete.click()
@@ -87,6 +91,7 @@ class EditorBar(BasePage):
         # dimmed behind the overlay, and the dialog's. Only its class tells
         # the dialog's apart.
         self.page.locator("button.btn-danger", has_text="Delete").click()
+        expect(steps).to_be_hidden(timeout=10_000)
 
     def start(self, start_button=None, timeout: int = 90_000, attempts: int = 1) -> None:
         """Click Start, confirm "Testbed is Inactive", and wait for traffic to
