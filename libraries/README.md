@@ -251,7 +251,7 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 | `session_strike_editor_page.py` | `SessionStrikeEditorPage`: ports and roles, addresses, the stream and its options, run length |
 | `run_page.py` | Statistics: wait for the saved run, verdict, pass criteria (the ⚙ popover), exports, delete run |
 | `unit_health.py` | crash detection: UI top bar + Controller health and datapath state |
-| `traffic_engine.py` | `TestbedSpec` → checked, recorded run |
+| `traffic_engine.py` | `TestbedSpec` → checked, recorded run; the five editor steps (`enable_ports`, `set_line_rates`, `set_addresses`, `add_streams`, `set_run_length`) that `CreateTestbedPage` uses too |
 | `testbed_spec.py` | the config block: `TestbedSpec` / `PortSpec` / `StreamSpec` |
 | `wan_emulator_page.py` | WAN emulator UI: engine state (Emulation, Default Actions), create / edit / delete a path, create one from a preset, endpoints, and `applied(spec)` / `path_created(spec)` / `routed(paths, endpoints)` context managers that always restore the engine (see `docs/wan-emulator-reference.md`) |
 | `wan_path_spec.py` | `WanPathSpec` / `Impairment`: a path's config block, per direction; checks the box's stored path against it and reads a stored path (a preset) back into a spec. `EndpointSpec` for per-stream routing |

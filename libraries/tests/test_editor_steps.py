@@ -43,6 +43,7 @@ UDP = ("add_stream", "UDP", {"quantity": 2, "name": None})
 TCP = ("add_stream", "TCP", {"quantity": 1, "name": None})
 SIZES = [("set_stream_frame_size", 0, 64), ("set_stream_frame_size", 1, 64)]
 ONE_WAY = ("set_stream_direction", 2, "1->2")
+STREAMS = [("open_step", 3), UDP, TCP, *SIZES, ONE_WAY]
 
 
 def spec(destination=None) -> TestbedSpec:
@@ -74,7 +75,7 @@ def facade() -> CreateTestbedPage:
 def test_the_engine_configures_a_spec():
     te = engine()
     te.configure(spec())
-    assert te.editor.calls == PORTS + [UDP, TCP, *SIZES, ONE_WAY, ("set_ramp", 2, 20, 2)]
+    assert te.editor.calls == PORTS + STREAMS + [("set_ramp", 2, 20, 2)]
 
 
 def test_the_facade_configures_the_same_testbed():
@@ -85,7 +86,7 @@ def test_the_facade_configures_the_same_testbed():
     tb.stream_config(({"protocol": "UDP", "frame_size": 64, "quantity": 2},
                       {"protocol": "TCP", "direction": "1->2"}))
     tb.load_profile_config(10)
-    assert tb.editor.calls == PORTS + [("open_step", 3), UDP, *SIZES, TCP, ONE_WAY, ("set_duration", 10)]
+    assert tb.editor.calls == PORTS + STREAMS + [("set_duration", 10)]
 
 
 def test_a_second_stream_config_leaves_the_first_streams_alone():

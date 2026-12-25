@@ -6,7 +6,7 @@
 build (create + configure) -> start (crash check on failure) -> wait for
 the saved run -> read it through the API -> summary-sheet checks."""
 from dataclasses import dataclass
-from typing import Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from playwright.sync_api import Page
 
@@ -15,7 +15,7 @@ from libraries.dashboard_page import DashboardPage
 from libraries.errors import SystemBadStateError
 from libraries.run_page import RunPage
 from libraries.testbed_editor_page import TestbedEditorPage
-from libraries.testbed_spec import TestbedSpec
+from libraries.testbed_spec import PortSpec, StreamSpec, TestbedSpec
 from libraries.unit_health import UnitHealth
 
 # How long a run may take beyond its configured length: activation,
@@ -72,46 +72,63 @@ class TrafficEngine:
         self.configure(spec)
 
     def configure(self, spec: TestbedSpec) -> None:
-        ed = self.editor
-        ed.open_step(1)
-        for n in spec.port_numbers:
-            ed.set_port_enabled(n, True)
-        for n, p in spec.ports.items():
+        self.enable_ports(spec.port_numbers)
+        self.set_line_rates(spec.ports)
+        self.set_addresses(spec.ports)
+        self.add_streams(spec.streams, frame_size=spec.frame_size)
+        self.set_run_length(spec.duration_s, spec.ramp)
+
+    # The five editor steps, in the order they are used. CreateTestbedPage
+    # calls them one at a time.
+    def enable_ports(self, ports: Iterable[int]) -> None:
+        self.editor.open_step(1)
+        for n in ports:
+            self.editor.set_port_enabled(n, True)
+
+    def set_line_rates(self, ports: Dict[int, PortSpec]) -> None:
+        for n, p in ports.items():
             if p.peer is not None:
-                ed.set_peer(n, p.peer)
+                self.editor.set_peer(n, p.peer)
             if p.rate is not None:
-                ed.set_line_rate(n, p.rate, p.unit)
-        for n, p in spec.ports.items():
+                self.editor.set_line_rate(n, p.rate, p.unit)
+
+    def set_addresses(self, ports: Dict[int, PortSpec]) -> None:
+        for n, p in ports.items():
             # A stream addresses its destination host; there is no separate
             # destination IP to point anywhere else (since 5.0.14).
-            others = {q.ip for m, q in spec.ports.items() if m != n}
+            others = {q.ip for m, q in ports.items() if m != n}
             assert not p.dst_ip or p.dst_ip in others, (
                 f"Port {n}: dst_ip {p.dst_ip} is no other port's IP; a stream can only "
                 "address a host in the testbed"
             )
             if p.ip:
-                ed.set_port_address(n, p.ip, p.cidr or 32, gateway_ip=p.gateway_ip)
+                self.editor.set_port_address(n, p.ip, p.cidr or 32, gateway_ip=p.gateway_ip)
                 if p.hosts != 1:
-                    ed.set_host_count(n, p.hosts)
-        for s in spec.streams:
-            ed.add_stream(s.protocol, quantity=s.quantity, name=s.name)
-        if spec.frame_size:
-            ed.set_all_frame_sizes(spec.frame_size)
-        for i, s in enumerate(self._expanded_streams(spec)):
-            if s.frame_size:
-                ed.set_stream_frame_size(i, s.frame_size)
-            if s.direction != "bidirectional":
-                ed.set_stream_direction(i, s.direction)
-        if spec.ramp:
-            ed.set_ramp(*spec.ramp)
-        else:
-            ed.set_duration(spec.duration_s)
+                    self.editor.set_host_count(n, p.hosts)
 
-    @staticmethod
-    def _expanded_streams(spec):
-        for s in spec.streams:
-            for _ in range(s.quantity):
-                yield s
+    def add_streams(self, streams: List[StreamSpec], frame_size: int = None) -> None:
+        """Add `streams` below any rows already there, then set each new
+        row's own frame size and direction. `frame_size` is "apply to all":
+        every row, earlier ones too."""
+        self.editor.open_step(3)
+        first = self.editor.stream_rows().count()
+        for s in streams:
+            self.editor.add_stream(s.protocol, quantity=s.quantity, name=s.name)
+        if frame_size:
+            self.editor.set_all_frame_sizes(frame_size)
+        rows = [s for s in streams for _ in range(s.quantity)]
+        for i, s in enumerate(rows, start=first):
+            if s.frame_size is not None:
+                self.editor.set_stream_frame_size(i, s.frame_size)
+            if s.direction != "bidirectional":
+                self.editor.set_stream_direction(i, s.direction)
+
+    def set_run_length(self, duration_s: int = None, ramp: Tuple[int, int, int] = None) -> None:
+        """A (up, hold, down) `ramp` if given, else a flat run of `duration_s`."""
+        if ramp:
+            self.editor.set_ramp(*ramp)
+        else:
+            self.editor.set_duration(duration_s)
 
     # --- run ----------------------------------------------------------
     def start(self, name: str, attempts: int = 1) -> None:
