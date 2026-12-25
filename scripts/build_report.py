@@ -3,8 +3,8 @@
     python scripts/build_report.py              # results/history -> results/index.html
     python scripts/build_report.py --history-dir X --out Y.html
 
-Runs automatically after every pytest session (see conftest.py's
-pytest_sessionfinish hook, which calls collect() then build() — "one
+Runs automatically after every pytest session (see scripts/pytest_hooks.py's
+pytest_sessionfinish, which calls collect() then build() — "one
 command, zero extra steps"). This module is also the manual rebuild path
 (`make report`), e.g. after pulling new history/*.json from someone else's
 branch without re-running any tests locally.

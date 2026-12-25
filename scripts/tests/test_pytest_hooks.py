@@ -1,8 +1,9 @@
-"""The suite's own pytest hooks, run for real in a throwaway project: the
+"""The suite's own pytest hooks (scripts/pytest_hooks.py), run for real in a throwaway project: the
 safety markers, skips for busy ports, the Stop button, one run at a time,
 and the history written at the end. Each run is a subprocess with a lock
 file of its own and recorders in place of the history and the report, so
 nothing touches a box, results/ or the real lock."""
+import ast
 import json
 import os
 import xml.etree.ElementTree as ET
@@ -18,20 +19,17 @@ pytest_plugins = ("pytester",)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 CONFTEST = '''
-import importlib.util
 import json
 import os
 from pathlib import Path
 
 from libraries.lab_lock import LabLock, LabLockError
 from scripts import build_report, collect_run
+from scripts import pytest_hooks as hooks
 
 HERE = Path(__file__).parent
-spec = importlib.util.spec_from_file_location("hooks_source", {source!r})
-hooks = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(hooks)
 hooks.LabLock = lambda: LabLock(HERE / "lab.lock")
-globals().update({{name: hook for name, hook in vars(hooks).items() if name.startswith("pytest_")}})
+globals().update({name: hook for name, hook in vars(hooks).items() if name.startswith("pytest_")})
 
 
 def note(event, **facts):
@@ -94,8 +92,30 @@ def project(pytester, monkeypatch) -> Project:
     for name in ("NETROPY_STOP_FILE", "PYTEST_ADDOPTS", "COLLECT_FAILS"):
         monkeypatch.delenv(name, raising=False)
     pytester.makeini("[pytest]\nmarkers =\n    hardware_free\n    stateful\n    quarantine\n")
-    pytester.makeconftest(CONFTEST.format(source=str(REPO_ROOT / "conftest.py")))
+    pytester.makeconftest(CONFTEST)
     return Project(pytester)
+
+
+HOOKS = {"pytest_collection_modifyitems", "pytest_deselected", "pytest_collection_finish", "pytest_terminal_summary",
+         "pytest_runtest_setup", "pytest_runtest_makereport", "pytest_sessionstart", "pytest_sessionfinish"}
+
+
+def hook_names(path: Path) -> set:
+    """The pytest_* names a file defines or imports at its top level."""
+    names = set()
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.FunctionDef):
+            names.add(node.name)
+        elif isinstance(node, ast.ImportFrom):
+            names.update(alias.asname or alias.name for alias in node.names)
+    return {name for name in names if name.startswith("pytest_")}
+
+
+def test_each_hook_is_registered_exactly_once():
+    """In both conftests a hook would run twice; in neither, not at all."""
+    assert hook_names(REPO_ROOT / "conftest.py") == set()
+    assert hook_names(REPO_ROOT / "tests" / "conftest.py") == HOOKS
+    assert hook_names(REPO_ROOT / "scripts" / "pytest_hooks.py") == HOOKS
 
 
 ONE_PASS = '''

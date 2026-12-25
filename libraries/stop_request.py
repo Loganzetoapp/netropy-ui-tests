@@ -1,7 +1,7 @@
 """Stop from the web dashboard. webapp/runner.py gives each pytest it starts
 a NETROPY_STOP_FILE path and creates that file when someone presses Stop.
 
-It's checked only between browser calls: before each test (conftest.py
+It's checked only between browser calls: before each test (scripts/pytest_hooks.py
 ends the session there) and in the library's long waits (RunPage's wait for
 a saved run), where StopRequested fails the test like any error, so its
 finally blocks and fixture teardowns run with a working browser: testbed

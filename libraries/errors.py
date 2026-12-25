@@ -1,4 +1,4 @@
-"""Exceptions the library raises. conftest.py's report hook keys on
+"""Exceptions the library raises. scripts/pytest_hooks.py keys on
 SystemBadStateError to mark a failure as a SYSTEM failure (unit unhealthy,
 run lost) rather than a test failure."""
 
@@ -12,7 +12,7 @@ class SystemBadStateError(AssertionError):
 
 class PortsBusyError(RuntimeError):
     """Ports this test needs are held by someone else's testbed. The
-    library never releases them; conftest.py's report hook turns this
+    library never releases them; scripts/pytest_hooks.py turns this
     into a skip."""
 
 

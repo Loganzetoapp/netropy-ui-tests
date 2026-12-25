@@ -160,7 +160,7 @@ def _run_code_for(history_file: Path) -> Optional[str]:
 def _lab_lock_refusal(completed) -> Optional[str]:
     """The lab lock's message, if it refused this run (another pytest run
     holds it, or its file can't be used) and the run exited before running
-    anything (conftest.py's pytest_sessionstart)."""
+    anything (scripts/pytest_hooks.py's pytest_sessionstart)."""
     for line in (getattr(completed, "stderr", None) or "").splitlines():
         for prefix in REFUSAL_PREFIXES:
             if prefix in line:
