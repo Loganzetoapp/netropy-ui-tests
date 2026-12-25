@@ -33,3 +33,12 @@ def held_by_others(rows: List[dict], wanted: Iterable[int],
             continue
         busy[row["port-id"]] = f"testbed {row.get('test-name')!r} ({row.get('user')})"
     return busy
+
+
+def reserved_by_hand(rows: List[dict], port: int) -> bool:
+    """Is `port` reserved with its own Reserve button, under this login: no
+    testbed holds it (`test-name` is empty)? Here `mine` can only say no:
+    True means the same shared login, not the same person."""
+    return any(row["port-id"] == port and bool(row.get("reserved")) and not row.get("test-name")
+               and row.get("mine") is not False
+               for row in rows)

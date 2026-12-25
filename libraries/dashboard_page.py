@@ -1,4 +1,5 @@
 import re
+from typing import Set
 
 from playwright.sync_api import Download, Locator, Page, expect
 
@@ -6,7 +7,7 @@ from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
 from libraries.errors import PortsBusyError
 from libraries.login_page import LoginPage
-from libraries.port_ownership import held_by_others
+from libraries.port_ownership import held_by_others, reserved_by_hand
 
 
 class DashboardPage(BasePage):
@@ -20,6 +21,8 @@ class DashboardPage(BasePage):
         self.testbeds_card = self._card("Testbeds")
         self.profiles_card = self._card("Network Profiles")
         self.marker = self.loaded_marker(page)
+        # Port numbers this object reserved by hand and hasn't released.
+        self.hand_reserved: Set[int] = set()
 
     def _card(self, title: str):
         """The dashboard card whose heading is "<title> <count>"."""
@@ -116,6 +119,7 @@ class DashboardPage(BasePage):
     def reserve_port(self, port) -> None:
         row = self.port_row(port)
         row.get_by_role("button", name="Reserve", exact=True).click()
+        self.hand_reserved.add(port_number(port))  # before the checks: if they fail, it still needs releasing
         expect(row.get_by_text("Reserved", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="Release", exact=True)).to_be_visible()
 
@@ -124,18 +128,36 @@ class DashboardPage(BasePage):
         testbed). Never call this on a port you didn't reserve."""
         row = self.port_row(port)
         row.get_by_role("button", name="Release", exact=True).click()
+        self.hand_reserved.discard(port_number(port))  # before the checks: from here on it may be someone else's
         expect(row.get_by_text("Unreserved", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="Reserve", exact=True)).to_be_visible()
+
+    def release_hand_reserved(self) -> None:
+        """Teardown for reserve_port: release the ports this object reserved
+        and hasn't released, if they are still reserved by hand. The suite's
+        login is shared, so a Release button alone doesn't make a port ours."""
+        if not self.hand_reserved:
+            return
+        self.open()
+        rows = self._controller_ports()
+        for port in sorted(self.hand_reserved):
+            if reserved_by_hand(rows, port):
+                self.release_port(port)
+        self.hand_reserved.clear()
+
+    @staticmethod
+    def _controller_ports() -> list:
+        from libraries.ntg_api import NtgApi
+
+        return NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS).ports()
 
     @staticmethod
     def port_holders(ports, own_testbed: str = None) -> dict:
         """{port number: "testbed 'X' (user)"} for each of `ports` that is
         reserved by anything but `own_testbed`, from the Controller's port
         list. The rule (never `mine`) is port_ownership.held_by_others."""
-        from libraries.ntg_api import NtgApi
-
-        api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
-        return held_by_others(api.ports(), {port_number(p) for p in ports}, own_testbed)
+        rows = DashboardPage._controller_ports()
+        return held_by_others(rows, {port_number(p) for p in ports}, own_testbed)
 
     def require_ports_free(self, ports, own_testbed: str = None) -> None:
         busy = self.port_holders(ports, own_testbed)
