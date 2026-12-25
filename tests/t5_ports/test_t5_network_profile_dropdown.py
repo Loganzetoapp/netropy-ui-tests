@@ -16,10 +16,8 @@ NAME = "T5-NetProfile"
 
 @pytest.mark.hardware_free
 def test_t5_network_profile_dropdown_default_state(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME)
+    ed = DashboardPage(dashboard).open_draft(NAME)
 
-    profile_select = page.get_by_role("combobox", name="Network profile")
-    expect(profile_select.locator("option:checked")).to_have_text("None (set up by hand)")
-    assert profile_select.locator("option").first.inner_text() == "None (set up by hand)"
-    expect(page.get_by_role("button", name="Save as", exact=True)).to_be_visible()
+    expect(ed.selected_network_profile()).to_have_text("None (set up by hand)")
+    assert ed.network_profile_options()[0] == "None (set up by hand)"
+    expect(ed.save_as_button()).to_be_visible()
