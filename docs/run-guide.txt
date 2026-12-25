@@ -431,6 +431,9 @@ RULES FOR THE SHARED BOX
 - Only run "-m stateful" when you mean to send traffic, and run one at a
   time (never in parallel).
 - Never automate "Reset All" on the dashboard.
+- One pytest run at a time: each run takes a lock (results/.lab.lock),
+  and a second run stops at once and says which run holds it. The lock
+  is per copy of the repo, so don't run from two clones at once either.
 - Prefer a browser to a terminal? Run "make run-dashboard" to get a local
   page where you can pick and run tests.
 
@@ -463,6 +466,17 @@ IF SOMETHING GOES WRONG
 
 "No module named ruff" (from make check)
     The dev tools came in after your .venv was made. Re-run "make setup".
+
+"Another pytest run is using the lab boxes (pid ...)" (exit code 3)
+    A run is already going, from a terminal or the web dashboard. Wait
+    for it to finish, or stop it with Ctrl-C in its terminal or Stop on
+    the dashboard, so it cleans up the boxes. Don't kill it: a killed run
+    skips its clean-up and can leave a testbed or ports reserved.
+
+"Can't use the lab lock file ..." (exit code 3)
+    The lock file can't be opened, e.g. a run under sudo left it owned
+    by root. If no pytest run is going, delete results/.lab.lock and run
+    again.
 
 Login fails in the smoke tests
     The username or password in .env is wrong, or the box isn't reachable

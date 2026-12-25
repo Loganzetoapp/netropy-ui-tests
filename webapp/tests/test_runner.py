@@ -727,3 +727,39 @@ def test_multiple_iterations_of_same_test_do_not_overwrite_each_others_screensho
     # Each iteration's copy preserved its own content — proof they didn't
     # clobber each other.
     assert dest_1.read_bytes() != dest_2.read_bytes()
+
+
+@pytest.mark.parametrize("message", [
+    "Another pytest run is using the lab boxes (pid 4242, since 2026-12-24T22:00:00+00:00). "
+    "Wait for it to finish, or stop it with Ctrl-C in its terminal or Stop on the web dashboard, "
+    "so it cleans up the boxes; never run two at once.",
+    "Can't use the lab lock file /repo/results/.lab.lock: [Errno 13] Permission denied. "
+    "If no pytest run is going, delete it and run again.",
+])
+def test_a_refused_run_ends_the_batch_and_is_not_a_finding(tmp_path, message):
+    """Every later iteration would be refused too, and a busy lab isn't a
+    product failure: no pending-review entry in netropy-ui-findings.md, no
+    Claude review."""
+    calls = []
+
+    def _refused(cmd, cwd, env, capture_output, text, timeout):
+        calls.append(cmd)
+
+        class _Result:
+            returncode = 3
+            stdout = ""
+            stderr = f"Exit: {message}\n"
+
+        return _Result()
+
+    runner = TestRunner(repo_root=tmp_path, history_dir=tmp_path / "history", subprocess_run=_refused)
+    reviewed = []
+    runner.enable_failure_review(object())
+    runner._queue_failure_review = lambda *a: reviewed.append(a)
+    events = list(runner.events(runner.start("tests/x.py::test_x", "hardware_free", 3)))
+    iterations = [e for e in events if type(e).__name__ == "IterationEvent" and e.status != "running"]
+    assert len(calls) == 1
+    assert [(e.status, e.detail) for e in iterations] == [("error", message)]
+    assert type(events[-1]).__name__ == "BatchCompleteEvent" and events[-1].passed == 0
+    assert reviewed == []
+    assert not (tmp_path / "netropy-ui-findings.md").exists()

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from libraries.lab_lock import BUSY_PREFIX
+from libraries.lab_lock import REFUSAL_PREFIXES
 from webapp import failure_review
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -158,11 +158,13 @@ def _run_code_for(history_file: Path) -> Optional[str]:
 
 
 def _lab_lock_refusal(completed) -> Optional[str]:
-    """The lab lock's message, if another pytest run held the lock and this
-    one exited before running anything (conftest.py's pytest_sessionstart)."""
+    """The lab lock's message, if it refused this run (another pytest run
+    holds it, or its file can't be used) and the run exited before running
+    anything (conftest.py's pytest_sessionstart)."""
     for line in (getattr(completed, "stderr", None) or "").splitlines():
-        if BUSY_PREFIX in line:
-            return line[line.index(BUSY_PREFIX):].strip()
+        for prefix in REFUSAL_PREFIXES:
+            if prefix in line:
+                return line[line.index(prefix):].strip()
     return None
 
 
@@ -411,6 +413,7 @@ class TestRunner:
             before = _snapshot_history_files(self._history_dir)
             test_result: Optional[dict] = None
             run_code: Optional[str] = None
+            refused = False
             cmd = [sys.executable, "-m", "pytest", batch.nodeid, "-m", batch.marker]
             if batch.headed:
                 cmd.append("--headed")
@@ -430,7 +433,9 @@ class TestRunner:
                 run_code = _run_code_for(history_file) if history_file else None
                 if test_result is None:
                     status = "error"
-                    detail = _lab_lock_refusal(completed) or "No result recorded for this run"
+                    refusal = _lab_lock_refusal(completed)
+                    refused = refusal is not None
+                    detail = refusal or "No result recorded for this run"
                 else:
                     status = _OUTCOME_TO_STATUS.get(test_result["outcome"], "error")
                     detail = test_result.get("failure_message")
@@ -456,6 +461,8 @@ class TestRunner:
                 IterationEvent(batch.id, i, batch.repeat_count, status, detail, run_code)
             )
 
+            if refused:
+                break  # the lab lock refused it: not a finding, and the next iteration would be refused too
             if status in ("failed", "error"):
                 self._queue_failure_review(batch.nodeid, detail, test_result)
             if batch.stopping:

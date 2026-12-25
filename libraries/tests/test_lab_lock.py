@@ -2,17 +2,20 @@
 (flock) on results/.lab.lock, so a run that dies, even by SIGKILL, frees
 it; the file's pid and start time only say who holds it (Review Focus 3:
 a stale file alone never blocks)."""
+import errno
+import fcntl
 import json
 import os
 import signal
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
 
-from libraries import paths
-from libraries.lab_lock import BUSY_EXIT_CODE, LabLock, LabLockBusy
+from libraries import lab_lock, paths
+from libraries.lab_lock import BUSY_EXIT_CODE, ERROR_PREFIX, LabLock, LabLockBusy, LabLockError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOLD = (
@@ -52,8 +55,10 @@ def test_a_held_lock_is_busy_and_names_the_holder(holder):
     started = json.loads(path.read_text())["started"]
     assert str(exc.value) == (
         f"Another pytest run is using the lab boxes (pid {proc.pid}, since {started}). "
-        "Wait for it to finish or stop it; never run two at once."
+        "Wait for it to finish, or stop it with Ctrl-C in its terminal or Stop on the web dashboard, "
+        "so it cleans up the boxes; never run two at once."
     )
+    assert "kill" not in str(exc.value)  # a killed run skips teardown on the shared box
 
 
 def test_a_killed_holder_leaves_its_file_but_never_blocks(holder):
@@ -93,3 +98,47 @@ def test_release_without_acquire_is_harmless(tmp_path):
 
 def test_busy_is_its_own_exit_code():
     assert BUSY_EXIT_CODE == 3
+
+
+def test_a_lock_file_it_cannot_open_says_which_file(tmp_path):
+    """A stale file it can't write (left by `sudo pytest`, say) is a clear
+    error naming the file, not an INTERNALERROR and not "busy"."""
+    if os.geteuid() == 0:
+        pytest.skip("root can open any file")
+    path = tmp_path / ".lab.lock"
+    path.write_text("{}")
+    path.chmod(0o444)
+    with pytest.raises(LabLockError) as exc:
+        LabLock(path).acquire()
+    assert not isinstance(exc.value, LabLockBusy)
+    assert str(exc.value).startswith(ERROR_PREFIX) and str(path) in str(exc.value)
+
+
+def test_a_filesystem_without_locks_is_an_error_not_busy(tmp_path, monkeypatch):
+    def no_locks(fd, operation):
+        raise OSError(errno.ENOLCK, "No locks available")
+
+    monkeypatch.setattr(lab_lock, "fcntl", types.SimpleNamespace(
+        flock=no_locks, LOCK_EX=fcntl.LOCK_EX, LOCK_NB=fcntl.LOCK_NB, LOCK_UN=fcntl.LOCK_UN))
+    path = tmp_path / ".lab.lock"
+    with pytest.raises(LabLockError) as exc:
+        LabLock(path).acquire()
+    assert not isinstance(exc.value, LabLockBusy)
+    assert str(path) in str(exc.value) and "No locks available" in str(exc.value)
+
+
+def test_without_fcntl_it_imports_and_says_runs_are_not_prevented(tmp_path):
+    """Windows has no fcntl: conftest.py and the dashboard import this
+    module, so it must import there (a1238a4 fixed the same crash in
+    collect_run). There the lock does nothing and says so."""
+    code = ("import sys\nsys.modules['fcntl'] = None\n"
+            "from pathlib import Path\n"
+            "from libraries.lab_lock import LabLock\n"
+            "a, b = LabLock(Path(sys.argv[1])), LabLock(Path(sys.argv[1]))\n"
+            "a.acquire(); b.acquire(); b.release(); a.release()\n"
+            "print('ok')\n")
+    env = dict(os.environ, PYTHONPATH=str(REPO_ROOT))
+    proc = subprocess.run([sys.executable, "-c", code, str(tmp_path / ".lab.lock")], env=env, cwd=tmp_path,
+                          capture_output=True, text=True, timeout=30)
+    assert proc.stdout.strip() == "ok", proc.stderr
+    assert "two pytest runs are not prevented" in proc.stderr

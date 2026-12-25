@@ -33,7 +33,7 @@ expect.set_options(timeout=10_000)
 from libraries import settings as _settings
 from libraries.dashboard_page import DashboardPage
 from libraries.errors import PortsBusyError, SystemBadStateError
-from libraries.lab_lock import BUSY_EXIT_CODE, LabLock, LabLockBusy
+from libraries.lab_lock import BUSY_EXIT_CODE, LabLock, LabLockError
 from libraries.login_page import LoginPage
 from libraries.stop_request import stop_requested
 
@@ -354,7 +354,7 @@ _LAB_LOCK = pytest.StashKey[LabLock]()
 def pytest_sessionstart(session):
     """One pytest run at a time on the lab boxes (libraries/lab_lock.py): a
     second run exits with BUSY_EXIT_CODE before any test, naming the run
-    that holds the lock. Listing tests (--collect-only: the web dashboard's
+    that holds the lock (or the lock file it can't use). Listing tests (--collect-only: the web dashboard's
     case list, make check's collect guard) isn't a run and never takes it.
     pytest_sessionfinish gives it back; the OS does if the run dies."""
     if session.config.getoption("collectonly", default=False):
@@ -362,7 +362,7 @@ def pytest_sessionstart(session):
     lock = LabLock()
     try:
         lock.acquire()
-    except LabLockBusy as exc:
+    except LabLockError as exc:
         pytest.exit(str(exc), returncode=BUSY_EXIT_CODE)
     session.config.stash[_LAB_LOCK] = lock
 
