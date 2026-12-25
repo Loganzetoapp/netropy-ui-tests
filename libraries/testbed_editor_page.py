@@ -1,7 +1,7 @@
 import re
 from typing import List
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from libraries.base_page import BasePage, number_text, port_label
@@ -492,6 +492,28 @@ class TestbedEditorPage(EditorBar):
         tip = self.page.get_by_text(re.compile(r"^Frame size must be"))
         expect(tip).to_be_visible()
         return tip.inner_text().strip()
+
+    def open_protocol_stack(self, index: int) -> Locator:
+        """Open the `index`-th stream's protocol-stack editor from its row and
+        return the dialog ("Edit stream N" since 5.0.34, "Protocol stack of
+        stream N" before)."""
+        self.stream_button(index, "Protocol").click()
+        stack = self.page.get_by_role("dialog", name=re.compile(rf"^(Protocol stack of|Edit) stream {index + 1}$"))
+        expect(stack).to_be_visible()
+        return stack
+
+    def stack_layers(self, stack: Locator) -> List[str]:
+        """The open dialog's frame layout, outermost first: ["Eth", "IPv4", "UDP", "Payload"]."""
+        layout = stack.get_by_role("group", name=re.compile(r"^Frame layout"))
+        return [text.split()[0] for text in layout.get_by_role("button").all_inner_texts()]
+
+    def stack_layer(self, stack: Locator, summary: str) -> Locator:
+        """The layer's button, by the start of its text: "L4 UDP Ports 10000 to 20000"."""
+        return stack.get_by_role("button", name=re.compile(rf"^{re.escape(summary)}"))
+
+    def close_protocol_stack(self, stack: Locator) -> None:
+        stack.get_by_role("button", name="Done", exact=True).click()
+        expect(stack).to_be_hidden()
 
     # --- 4 Traffic and Load Profile -------------------------------------
     # "Run Length" and "Traffic Load" are cards whose settings are collapsed
