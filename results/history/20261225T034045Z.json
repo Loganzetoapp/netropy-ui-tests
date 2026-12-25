@@ -1,0 +1,166 @@
+{
+  "schema_version": 2,
+  "run_id": "20261225T034045Z",
+  "run_code": "RUN-303",
+  "timestamp": "2026-12-25T03:40:45Z",
+  "git_sha": "b169dce",
+  "git_branch": "refactor/p4d-t4-t5-selectors",
+  "markers": "hardware_free and not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 125.603,
+  "tests": [
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_testbed.py::test_t4_create_testbed_adds_card_and_increments_counter[chromium]",
+      "outcome": "pass",
+      "duration": 6.338,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_disabled_until_module_picked[chromium]",
+      "outcome": "pass",
+      "duration": 2.175,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_create_validation.py::test_t4_create_duplicate_name_is_rejected[chromium]",
+      "outcome": "pass",
+      "duration": 4.469,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_card_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 4.191,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_delete_testbed.py::test_t4_delete_from_inside_edit_removes_tile[chromium]",
+      "outcome": "pass",
+      "duration": 5.786,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_duplicate_testbed.py::test_t4_duplicate_testbed_creates_card_with_distinct_uid[chromium]",
+      "outcome": "pass",
+      "duration": 6.45,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_export_import_roundtrip.py::test_t4_export_then_import_recreates_equivalent_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 7.553,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t4_testbeds/test_t4_import_malformed_file.py::test_t4_import_malformed_json_shows_error_no_broken_card[chromium]",
+      "outcome": "pass",
+      "duration": 1.966,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_unit_conversion.py::test_t5_line_rate_unit_dropdown_converts_value[chromium]",
+      "outcome": "pass",
+      "duration": 5.839,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_zero_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 15.53,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"0\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-zero-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_negative_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 15.892,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"-5\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-negative-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_above_link_speed_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 15.511,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"15\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-above-link-speed-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_line_rate_validation.py::test_t5_line_rate_non_numeric_is_rejected[chromium]",
+      "outcome": "fail",
+      "duration": 15.314,
+      "failure_message": "AssertionError: Locator expected to have attribute 'true'\nActual value: None \nCall log:\n  - Expect \"to_have_attribute\" with timeout 10000ms\n  - waiting for get_by_role(\"row\", name=re.compile(r\"^(Add|Remove) Port\\ 1 on this unit\\b\")).get_by_role(\"textbox\", name=re.compile(r\"^Bandwidth for port \"))\n    24 \u00d7 locator resolved to <input value=\"abc\" inputmode=\"decimal\" class=\"te-p-cin te-p-mono\" aria-label=\"Bandwidth for port A\"/>\n       - unexpected value \"null\"",
+      "screenshot": "artifacts/tests-t5-ports-test-t5-line-rate-validation-py-test-t5-line-rate-non-numeric-is-rejected-chromium/test-failed-1.png",
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_network_profile_dropdown.py::test_t5_network_profile_dropdown_default_state[chromium]",
+      "outcome": "pass",
+      "duration": 5.23,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_next_disabled_on_invalid_config.py::test_t5_next_disabled_when_bidirectional_peer_is_none[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port, so 'bidirectional port with no peer' can't be set. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_peer_port_excludes_self.py::test_t5_peer_port_options_exclude_self[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port Peer Port select (a stream's source/destination hosts replace it). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_roster_topology_view_toggle.py::test_t5_roster_and_topology_views_both_render[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Ports step's Roster/Topology view tabs. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_toggle_off_on_retains_config.py::test_t5_toggle_off_then_on_resets_bandwidth[chromium]",
+      "outcome": "pass",
+      "duration": 7.085,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_use_toggle_controls.py::test_t5_use_toggle_adds_and_removes_row_controls[chromium]",
+      "outcome": "pass",
+      "duration": 6.183,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}
