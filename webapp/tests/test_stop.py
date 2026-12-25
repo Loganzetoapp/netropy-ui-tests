@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 import webapp.app as app_module
 from webapp.runner import STOP_FORCE, STOP_GRACEFUL, BatchCompleteEvent, TestRunner
 
-# The repo's conftest.py hook and libraries.stop_request.check_stop, in miniature.
+# The hook in scripts/pytest_hooks.py and libraries.stop_request.check_stop, in miniature.
 CONFTEST = '''
 import os, pathlib
 import pytest

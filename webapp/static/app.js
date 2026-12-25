@@ -1362,7 +1362,7 @@ function outcomePillClass(outcome) {
 
 // A failure the suite attributed to the unit itself being unhealthy
 // (offline / recovery mode / disconnected testbed / lost run stats) —
-// conftest.py's SystemBadStateError, recorded as failure_kind "system".
+// SystemBadStateError in libraries/errors.py, recorded as failure_kind "system".
 // Shown as its own pill so it isn't mistaken for a test finding a bug in
 // a healthy unit.
 function outcomePill(outcome, failureKind) {

@@ -105,7 +105,7 @@ def test_next_run_code_recovers_from_corrupt_counter_file(tmp_path):
 
 
 def test_system_failure_kind_is_recorded_from_junit_property(tmp_path):
-    """conftest.py tags SystemBadStateError failures with a junit
+    """scripts/pytest_hooks.py tags SystemBadStateError failures with a junit
     property; the history entry must carry it as failure_kind."""
     import xml.etree.ElementTree as ET
 

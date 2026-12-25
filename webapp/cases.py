@@ -1,8 +1,8 @@
 """The cases of a parametrized test ("...::test_x[chromium-UDP-1500B-1host]"),
 listed by pytest itself. catalog.py reads source with the AST, so it can't
 count cases built in code (a generator, a loop over a dict); pytest's
---collect-only can. Collection only imports the test files: conftest.py
-records no history for a collect-only session, and nothing talks to the
+--collect-only can. Collection only imports the test files:
+scripts/pytest_hooks.py records no history for a collect-only session, and nothing talks to the
 box. Results are cached until the test's file changes.
 """
 from __future__ import annotations

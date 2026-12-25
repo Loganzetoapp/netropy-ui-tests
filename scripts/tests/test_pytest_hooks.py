@@ -19,6 +19,7 @@ pytest_plugins = ("pytester",)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 CONFTEST = '''
+import inspect
 import json
 import os
 from pathlib import Path
@@ -47,15 +48,24 @@ def lock_is_free():
     return True
 
 
-def collect(markers="", **_):
-    note("collect", markers=markers, junit=(HERE / "results" / "junit.xml").exists(), lock_free=lock_is_free())
+real_collect, real_build = inspect.signature(collect_run.collect), inspect.signature(build_report.build)
+
+
+def collect(*args, **kwargs):
+    call = real_collect.bind(*args, **kwargs).arguments  # refuses what the real one would
+    note("collect", markers=call.get("markers"), version=call.get("version_lookup") is collect_run.ntg_version,
+         junit=(HERE / "results" / "junit.xml").exists(), lock_free=lock_is_free())
     if os.environ.get("COLLECT_FAILS"):
         raise RuntimeError("disk full")
     return HERE / "run.json"
 
 
-collect_run.collect = collect
-build_report.build = lambda *_, **__: note("build")
+def build(*args, **kwargs):
+    real_build.bind(*args, **kwargs)
+    note("build")
+
+
+collect_run.collect, build_report.build = collect, build
 
 
 def pytest_unconfigure(config):
@@ -101,13 +111,17 @@ HOOKS = {"pytest_collection_modifyitems", "pytest_deselected", "pytest_collectio
 
 
 def hook_names(path: Path) -> set:
-    """The pytest_* names a file defines or imports at its top level."""
+    """The pytest_* names a file defines, imports or sets (pytest_plugins) at
+    its top level; an import of everything counts as one more."""
     names = set()
     for node in ast.parse(path.read_text()).body:
         if isinstance(node, ast.FunctionDef):
             names.add(node.name)
         elif isinstance(node, ast.ImportFrom):
-            names.update(alias.asname or alias.name for alias in node.names)
+            names.update(f"pytest_* from {node.module}" if alias.name == "*" else alias.asname or alias.name
+                         for alias in node.names)
+        elif isinstance(node, ast.Assign):
+            names.update(target.id for target in node.targets if isinstance(target, ast.Name))
     return {name for name in names if name.startswith("pytest_")}
 
 
@@ -238,7 +252,8 @@ def test_history_is_written_after_the_junit_file_and_before_the_lock_is_given_ba
     assert result.ret == pytest.ExitCode.OK
     events = project.events()
     assert list(events) == ["collect", "build", "end"]
-    assert events["collect"] == {"event": "collect", "markers": "hardware_free", "junit": True, "lock_free": False}
+    assert events["collect"] == {"event": "collect", "markers": "hardware_free", "version": True, "junit": True,
+                                 "lock_free": False}
     assert events["end"]["lock_free"]
 
 

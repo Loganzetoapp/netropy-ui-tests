@@ -1,10 +1,5 @@
 """Unit tests for webapp/catalog.py — pure AST parsing, no pytest suite
-dependency, no browser. Run with:
-    pytest --confcutdir=webapp webapp/tests/test_catalog.py -v
-(--confcutdir keeps this from picking up the repo-root conftest.py, which
-is for the real Playwright suite and would otherwise try to write a
-results/history entry for these unit tests too.)
-"""
+dependency, no browser. Run with `make unit`."""
 from pathlib import Path
 
 from webapp.catalog import _group_label, _is_combined_suite_file, discover_groups
