@@ -14,32 +14,37 @@ from libraries import DashboardPage
 NAME = "T6-InvalidInput"
 
 
-def _enter(page, field_name, text):
-    ed = DashboardPage(page).open_draft(NAME, ports=(1, 2), step=2)
-    field = ed.network_row(1).get_by_role("textbox", name=field_name)
+def _step_2(page):
+    return DashboardPage(page).open_draft(NAME, ports=(1, 2), step=2)
+
+
+def _enter(field, text):
     field.fill(text)
     field.press("Tab")
-    return ed, field
+    return field
 
 
 @pytest.mark.hardware_free
 def test_t6_malformed_source_ip_is_flagged(dashboard: Page, clean_up):
-    ed, ip = _enter(dashboard, "IP address", "not.an.ip")
+    ed = _step_2(dashboard)
+    ip = _enter(ed.ip_address_field(1), "not.an.ip")
     expect(ip).to_have_attribute("aria-invalid", "true")
-    expect(ed.host_details(1).get_by_role("alert")).to_have_text("Enter an IPv4 address")
+    expect(ed.host_alert(1)).to_have_text("Enter an IPv4 address")
 
 
 @pytest.mark.hardware_free
 def test_t6_out_of_range_octet_is_flagged(dashboard: Page, clean_up):
-    ed, ip = _enter(dashboard, "IP address", "10.0.0.999")
+    ed = _step_2(dashboard)
+    ip = _enter(ed.ip_address_field(1), "10.0.0.999")
     expect(ip).to_have_attribute("aria-invalid", "true")
-    expect(ed.host_details(1).get_by_role("alert")).to_have_text("Enter an IPv4 address")
+    expect(ed.host_alert(1)).to_have_text("Enter an IPv4 address")
 
 
 @pytest.mark.hardware_free
 def test_t6_bad_mac_format_is_flagged(dashboard: Page, clean_up):
-    ed, mac = _enter(dashboard, "Source MAC", "zz:zz:zz:zz:zz:zz")
+    ed = _step_2(dashboard)
+    mac = _enter(ed.source_mac_field(1), "zz:zz:zz:zz:zz:zz")
     expect(mac).to_have_attribute("aria-invalid", "true")
-    expect(ed.host_details(1).get_by_role("alert")).to_have_text(
+    expect(ed.host_alert(1)).to_have_text(
         "Enter a MAC like 02:00:00:00:00:01"
     )

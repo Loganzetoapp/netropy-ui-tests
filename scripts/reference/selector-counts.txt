@@ -24,11 +24,7 @@
 6 tests/t5_ports/test_t5_roster_topology_view_toggle.py
 9 tests/t6_network_config/test_t6_cards_table_view_sync.py
 10 tests/t6_network_config/test_t6_dst_autofill_button.py
-7 tests/t6_network_config/test_t6_encap_dropdown.py
 5 tests/t6_network_config/test_t6_gateway_destmac_toggle.py
-3 tests/t6_network_config/test_t6_host_count_math.py
-4 tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py
-5 tests/t6_network_config/test_t6_ip_inc_range.py
 4 tests/t7_streams/test_t7_distribute_across_ports.py
 5 tests/t7_streams/test_t7_frame_size_apply_to_all.py
 6 tests/t7_streams/test_t7_layer_chip_opens_editor.py
