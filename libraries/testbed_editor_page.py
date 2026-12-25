@@ -275,8 +275,10 @@ class TestbedEditorPage(EditorBar):
             more.click()
         expect(more).not_to_have_attribute("aria-expanded", "true")
 
-    # One field of the port's first host each, for a test to read or fill:
-    # the first three are in the host's row, the rest in its More panel.
+    # One field of the port's first host each, for a test to read or fill. The
+    # first three are in the host's row: step 2 has to be open. The rest are in
+    # its More panel, and open step 2 and the panel if they're closed; to check
+    # that an edit leaves the panel open, get the locators before it.
     def ip_address_field(self, port):
         return self.network_row(port).get_by_role("textbox", name="IP address")
 
