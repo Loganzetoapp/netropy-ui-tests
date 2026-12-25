@@ -2,9 +2,12 @@
 they said about the 2026-12-24 batch then, they still say now."""
 import copy
 import re
+import subprocess
+import sys
 
 import pytest
 
+from libraries import paths
 from libraries.tests import wan_golden
 
 SHEETS = wan_golden.load()
@@ -36,3 +39,17 @@ def test_missing_measurements_fail_the_checks_instead_of_raising(sheet):
     last = bare["runs"][-1]
     last.update(wan={k: v for k, v in last["wan"].items() if k == "marks"}, samples=[])
     assert [c for c in wan_golden.replay(bare) if c["enforced"] and not c["ok"]]
+
+
+def test_the_checks_load_without_playwright():
+    code = "import sys, libraries.wan_checks; print('playwright' in sys.modules)"
+    out = subprocess.run([sys.executable, "-c", code], cwd=paths.ROOT, capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "False"
+
+
+def test_the_bench_still_offers_what_tests_import_from_it():
+    from libraries import wan_bench, wan_checks
+
+    for name in ("WanRun", "MIN_LATENCY_SLACK_MS", "latency_tolerance_ms", "burst_queue_ms",
+                 "loss_tolerance_pp", "_growth"):
+        assert getattr(wan_bench, name) is getattr(wan_checks, name)

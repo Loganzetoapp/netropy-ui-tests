@@ -12,9 +12,10 @@ import sys
 from pathlib import Path
 from typing import List
 
+from libraries import wan_checks
 from libraries.run_metrics import RunMetrics
 from libraries.traffic_engine import RunResult
-from libraries.wan_bench import WanBench, WanRun
+from libraries.wan_checks import WanRun
 from libraries.wan_path_spec import Impairment, WanPathSpec
 
 DATA = Path(__file__).parent / "data" / "wan-batch-2026-12.json"
@@ -77,14 +78,13 @@ def _impairment(described: dict) -> Impairment:
 def replay(sheet: dict) -> List[dict]:
     """The checks today's code records for the sheet's runs, as the sheet
     would store them."""
-    bench = WanBench.__new__(WanBench)  # the checks use nothing but its metrics
-    bench.metrics = RunMetrics(sheet["test"])
+    metrics = RunMetrics(sheet["test"])
     runs = [_run(run, sheet["test"]) for run in sheet["runs"]]
     for run, recorded in zip(runs, sheet["runs"]):
         if "reused-from" not in recorded["wan"]:  # checked by the test that measured it
-            bench._check_frame_accounting(run)
-    _check(bench, sheet, runs[0], runs[-1])
-    return json.loads(json.dumps(bench.metrics.record["checks"]))
+            wan_checks.check_frame_accounting(metrics, run)
+    _check(metrics, sheet, runs[0], runs[-1])
+    return json.loads(json.dumps(metrics.record["checks"]))
 
 
 def _run(run: dict, test: str) -> WanRun:
@@ -94,33 +94,33 @@ def _run(run: dict, test: str) -> WanRun:
                   per_path=wan.get("per-path") or {}, marks=wan.get("marks") or {})
 
 
-def _check(bench: WanBench, sheet: dict, base: WanRun, run: WanRun) -> None:
+def _check(metrics: RunMetrics, sheet: dict, base: WanRun, run: WanRun) -> None:
     """The check_* call the sheet's test makes."""
     test, impairment = sheet["test"], sheet["impairment"]
     area = AREA.match(test).group(1)
     if area == "t21":
         routes = {flow: path_spec(p) for flow, p in enumerate(impairment["routes"].values())}
-        bench.check_per_stream(run, base, routes)
+        wan_checks.check_per_stream(metrics, run, base, routes)
         return
     path = path_spec(impairment)
     if area == "t15":
-        bench.check_delay(run, base, path)
+        wan_checks.check_delay(metrics, run, base, path)
     elif area == "t16":
-        bench.check_loss(run, base, path)
+        wan_checks.check_loss(metrics, run, base, path)
     elif area == "t17":
-        bench.check_bandwidth(run, base, path)
+        wan_checks.check_bandwidth(metrics, run, base, path)
     elif area == "t20":
-        bench.check_preset(run, base, path)
+        wan_checks.check_preset(metrics, run, base, path)
     elif "test_t18_jitter.py" in test:
-        bench.check_jitter(run, base, path)
+        wan_checks.check_jitter(metrics, run, base, path)
     elif "test_t18_duplicate_reorder.py" in test:
-        bench.check_sequence(run, path)
+        wan_checks.check_sequence(metrics, run, path)
     elif "test_t19_change_mid_run.py" in test:
-        bench.check_change(run, base, path, path_spec(impairment["then"]))
+        wan_checks.check_change(metrics, run, base, path, path_spec(impairment["then"]))
     elif "test_t19_long_delay_drain.py" in test:
-        bench.check_drain(run, base, path)
+        wan_checks.check_drain(metrics, run, base, path)
     elif "test_t19_outage.py" in test:
-        bench.check_outage(run, path)
+        wan_checks.check_outage(metrics, run, path)
     else:
         raise KeyError(f"no check known for {test}")
 
