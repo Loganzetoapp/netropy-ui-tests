@@ -30,41 +30,26 @@ NAME = "T4-ExportImport"
 
 @pytest.mark.hardware_free
 def test_t4_export_then_import_recreates_equivalent_testbed(dashboard: Page, clean_up, tmp_path):
-    page = dashboard
+    board = DashboardPage(dashboard)
+    board.create_testbed(NAME)
+    expect(board.testbed_entry(NAME)).to_have_count(1, timeout=10000)
 
-    DashboardPage(page).create_testbed(NAME)
-    expect(DashboardPage(page).testbed_entry(NAME)).to_have_count(1, timeout=10000)
-
-    tile = DashboardPage(page).testbed_entry(NAME)
-    tile.locator('[data-tip="Export config JSON"] button').click()
-    expect(page.get_by_role("button", name="Export anyway", exact=True)).to_be_visible(
-        timeout=10000
-    )
-    with page.expect_download(timeout=10000) as download_info:
-        page.get_by_role("button", name="Export anyway", exact=True).click()
-    download = download_info.value
+    download = board.export_testbed(NAME)
     assert download.suggested_filename == f"{NAME}.json"
 
     export_path = tmp_path / download.suggested_filename
     download.save_as(str(export_path))
     exported = export_path.read_text()
 
-    DashboardPage(page).remove_testbed(NAME)
+    board.remove_testbed(NAME)
 
-    DashboardPage(page).import_testbed(export_path)
-    expect(DashboardPage(page).testbed_entry(NAME)).to_have_count(1, timeout=10000)
+    board.import_testbed(export_path)
+    expect(board.testbed_entry(NAME)).to_have_count(1, timeout=10000)
 
     # Round-trip: export the re-imported testbed and compare config bodies
     # (name/feature/port/stream) — not the UID, which is always freshly
     # minted server-side on creation.
-    tile = DashboardPage(page).testbed_entry(NAME)
-    tile.locator('[data-tip="Export config JSON"] button').click()
-    expect(page.get_by_role("button", name="Export anyway", exact=True)).to_be_visible(
-        timeout=10000
-    )
-    with page.expect_download(timeout=10000) as second_download_info:
-        page.get_by_role("button", name="Export anyway", exact=True).click()
-    reexported = second_download_info.value.path()
+    reexported = board.export_testbed(NAME).path()
 
     with open(reexported) as f:
         reexported_data = json.load(f)

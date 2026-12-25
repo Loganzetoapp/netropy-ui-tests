@@ -1,6 +1,6 @@
 import re
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Download, Locator, Page, expect
 
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
@@ -161,6 +161,21 @@ class DashboardPage(BasePage):
     def create_name_field(self):
         return self.create_dialog().get_by_label("Testbed name")
 
+    def pick_module(self, module: str) -> None:
+        """Pick "Traffic Engine" / "Session Strike" in the open Create dialog.
+        Its Create button is disabled until a module is picked (5.0.14)."""
+        self.create_dialog().get_by_role("radiogroup", name="Module").get_by_role(
+            "radio", name=re.compile(rf"^{re.escape(module)}\b")
+        ).check()
+
+    def create_submit_button(self) -> Locator:
+        return self.create_dialog().get_by_role("button", name=re.compile(r"Create$"))
+
+    def cancel_create(self) -> None:
+        dialog = self.create_dialog()
+        dialog.get_by_role("button", name="Cancel", exact=True).click()
+        expect(dialog).to_be_hidden()
+
     def create_testbed(self, name: str, activatable: bool = True, module: str = "Traffic Engine"):
         """Create an inactive draft for `module` ("Traffic Engine", "Session
         Strike"); returns its tile. With `activatable` (the default) the
@@ -184,10 +199,8 @@ class DashboardPage(BasePage):
                 f"Testbed name {name!r} ({len(name)} chars) doesn't fit the Create dialog's "
                 f"{field.get_attribute('maxlength')}-character limit; nothing was created"
             ) from None
-        dialog.get_by_role("radiogroup", name="Module").get_by_role(
-            "radio", name=re.compile(rf"^{re.escape(module)}\b")
-        ).check()
-        dialog.get_by_role("button", name=re.compile(r"Create$")).click()
+        self.pick_module(module)
+        self.create_submit_button().click()
         expect(dialog).to_have_count(0, timeout=10_000)
         # Since 5.0.15 the new draft opens in its editor, a moment after the
         # dialog closes. Wait for that, then go back: callers expect the
@@ -202,6 +215,17 @@ class DashboardPage(BasePage):
         """Feed a testbed JSON to the Testbeds card's Import (a hidden file
         input behind the "Import testbed JSON" button)."""
         self.testbeds_card.locator('input[type="file"]').set_input_files(str(path))
+
+    def export_testbed(self, name: str) -> Download:
+        """The testbed's "Export config JSON" icon -> "Export anyway"; returns
+        the Download ("<name>.json"). A draft always gets that confirm first
+        ("incomplete and not active on the unit"), even a valid one."""
+        self.tile_icon(name, "Export config JSON").click()
+        confirm = self.page.get_by_role("button", name="Export anyway", exact=True)
+        expect(confirm).to_be_visible(timeout=10_000)
+        with self.page.expect_download(timeout=10_000) as download:
+            confirm.click()
+        return download.value
 
     def testbed_uid(self, name: str) -> str:
         """The testbed's 32-hex UID. Its row carries it only as the tooltip

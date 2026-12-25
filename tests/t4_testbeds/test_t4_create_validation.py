@@ -22,18 +22,16 @@ NAME = "T4-Validation"
 def test_t4_create_disabled_until_module_picked(dashboard: Page, clean_up):
     board = DashboardPage(dashboard)
     board.create_button.click()
-    dialog = board.create_dialog()
-    create_btn = dialog.get_by_role("button", name="Create", exact=True)
+    create_btn = board.create_submit_button()
     expect(create_btn).to_be_disabled()
 
-    dialog.get_by_role("radio", name="Traffic Engine", exact=True).click()
+    board.pick_module("Traffic Engine")
     board.create_name_field().fill("")
     # Empty is allowed now: the placeholder is the name Create will use.
     expect(board.create_name_field()).to_have_attribute("placeholder", re.compile(r"^TE-\d+$"))
     expect(create_btn).to_be_enabled()
 
-    dialog.get_by_role("button", name="Cancel", exact=True).click()
-    expect(dialog).to_be_hidden()
+    board.cancel_create()
 
 
 @pytest.mark.hardware_free
@@ -44,15 +42,13 @@ def test_t4_create_duplicate_name_is_rejected(dashboard: Page, clean_up):
     # Second attempt with the same name is rejected, and no second card
     # is created.
     board.create_button.click()
-    dialog = board.create_dialog()
-    dialog.get_by_role("radio", name="Traffic Engine", exact=True).click()
+    board.pick_module("Traffic Engine")
     board.create_name_field().fill(NAME)
-    dialog.get_by_role("button", name="Create", exact=True).click()
+    board.create_submit_button().click()
 
     expect(dashboard.get_by_text(f"a config named '{NAME}' already exists")).to_be_visible()
-    expect(dialog).to_be_visible()
+    expect(board.create_dialog()).to_be_visible()
     expect(board.testbed_entry(NAME)).to_have_count(1)
 
     # Back out of the still-open dialog so teardown finds a clean dashboard.
-    dialog.get_by_role("button", name="Cancel", exact=True).click()
-    expect(dialog).to_be_hidden()
+    board.cancel_create()

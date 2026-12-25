@@ -76,6 +76,18 @@ class EditorBar(BasePage):
         assert response.ok, f"Save refused: HTTP {response.status} {response.text()[:300]}"
         expect(self.save_button).to_be_disabled(timeout=15_000)
 
+    def delete_testbed(self) -> None:
+        """Delete the open testbed: the editor's Delete, then the confirm's.
+        The app then goes back to the dashboard. Only for a testbed this
+        test created."""
+        delete = self.page.get_by_role("button", name="Delete", exact=True)
+        expect(delete).to_be_visible(timeout=10_000)
+        delete.click()
+        # With the confirm open, two buttons are named "Delete": the editor's,
+        # dimmed behind the overlay, and the dialog's. Only its class tells
+        # the dialog's apart.
+        self.page.locator("button.btn-danger", has_text="Delete").click()
+
     def start(self, start_button=None, timeout: int = 90_000, attempts: int = 1) -> None:
         """Click Start, confirm "Testbed is Inactive", and wait for traffic to
         actually run (a Stop button appears). `start_button` defaults to the
