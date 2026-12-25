@@ -4,10 +4,7 @@
 17 tests/t10_t12_lifecycle/test_t10_live_view_badges_and_controls.py
 3 tests/t10_t12_lifecycle/test_t10_port_conflict_while_active.py
 5 tests/t10_t12_lifecycle/test_t10_rapid_stop_restart_cycle.py
-3 tests/t1_auth/test_t1_concurrent_sessions.py
-4 tests/t1_auth/test_t1_invalid_password.py
-6 tests/t1_auth/test_t1_logout.py
-3 tests/t1_auth/test_t1_valid_login.py
+1 tests/t1_auth/test_t1_invalid_password.py
 1 tests/t2_dashboard/test_t2_dashboard_loads.py
 2 tests/t2_dashboard/test_t2_licenses_section_shows_gating.py
 1 tests/t3_port_management/test_t3_release_port.py
