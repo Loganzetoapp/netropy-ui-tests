@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "run_id": "20261225T031437Z",
+  "run_code": "RUN-294",
+  "timestamp": "2026-12-25T03:14:37Z",
+  "git_sha": "223af68",
+  "git_branch": "refactor/p4c-t7-selectors",
+  "markers": "hardware_free and not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 60.382,
+  "tests": [
+    {
+      "nodeid": "tests/t7_streams/test_t7_add_stream_names.py::test_t7_add_stream_names_auto_increment[chromium]",
+      "outcome": "pass",
+      "duration": 9.4,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_delete_streams_to_zero.py::test_t7_deleting_all_streams_disables_apply[chromium]",
+      "outcome": "pass",
+      "duration": 8.117,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_distribute_across_ports.py::test_t7_distribute_across_ports_alternate_vs_sequence[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-stream Interface Port ID and the All Ports / Alternate / Sequence buttons (a stream's source host sets its port). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_duplicate_stream.py::test_t7_clone_stream_creates_distinct_named_copy[chromium]",
+      "outcome": "pass",
+      "duration": 7.021,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_apply_to_all.py::test_t7_frame_size_apply_to_all_then_per_row_edit_sticks[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Streams step's frame size \"Apply to all\". Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_below_64_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 7.574,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_above_9216_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 7.298,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_non_numeric_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 7.083,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_frame_size_bounds.py::test_t7_frame_size_jumbo_max_is_accepted[chromium]",
+      "outcome": "pass",
+      "duration": 6.932,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_layer_chip_opens_editor.py::test_t7_protocol_opens_stack_editor[chromium]",
+      "outcome": "pass",
+      "duration": 6.899,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_stream_state_toggle.py::test_t7_stream_disabled_state_persists_across_navigation[chromium]",
+      "outcome": "skip",
+      "duration": 0.024,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the per-stream enabled/disabled STATE pill. Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}
