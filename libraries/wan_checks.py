@@ -5,8 +5,9 @@ be replayed through it (libraries/tests/test_wan_checks_golden.py).
 
 WanBench (wan_bench.py) makes the runs and calls these: a test's
 wan_bench.check_delay(run, baseline, path) is check_delay(metrics, run,
-baseline, path) here. A measurement a box didn't give is None, and a check
-on None fails."""
+baseline, path) here. Emulator counters or per-second samples a box didn't
+give are None, and a check on None fails. A missing drop, duplicate or
+jitter number reads as 0."""
 from __future__ import annotations
 
 import math
@@ -501,12 +502,11 @@ def check_preset(metrics, run: WanRun, baseline: WanRun, path: WanPathSpec,
                       unit="frames", enforced=exact)
         offered = run.steady_mbps(from_port, "tx-rate")
         received = run.steady_mbps(to_port, "rx-rate")
-        if offered and received is not None:
-            expected = round(offered * (1 - imp.loss_pct / 100), 3)
-            metrics.check(f"{name} received rate = offered less loss (below the cap)",
-                          expected=expected, measured=received,
-                          tolerance=max(expected * THROUGHPUT_TOLERANCE_PCT / 100, 0.01),
-                          unit="Mbps", enforced=exact)
+        expected = round(offered * (1 - imp.loss_pct / 100), 3) if offered else None
+        metrics.check(f"{name} received rate = offered less loss (below the cap)",
+                      expected=expected, measured=received,
+                      tolerance=max((expected or 0) * THROUGHPUT_TOLERANCE_PCT / 100, 0.01),
+                      unit="Mbps", enforced=exact)
 
 
 def check_per_stream(metrics, run: WanRun, baseline: WanRun, routes: Dict[int, WanPathSpec]) -> None:

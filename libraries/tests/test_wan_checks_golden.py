@@ -14,6 +14,8 @@ SHEETS = wan_golden.load()
 # Recorded by the bench or the traffic engine, not by a check_* method.
 NOT_REPLAYED = re.compile(r"avg TX = configured rate|on the Statistics page|: frames (sent|received)$"
                           r"|: run length$|emulator buffer failures|: loss %$")
+# Runs with an enforced check on the per-second rates or latency.
+READS_SAMPLES = re.compile(r"test_t17_|test_t19_latency_steps|test_t19_outage|wifi-n")
 each_sheet = pytest.mark.parametrize("sheet", SHEETS, ids=lambda s: s["test"].split("::")[-1])
 
 
@@ -31,14 +33,29 @@ def test_the_replay_covers_every_check_method_and_leaves_out_only_known_ones():
     assert [name for name in left if not NOT_REPLAYED.search(name)] == []
 
 
-@each_sheet
-def test_missing_measurements_fail_the_checks_instead_of_raising(sheet):
-    """No counters from the emulator, no per-second samples in the saved
-    run: a failed check that says so, not a crash and not a pass."""
+def _without(sheet, part):
+    """The sheet as if the impaired run had come back without the emulator's
+    counters, or the saved run without its per-second samples."""
     bare = copy.deepcopy(sheet)
     last = bare["runs"][-1]
-    last.update(wan={k: v for k, v in last["wan"].items() if k == "marks"}, samples=[])
-    assert [c for c in wan_golden.replay(bare) if c["enforced"] and not c["ok"]]
+    if part == "samples":
+        last["samples"] = []
+    else:
+        last["wan"] = {k: v for k, v in last["wan"].items() if k == "marks"}
+    return bare
+
+
+@pytest.mark.parametrize("part", ["counters", "samples"])
+@each_sheet
+def test_a_missing_measurement_fails_every_check_that_reads_it(sheet, part):
+    """Not a crash, not a pass, and not a check that quietly isn't there."""
+    full = {c["name"]: c for c in wan_golden.replay(sheet) if c["enforced"]}
+    bare = {c["name"]: c for c in wan_golden.replay(_without(sheet, part))}
+    assert [name for name in full if name not in bare] == []
+    affected = [name for name in full if bare[name] != full[name]]
+    assert [name for name in affected if bare[name]["ok"]] == []
+    # Every run's frame counts need the counters; only these need samples.
+    assert bool(affected) == (part == "counters" or READS_SAMPLES.search(sheet["test"]) is not None)
 
 
 def test_the_checks_load_without_playwright():
