@@ -1,7 +1,8 @@
 """Which of the ports a test wants are held by someone else (spec invariant
-3): a pure function of the Controller's port list, so the rule is checked
-without a box (libraries/tests/test_port_ownership.py).
-DashboardPage.port_holders reads the list and calls it."""
+3), and which are reserved by hand: pure functions of the Controller's port
+list, so the rules are checked without a box (libraries/tests/
+test_port_ownership.py, test_hand_reservation.py). DashboardPage reads the
+list and calls them."""
 from typing import Dict, Iterable, List, Optional
 
 from libraries.errors import PortsMissingError

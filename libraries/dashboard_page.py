@@ -117,18 +117,29 @@ class DashboardPage(BasePage):
         return None
 
     def reserve_port(self, port) -> None:
-        row = self.port_row(port)
-        row.get_by_role("button", name="Reserve", exact=True).click()
-        self.hand_reserved.add(port_number(port))  # before the checks: if they fail, it still needs releasing
+        """Reserve a port by hand (no testbed). It stays reserved until
+        release_port, or this same object's release_hand_reserved."""
+        row, n = self.port_row(port), port_number(port)
+        with self.page.expect_response(_is_port_answer("reserve", n), timeout=15_000) as answer:
+            row.get_by_role("button", name="Reserve", exact=True).click()
+            self.hand_reserved.add(n)  # from the click on: if nothing answers, it may still have landed
+        if not answer.value.ok:
+            self.hand_reserved.discard(n)  # refused: whoever holds it, it isn't this test
+        _require_ok(answer.value, "reserve", n)
         expect(row.get_by_text("Reserved", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="Release", exact=True)).to_be_visible()
 
     def release_port(self, port) -> None:
         """Release a port this test reserved by hand (plain reservation, no
         testbed). Never call this on a port you didn't reserve."""
-        row = self.port_row(port)
-        row.get_by_role("button", name="Release", exact=True).click()
-        self.hand_reserved.discard(port_number(port))  # before the checks: from here on it may be someone else's
+        row, n = self.port_row(port), port_number(port)
+        held = n in self.hand_reserved
+        with self.page.expect_response(_is_port_answer("release", n), timeout=15_000) as answer:
+            row.get_by_role("button", name="Release", exact=True).click()
+            self.hand_reserved.discard(n)  # from the click on it may be someone else's
+        if held and not answer.value.ok:
+            self.hand_reserved.add(n)  # refused: still this test's, so teardown tries again
+        _require_ok(answer.value, "release", n)
         expect(row.get_by_text("Unreserved", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="Reserve", exact=True)).to_be_visible()
 
@@ -143,7 +154,12 @@ class DashboardPage(BasePage):
         for port in sorted(self.hand_reserved):
             if reserved_by_hand(rows, port):
                 self.release_port(port)
-        self.hand_reserved.clear()
+                continue
+            self.hand_reserved.discard(port)
+            row = next((r for r in rows if r["port-id"] == port and r.get("reserved")), None)
+            if row:
+                print(f"Port {port} is still reserved and was left alone (test-name {row.get('test-name')!r}, "
+                      f"user {row.get('user')!r}, mine {row.get('mine')!r})")
 
     @staticmethod
     def _controller_ports() -> list:
@@ -433,3 +449,15 @@ class DashboardPage(BasePage):
             "button", name="Delete", exact=True
         ).click()
         expect(row).to_have_count(0, timeout=10_000)
+
+
+def _is_port_answer(action: str, port: int):
+    """Matches the unit's answer to a Reserve or Release click:
+    POST /ctrl/v1/units/<unit>/ports/<port>/<action>."""
+    url = re.compile(rf"/ports/{port}/{action}$")
+    return lambda response: response.request.method == "POST" and bool(url.search(response.url))
+
+
+def _require_ok(response, action: str, port: int) -> None:
+    assert response.ok, (f"Port {port}: the unit refused to {action} it: "
+                         f"HTTP {response.status} {response.text()[:300]}")
