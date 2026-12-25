@@ -1,0 +1,406 @@
+{
+  "schema_version": 2,
+  "run_id": "20261225T043546Z",
+  "run_code": "RUN-327",
+  "timestamp": "2026-12-25T04:35:46Z",
+  "git_sha": "ce654c5",
+  "git_branch": "refactor/p4g-t3-teardown",
+  "markers": "hardware_free and not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 236.716,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 6.877,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 2.688,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate[chromium]",
+      "outcome": "pass",
+      "duration": 7.237,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "pass",
+      "duration": 7.966,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_add_stream_route[chromium]",
+      "outcome": "pass",
+      "duration": 8.018,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 8.131,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "pass",
+      "duration": 8.226,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "pass",
+      "duration": 1.917,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 8.135,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "pass",
+      "duration": 7.746,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 7.961,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "pass",
+      "duration": 8.727,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "pass",
+      "duration": 2.843,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_create_makes_a_session_strike_draft[chromium]",
+      "outcome": "pass",
+      "duration": 6.107,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_two_ports_roles_addresses_duration[chromium]",
+      "outcome": "pass",
+      "duration": 7.561,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_roles_swap[chromium]",
+      "outcome": "pass",
+      "duration": 5.65,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_single_client_port_targets_an_external_server[chromium]",
+      "outcome": "pass",
+      "duration": 7.314,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_http_options_are_stored[chromium]",
+      "outcome": "pass",
+      "duration": 7.42,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTP]",
+      "outcome": "pass",
+      "duration": 8.243,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_several_streams_in_one_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 7.806,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_evaluation_rule_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 8.011,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_bad_input_fails_before_any_clicking[chromium]",
+      "outcome": "pass",
+      "duration": 6.026,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_until_stopped_and_back[chromium]",
+      "outcome": "pass",
+      "duration": 7.436,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_form_round_trip[chromium]",
+      "outcome": "pass",
+      "duration": 14.993,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_path_edit_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 14.675,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_preset_creates_a_path[chromium]",
+      "outcome": "pass",
+      "duration": 10.928,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_library.py::test_t0_wan_endpoint_create_and_delete[chromium]",
+      "outcome": "skip",
+      "duration": 6.506,
+      "failure_message": "Engine 1 Emulation is on: an endpoint would redirect live traffic",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_a_port_the_unit_lacks_is_reported_not_timed_out",
+      "outcome": "pass",
+      "duration": 0.513,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_parse_direction",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-HTTPS]",
+      "outcome": "pass",
+      "duration": 8.145,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-FTP]",
+      "outcome": "pass",
+      "duration": 7.766,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-SMTP]",
+      "outcome": "pass",
+      "duration": 7.599,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_session_strike_library.py::test_t0_ss_each_protocol_adds_its_stream[chromium-QUIC]",
+      "outcome": "pass",
+      "duration": 7.382,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_new_impairments_type_their_fields_method_first",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_impairment_refuses_what_the_emulator_refuses",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_frame_changing_impairments_are_known",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_reads_back_as_the_same_spec",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_stored_path_with_unmodelled_settings_says_which",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_enabled_inbound_link_tightens_the_cap",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_uniform_delay_with_reordering_round_trips",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_loss_tolerance_widens_only_for_small_runs",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_path_spec.py::test_t0_burst_queueing_matches_the_lte_measurement",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_idle_engine_goes_ahead",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_cleans_up_our_own_leftovers",
+      "outcome": "pass",
+      "duration": 0.0,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_never_touches_a_setup_with_traffic",
+      "outcome": "pass",
+      "duration": 0.003,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_skips_an_idle_setup_unless_borrowing_is_on",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_borrows_and_the_lease_puts_it_back",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_lease_leaves_a_changed_engine_alone",
+      "outcome": "pass",
+      "duration": 0.001,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_wan_preflight.py::test_t0_preflight_deletes_our_endpoints_before_their_paths",
+      "outcome": "pass",
+      "duration": 0.024,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}
