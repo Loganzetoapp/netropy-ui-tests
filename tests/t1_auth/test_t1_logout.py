@@ -22,9 +22,10 @@ def test_t1_logout_returns_to_login_and_kills_session(browser: Browser):
     DashboardPage(page).sign_out()
     expect(login.sign_in_button).to_be_visible()
 
-    # This SPA doesn't push a history entry for login/logout, so go_back()
-    # lands on about:blank rather than the login form — the property that
-    # actually matters is that the dashboard doesn't reappear.
-    page.go_back()
+    # The session is gone, not just the screen: opening the app again in the
+    # same tab asks for a sign-in. (Not go_back(): the app pushes no history
+    # entry, so that lands on about:blank, where no check can fail.)
+    login.open()
+    expect(login.sign_in_button).to_be_visible()
     expect(DashboardPage.loaded_marker(page)).not_to_be_visible()
     context.close()
