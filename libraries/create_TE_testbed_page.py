@@ -41,7 +41,7 @@ class CreateTestbedPage(TestbedFacade):
 
     def port_line_rate_config(self, ports, port_line_rates, unit="Gbps"):
         for p in ports:
-            if p not in port_line_rates:
+            if port_line_rates.get(p) is None:
                 raise ValueError(f"No line rate provided for port {p}; ports are {ports}")
         self.engine.set_line_rates({p: PortSpec(rate=port_line_rates[p], unit=unit) for p in ports})
 
@@ -54,6 +54,9 @@ class CreateTestbedPage(TestbedFacade):
         specs = {}
         for p in ports:
             cfg = port_networks[p]
+            # PortSpec reads a blank one as "leave the default"; a script means it.
+            if not cfg["ip"] or not cfg["mask"]:
+                raise ValueError(f"Port {p}: needs an ip and a mask, got {cfg['ip']!r} and {cfg['mask']!r}")
             specs[p] = PortSpec(ip=cfg["ip"], cidr=cfg["mask"], dst_ip=cfg.get("destination_ip"),
                                 gateway_ip=cfg.get("gateway_ip"), hosts=cfg.get("hosts", 1))
         self.engine.set_addresses(specs)
