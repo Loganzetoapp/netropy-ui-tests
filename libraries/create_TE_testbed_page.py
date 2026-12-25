@@ -49,19 +49,14 @@ class CreateTestbedPage(TestbedFacade):
         """Each port: {"ip": ..., "mask": "25", "gateway_ip": ..., "hosts": 32}
         ("gateway_ip" and "hosts" are optional; hosts = that many consecutive
         addresses from "ip", default 1). "destination_ip" from older scripts
-        is checked, not set: a stream addresses the other port's host."""
-        ips = {port_networks[p]["ip"] for p in ports}
+        is checked, not set: it has to be another port's IP, since a stream
+        addresses the other port's host."""
+        specs = {}
         for p in ports:
-            dst = port_networks[p].get("destination_ip")
-            if dst and dst not in ips:
-                raise ValueError(
-                    f"Port {p}: destination_ip {dst} is no port's IP; a stream can only "
-                    "address a host in the testbed"
-                )
-        self.engine.set_addresses({
-            p: PortSpec(ip=cfg["ip"], cidr=cfg["mask"], gateway_ip=cfg.get("gateway_ip"), hosts=cfg.get("hosts", 1))
-            for p, cfg in ((p, port_networks[p]) for p in ports)
-        })
+            cfg = port_networks[p]
+            specs[p] = PortSpec(ip=cfg["ip"], cidr=cfg["mask"], dst_ip=cfg.get("destination_ip"),
+                                gateway_ip=cfg.get("gateway_ip"), hosts=cfg.get("hosts", 1))
+        self.engine.set_addresses(specs)
 
     def stream_config(self, streams):
         """Each stream: {"protocol": "UDP", "name": ..., "frame_size": 1500,

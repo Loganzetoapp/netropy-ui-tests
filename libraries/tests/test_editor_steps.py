@@ -96,12 +96,31 @@ def test_a_second_stream_config_leaves_the_first_streams_alone():
     assert tb.editor.calls[-1] == ("set_stream_frame_size", 1, 1500)
 
 
-@pytest.mark.parametrize("bad", ["10.9.9.9"])
-def test_a_destination_that_is_no_ports_ip_is_refused_before_any_address_is_typed(bad):
+@pytest.mark.parametrize("bad", ["10.9.9.9", "10.0.0.1"])  # nobody's, and Port 1's own
+def test_a_destination_must_be_another_ports_ip(bad):
+    """Refused before any address is typed, with the same error both ways."""
     tb, te = facade(), engine()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=f"Port 1: destination {bad} is no other port's IP"):
         tb.network_config((1, 2), networks(destination=bad))
     assert tb.editor.calls == []
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError, match=f"Port 1: destination {bad} is no other port's IP"):
         te.configure(spec(destination=bad))
     assert "set_port_address" not in [call[0] for call in te.editor.calls]
+
+
+def test_a_bad_destination_on_the_last_port_is_refused_before_any_address_is_typed():
+    tb = facade()
+    config = networks()
+    config[2]["destination_ip"] = "10.9.9.9"
+    with pytest.raises(ValueError, match="Port 2"):
+        tb.network_config((1, 2), config)
+    te = engine()
+    with pytest.raises(ValueError, match="Port 2"):
+        te.set_addresses({1: PortSpec(ip="10.0.0.1", cidr=25), 2: PortSpec(ip="10.0.0.2", cidr=25, dst_ip="10.9.9.9")})
+    assert tb.editor.calls == te.editor.calls == []
+
+
+def test_the_other_ports_ip_is_accepted_as_destination():
+    tb = facade()
+    tb.network_config((1, 2), networks(destination="10.0.0.2"))
+    assert tb.editor.calls == PORTS[5:]

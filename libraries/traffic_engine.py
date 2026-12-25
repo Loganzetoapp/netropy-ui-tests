@@ -93,14 +93,16 @@ class TrafficEngine:
                 self.editor.set_line_rate(n, p.rate, p.unit)
 
     def set_addresses(self, ports: Dict[int, PortSpec]) -> None:
+        """Each port's IP, prefix, gateway and host count. A `dst_ip` is only
+        checked, before anything is typed: a stream addresses its destination
+        host, so there is nowhere else to point it (since 5.0.14)."""
         for n, p in ports.items():
-            # A stream addresses its destination host; there is no separate
-            # destination IP to point anywhere else (since 5.0.14).
-            others = {q.ip for m, q in ports.items() if m != n}
-            assert not p.dst_ip or p.dst_ip in others, (
-                f"Port {n}: dst_ip {p.dst_ip} is no other port's IP; a stream can only "
-                "address a host in the testbed"
-            )
+            if p.dst_ip and p.dst_ip not in {q.ip for m, q in ports.items() if m != n}:
+                raise ValueError(
+                    f"Port {n}: destination {p.dst_ip} is no other port's IP; a stream can only "
+                    "address a host in the testbed"
+                )
+        for n, p in ports.items():
             if p.ip:
                 self.editor.set_port_address(n, p.ip, p.cidr or 32, gateway_ip=p.gateway_ip)
                 if p.hosts != 1:
