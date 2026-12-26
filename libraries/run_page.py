@@ -1,16 +1,30 @@
 import re
+import time
 
 from playwright.sync_api import Page, expect
 
-from libraries.base_page import BasePage
+from libraries.base_page import BasePage, port_label
 from libraries.errors import SystemBadStateError
+from libraries.rules_form import RulesForm
+from libraries.stats_table import cell_at, parse_stat, stat_column
 from libraries.stop_request import check_stop
 
 # Shown on Statistics when the testbed is active but nothing is running.
 # 5.0 can accept Start, look live for a while, then fall back to this with
 # no saved run and no error (seen 4/4 for NTP, 2026-10-01).
 _ARMED_IDLE = re.compile(r"Ports are armed and idle", re.I)
-_LATENCY_MS = re.compile(r"([\d,]+(?:\.\d+)?)\s*ms")
+# A table cell's text as a screen reader reads it: aria-hidden parts (the
+# sort arrows) skipped, the pieces (label, unit) separated by spaces.
+# textContent would run them together ("Avg▲▼µs").
+_READ_TEXT = """el => {
+    const parts = [];
+    const walk = n => n.childNodes.forEach(c => {
+        if (c.nodeType === Node.TEXT_NODE) parts.push(c.textContent);
+        else if (c.nodeType === Node.ELEMENT_NODE && c.getAttribute("aria-hidden") !== "true") walk(c);
+    });
+    walk(el);
+    return parts.join(" ").replace(/\\s+/g, " ").trim();
+}"""
 # A saved run's Result when the testbed has no pass/fail rules. Up to 5.0.16
 # such a run read "pass" (a loss-based default); 5.0.34 shows "No rules" and
 # the Controller saves verdict null. The NTG hasn't judged the run, so it
@@ -97,48 +111,67 @@ class RunPage(BasePage):
         return self.verdict(row)
 
     # --- pass criteria ------------------------------------------------
-    # Up to 5.0.16 the result cell's ⚙ button ("Edit pass criteria", a
-    # tooltip only) opened a popover per saved run. 5.0.34 replaced it with
-    # "No rules" / "Edit this run's rules" buttons; the popover's new fields
-    # have not been mapped yet (it only exists on a saved run), so
-    # set_pass_criteria is unverified on 5.0.34. Its three rules are number inputs
-    # whose <label> isn't tied to them, so they have no accessible names
-    # (a11y; data-testid wanted): each is found inside its rule's block.
-    _CRITERIA_RULES = {"max_loss_pct": "Max loss", "max_latency_ms": "Max latency",
-                       "min_rx_pct": "Min Rx"}
+    # Up to 5.0.16 the result cell's ⚙ button opened a "Pass criteria" popover
+    # (Max loss / Max latency / Min Rx). 5.0.35's "Edit this run's rules"
+    # button opens the "Rules of run N" dialog instead: the same rule list as
+    # the testbed's Test Evaluation (RulesForm), for this run only.
+    def rules_dialog(self, run_number: int):
+        return self.page.get_by_role("dialog", name=f"Rules of run {run_number}")
 
-    def criteria_popover(self, run_number: int):
-        title = self.page.get_by_text(re.compile(rf"^Pass criteria — Run #{run_number}$"))
-        return title.locator("xpath=ancestor::div[.//button[normalize-space()='Save']][1]")
-
-    def set_pass_criteria(self, run_number: int, max_loss_pct=None, max_latency_ms=None,
-                          min_rx_pct=None) -> None:
-        """Set saved run #`run_number`'s pass criteria and save. A rule
-        given as None is turned off (empty field); 0 is a real threshold
-        ("0 = require zero loss"). The NTG re-judges the run against them."""
-        values = {"max_loss_pct": max_loss_pct, "max_latency_ms": max_latency_ms,
-                  "min_rx_pct": min_rx_pct}
+    def set_pass_criteria(self, run_number: int, max_loss_pct) -> None:
+        """Judge saved run #`run_number` by frame loss alone: rule 1 becomes
+        Frame loss, Whole test, at most `max_loss_pct` %, on (0 is a real
+        threshold: zero loss), every other rule is turned off, and the
+        dialog is saved. The NTG then judges the run again."""
         self.run_row(run_number).get_by_role(
-            "button", name=re.compile(r"^(⚙|Edit this run.s rules)$")
+            "button", name=re.compile(r"^Edit this run.s rules$")
         ).click()
-        popover = self.criteria_popover(run_number)
-        expect(popover).to_be_visible()
-        for key, label in self._CRITERIA_RULES.items():
-            field = popover.locator(".fg").filter(has_text=label).get_by_role("spinbutton")
-            text = "" if values[key] is None else f"{values[key]:g}"
-            field.fill(text)
-            expect(field).to_have_value(text)
-        popover.get_by_role("button", name="Save", exact=True).click()
-        expect(popover).to_be_hidden(timeout=15_000)
+        dialog = self.rules_dialog(run_number)
+        expect(dialog).to_be_visible()
+        rules = RulesForm(dialog)
+        rules.set_rule(1, metric="Frame loss", applies_to="Whole test", op="at most",
+                       value=max_loss_pct, unit="%", on=True)
+        for number in range(2, rules.count() + 1):
+            rules.set_rule(number, on=False)
+        dialog.get_by_role("button", name="Save", exact=True).click()
+        expect(dialog).to_be_hidden(timeout=15_000)
 
-    def last_run_avg_latency_ms(self) -> float:
-        """The "Avg Latency" card of the latest saved run (e.g. "0.224 ms"),
-        behind the "Last run #N" button. Call on a Statistics page opened
-        after the run was saved (DashboardPage.open_stats)."""
-        self.page.get_by_role("button", name=re.compile(r"^Last run #")).click()
-        card = self.page.get_by_role("button", name="Avg Latency: open graph")
-        expect(card).to_contain_text(_LATENCY_MS, timeout=20_000)
-        return float(_LATENCY_MS.search(card.inner_text()).group(1).replace(",", ""))
+    def _port_stats_table(self):
+        """The Statistics page's Port Statistics table (its group header
+        row reads "Port ▲ ▼ Totals Tx Rate Rx Rate Latency Jitter")."""
+        return self.page.get_by_role("table").filter(
+            has=self.page.get_by_role("row", name=re.compile(r"^Port\b.*\bLatency\b"))
+        )
+
+    def last_run_port_avg_latency_us(self, port):
+        """Port `port`'s average latency in the latest saved run, from the
+        Port Statistics table, as (µs, the display's resolution in µs).
+        5.0.35's saved-run page has no run-wide "Avg Latency" card; latency
+        is per port, for the traffic it received, like the saved run's port
+        records. Call on a Statistics page opened after the run was saved
+        (DashboardPage.open_stats); opens the run with "Last run #N"."""
+        last = self.page.get_by_role("button", name=re.compile(r"^Last run #"))
+        live = self.page.get_by_role("button", name="↩ Return to live")
+        expect(last.or_(live).first).to_be_visible(timeout=20_000)
+        if last.is_visible():
+            last.click()
+            expect(live).to_be_visible()
+        table = self._port_stats_table()
+        header_rows = table.get_by_role("row").filter(has=self.page.get_by_role("columnheader"))
+        expect(header_rows.first).to_be_visible(timeout=20_000)
+        headers = [row.get_by_role("columnheader").evaluate_all(
+                       f"hs => hs.map(h => [({_READ_TEXT})(h), h.colSpan, h.rowSpan])")
+                   for row in header_rows.all()]
+        col, unit = stat_column(headers, "Latency", "Avg")
+        row = table.get_by_role("row", name=re.compile(rf"^{re.escape(port_label(port))} "))
+        expect(row).to_be_visible(timeout=20_000)
+        # The row can show "—" for a moment while the saved run loads.
+        deadline = time.monotonic() + 20
+        while True:
+            text = cell_at(row.evaluate(f"r => Array.from(r.cells, c => [({_READ_TEXT})(c), c.colSpan])"), col)
+            if re.search(r"\d", text) or time.monotonic() > deadline:
+                return parse_stat(text, unit)
+            self.page.wait_for_timeout(250)
 
     def rows(self):
         return self.page.get_by_role("row").filter(has_text=re.compile(r"^\s*#\d+"))

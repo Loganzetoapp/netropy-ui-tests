@@ -39,13 +39,12 @@ from libraries.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
 from libraries.wan_preflight import WanPreflight
 from run_metrics import SEQUENCE_KEY
 from libraries.run_page import ACCEPTED_VERDICTS
+from libraries.rules_form import enabled_rule
 
 # Tolerances from docs/wan-integration-plan.md §7.3 (still to be confirmed
 # by Travis): latency ±5 % or ±0.5 ms, whichever is larger.
 LATENCY_TOLERANCE_PCT = 5
 LATENCY_TOLERANCE_FLOOR_MS = 0.5
-# The UI card shows 3 decimals of the saved run's µs value.
-UI_CARD_TOLERANCE_MS = 0.001
 # A frame can't arrive before its delay; allow for timestamp granularity.
 MIN_LATENCY_SLACK_MS = 0.05
 # ARP and other control frames also cross the emulator.
@@ -398,7 +397,7 @@ class WanBench:
         self.metrics.attach(label, wan=wan, series={"wan": self._series(list(indices), start, end)})
         run = WanRun(label, self.test, result, delta, loses_frames, per_path, marks)
         self.runs.append(run)
-        self._check_ui_latency_card(run, testbed)
+        self._check_ui_latency(run, testbed)
         self._check_frame_accounting(run)
         self.metrics.check(f"{label}: emulator buffer failures during the run", expected=0,
                            measured=buffers_after - buffers_before, unit="", enforced=False)
@@ -413,16 +412,18 @@ class WanBench:
             return {"error": str(exc)}
 
     # --- checks every run gets -----------------------------------------
-    def _check_ui_latency_card(self, run: WanRun, testbed: str) -> None:
-        """The Statistics page's Avg Latency card shows the saved run's number."""
+    def _check_ui_latency(self, run: WanRun, testbed: str) -> None:
+        """The Statistics page shows each port's saved average latency, to
+        the last digit it displays (5.0.35: in the Port Statistics table;
+        the run-wide Avg Latency card is gone)."""
         self.engine.dashboard.open()
         self.engine.dashboard.open_stats(testbed)
-        self.metrics.check(
-            f"{run.label}: Avg Latency card = saved run",
-            expected=round(run.result.ntg["summary"]["avg-latency"] / 1000, 3),
-            measured=self.engine.runs.last_run_avg_latency_ms(),
-            tolerance=UI_CARD_TOLERANCE_MS, unit="ms",
-        )
+        for port in run.result.ntg["port"]:
+            shown, resolution = self.engine.runs.last_run_port_avg_latency_us(port["port-id"])
+            self.metrics.check(
+                f"{run.label}: Port {port['port-id']} avg latency on the Statistics page = saved run",
+                expected=port["avg-latency"], measured=shown, tolerance=resolution, unit="µs",
+            )
 
     def _check_frame_accounting(self, run: WanRun) -> None:
         """Two witnesses, each way. The emulator's `frames` counts what it
@@ -777,10 +778,10 @@ class WanBench:
                            measured=run.result.ntg.get("end-reason"))
 
     def check_verdict(self, run: WanRun, testbed: str, max_loss_pct: float) -> None:
-        """The NTG's own pass/fail rule on a saved run: set Max loss through
-        the run's "Edit pass criteria" popover, then the verdict must follow
-        the run's measured loss, on screen and in the Controller, which
-        must also have stored the threshold as typed."""
+        """The NTG's own pass/fail rule on a saved run: judge it by frame
+        loss alone (the run's "Rules of run N" dialog), then the verdict must
+        follow the run's measured loss, on screen and in the Controller,
+        which must also have stored the rule as set (whole test, %)."""
         from ntg_api import NtgApi
 
         measured = run.result.ntg["summary"]["loss-pct"]
@@ -795,13 +796,14 @@ class WanBench:
         self.engine.runs.set_pass_criteria(number, max_loss_pct=max_loss_pct)
         shown = self.engine.runs.verdict_once(self.engine.runs.run_row(number), expected)
 
-        api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
+        saved = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS).run(testbed, run_id)
+        rule = enabled_rule(saved.get("criteria"), "frame-loss", scope="test", unit="percent")
         name = f"{run.label}: max loss {max_loss_pct:g} % on a {measured:.3f} % run"
-        self.metrics.check(f"{name}, Controller stores the threshold", expected=max_loss_pct,
-                           measured=api.run_criteria(testbed, run_id).get("max-loss-pct"), unit="%")
+        self.metrics.check(f"{name}, Controller stores the rule", expected=max_loss_pct,
+                           measured=rule and rule.get("value"), unit="%")
         self.metrics.check(f"{name}, verdict on screen", expected=expected, measured=shown)
         self.metrics.check(f"{name}, verdict in the Controller", expected=expected,
-                           measured=api.run(testbed, run_id).get("verdict"))
+                           measured=saved.get("verdict"))
 
     def assert_ok(self) -> None:
         """Every run passed (NTG verdict + traffic flowed) and every

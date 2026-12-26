@@ -1,0 +1,2761 @@
+{
+  "run_id": "20261224T195822Z",
+  "run_code": "RUN-270",
+  "timestamp": "2026-12-24T19:58:22Z",
+  "git_sha": "e9944f6",
+  "git_branch": "refactor/p2-ntg-5035",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 1497.432,
+  "tests": [
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-UDP-64B-1host]",
+      "outcome": "pass",
+      "duration": 185.438,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-UDP-64B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-clean",
+          "a-to-b": {},
+          "b-to-a": {}
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 297619000,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 297619000,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 761.908,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": false,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 761.908,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": false,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "udp-64 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 1\u21922 frames received",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 frames received",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "borrowed someone else's idle setup EngineState(emulation=True, actions={'port-a': 'Default Path', 'port-b': 'Default Path'}); restored at session end"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:36:30.102567+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798140980057",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.102
+              },
+              "summary": {
+                "tx-rate": 1523.817,
+                "rx-rate": 1523.817,
+                "tx-frames": 297619000,
+                "rx-frames": 297619000,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 10.625,
+                "min-latency": 6.737,
+                "max-latency": 20.159,
+                "avg-jitter": 1.026,
+                "max-jitter": 11.505,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 761.908,
+                  "avg-rx-rate": 761.908,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10.597
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 761.908,
+                  "avg-rx-rate": 761.908,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10.652
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10.652,
+                  "min-latency": 6.737,
+                  "max-latency": 20.159,
+                  "avg-jitter": 1.03
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10.597,
+                  "min-latency": 6.758,
+                  "max-latency": 19.915,
+                  "avg-jitter": 1.023
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-64",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 148809500,
+                      "rx-frames": 148809500,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10.652,
+                      "min-latency": 6.737,
+                      "max-latency": 20.159,
+                      "avg-jitter": 1.03
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 148809500,
+                      "rx-frames": 148809500,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10.597,
+                      "min-latency": 6.758,
+                      "max-latency": 19.915,
+                      "avg-jitter": 1.023
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-clean-path-matrix-py-test-t22-clean-path-one-stream-chromium-udp-64b-1host-20261224T193630Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-UDP-64B-1host]",
+      "outcome": "pass",
+      "duration": 168.68,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-UDP-64B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-delay-10ms",
+          "a-to-b": {
+            "delay": "constant 10 ms"
+          },
+          "b-to-a": {
+            "delay": "constant 10 ms"
+          }
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 297619000,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 297619000,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 761.908,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": false,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 761.908,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": false,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "udp-64 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 1\u21922 frames received",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 1\u21922 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.01,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 1\u21922 min latency",
+            "expected": 9.95,
+            "measured": 10.006,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 frames received",
+            "expected": 1,
+            "measured": 148809500,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.01,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-64 2\u21921 min latency",
+            "expected": 9.95,
+            "measured": 10.005,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:39:18.784085+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798141147812",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.109
+              },
+              "summary": {
+                "tx-rate": 1523.817,
+                "rx-rate": 1523.817,
+                "tx-frames": 297619000,
+                "rx-frames": 297619000,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 10010.17,
+                "min-latency": 10005.448,
+                "max-latency": 10019.321,
+                "avg-jitter": 1.022,
+                "max-jitter": 10.68,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 761.908,
+                  "avg-rx-rate": 761.908,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10010.221
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 761.908,
+                  "avg-rx-rate": 761.908,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10010.12
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10010.12,
+                  "min-latency": 10006.061,
+                  "max-latency": 10019.115,
+                  "avg-jitter": 1.014
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 148809500,
+                  "rx-frames": 148809500,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10010.221,
+                  "min-latency": 10005.448,
+                  "max-latency": 10019.321,
+                  "avg-jitter": 1.03
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-64",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 148809500,
+                      "rx-frames": 148809500,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10010.12,
+                      "min-latency": 10006.061,
+                      "max-latency": 10019.115,
+                      "avg-jitter": 1.014
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 148809500,
+                      "rx-frames": 148809500,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10010.221,
+                      "min-latency": 10005.448,
+                      "max-latency": 10019.321,
+                      "avg-jitter": 1.03
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-delay-10ms-matrix-py-test-t22-delay-10ms-one-stream-chromium-udp-64b-1host-20261224T193918Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-UDP-1500B-1host]",
+      "outcome": "pass",
+      "duration": 168.139,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-UDP-1500B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-clean",
+          "a-to-b": {},
+          "b-to-a": {}
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "udp-1500 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 1\u21922 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:42:06.919496+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798141315431",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.108
+              },
+              "summary": {
+                "tx-rate": 1973.694,
+                "rx-rate": 1973.694,
+                "tx-frames": 16447200,
+                "rx-frames": 16447200,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 21.579,
+                "min-latency": 10.134,
+                "max-latency": 47.98,
+                "avg-jitter": 12.476,
+                "max-jitter": 36.783,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.556
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.602
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.602,
+                  "min-latency": 10.134,
+                  "max-latency": 46.348,
+                  "avg-jitter": 12.472
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.556,
+                  "min-latency": 10.225,
+                  "max-latency": 47.98,
+                  "avg-jitter": 12.48
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-1500",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.602,
+                      "min-latency": 10.134,
+                      "max-latency": 46.348,
+                      "avg-jitter": 12.472
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.556,
+                      "min-latency": 10.225,
+                      "max-latency": 47.98,
+                      "avg-jitter": 12.48
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-clean-path-matrix-py-test-t22-clean-path-one-stream-chromium-udp-1500b-1host-20261224T194206Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-UDP-1500B-1host]",
+      "outcome": "pass",
+      "duration": 169.209,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-UDP-1500B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-delay-10ms",
+          "a-to-b": {
+            "delay": "constant 10 ms"
+          },
+          "b-to-a": {
+            "delay": "constant 10 ms"
+          }
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "udp-1500 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 1\u21922 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 1\u21922 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.023,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 1\u21922 min latency",
+            "expected": 9.95,
+            "measured": 10.009,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.022,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "udp-1500 2\u21921 min latency",
+            "expected": 9.95,
+            "measured": 10.009,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:44:56.131713+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798141484981",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.108
+              },
+              "summary": {
+                "tx-rate": 1973.694,
+                "rx-rate": 1973.693,
+                "tx-frames": 16447200,
+                "rx-frames": 16447200,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 10022.492,
+                "min-latency": 10008.918,
+                "max-latency": 10049.841,
+                "avg-jitter": 12.507,
+                "max-jitter": 38.576,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10021.766
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10023.219
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10023.219,
+                  "min-latency": 10009.175,
+                  "max-latency": 10049.841,
+                  "avg-jitter": 12.512
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10021.766,
+                  "min-latency": 10008.918,
+                  "max-latency": 10048.266,
+                  "avg-jitter": 12.502
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-1500",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10023.219,
+                      "min-latency": 10009.175,
+                      "max-latency": 10049.841,
+                      "avg-jitter": 12.512
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10021.766,
+                      "min-latency": 10008.918,
+                      "max-latency": 10048.266,
+                      "avg-jitter": 12.502
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-delay-10ms-matrix-py-test-t22-delay-10ms-one-stream-chromium-udp-1500b-1host-20261224T194456Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-TCP-64B-1host]",
+      "outcome": "fail",
+      "duration": 57.363,
+      "failure_message": "AssertionError: Start rejected on all 5 attempts: ['Activating \"T22-TCP64-1h\" failed: config validation failed: streams[stream_id=1]: frame_template: stream 1 (\"tcp-64\"): headers total 54 bytes but the latency signature sits at offset 44 in a 60-byte frame (frame_size 64 less the FCS) \u2014 raise frame_size.min to at least 74, or shorten the stack\\n\u2715', 'Activating \"T22-TCP64-1h\" failed: config validation failed: streams[stream_id=1]: frame_template: stream 1 (\"tcp-64\"): headers total 54 bytes but th",
+      "screenshot": "artifacts/tests-t22-ntg-wan-testbeds-test-t22-clean-path-matrix-py-test-t22-clean-path-one-stream-chromium-tcp-64b-1host/test-failed-1.png",
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-TCP-64B-1host]",
+        "unit": null,
+        "impairment": {
+          "engine": 1,
+          "path": "t22-clean",
+          "a-to-b": {},
+          "b-to-a": {}
+        },
+        "checks": [],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:45:53.543185+00:00",
+        "runs": []
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-clean-path-matrix-py-test-t22-clean-path-one-stream-chromium-tcp-64b-1host-20261224T194553Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-TCP-64B-1host]",
+      "outcome": "fail",
+      "duration": 60.348,
+      "failure_message": "AssertionError: Start rejected on all 5 attempts: ['Activating \"T2D-TCP64-1h\" failed: config validation failed: streams[stream_id=1]: frame_template: stream 1 (\"tcp-64\"): headers total 54 bytes but the latency signature sits at offset 44 in a 60-byte frame (frame_size 64 less the FCS) \u2014 raise frame_size.min to at least 74, or shorten the stack\\n\u2715', 'Activating \"T2D-TCP64-1h\" failed: config validation failed: streams[stream_id=1]: frame_template: stream 1 (\"tcp-64\"): headers total 54 bytes but th",
+      "screenshot": "artifacts/tests-t22-ntg-wan-testbeds-test-t22-delay-10ms-matrix-py-test-t22-delay-10ms-one-stream-chromium-tcp-64b-1host/test-failed-1.png",
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-TCP-64B-1host]",
+        "unit": null,
+        "impairment": {
+          "engine": 1,
+          "path": "t22-delay-10ms",
+          "a-to-b": {
+            "delay": "constant 10 ms"
+          },
+          "b-to-a": {
+            "delay": "constant 10 ms"
+          }
+        },
+        "checks": [],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:46:53.909194+00:00",
+        "runs": []
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-delay-10ms-matrix-py-test-t22-delay-10ms-one-stream-chromium-tcp-64b-1host-20261224T194653Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-TCP-1500B-1host]",
+      "outcome": "pass",
+      "duration": 167.502,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-TCP-1500B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-clean",
+          "a-to-b": {},
+          "b-to-a": {}
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "tcp-1500 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 1\u21922 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:49:41.428218+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798141771166",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.116
+              },
+              "summary": {
+                "tx-rate": 1973.694,
+                "rx-rate": 1973.693,
+                "tx-frames": 16447200,
+                "rx-frames": 16447200,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 21.577,
+                "min-latency": 10.132,
+                "max-latency": 47.957,
+                "avg-jitter": 12.477,
+                "max-jitter": 36.786,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.541
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.612
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.612,
+                  "min-latency": 10.132,
+                  "max-latency": 47.957,
+                  "avg-jitter": 12.474
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.541,
+                  "min-latency": 10.353,
+                  "max-latency": 46.419,
+                  "avg-jitter": 12.479
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "tcp-1500",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.612,
+                      "min-latency": 10.132,
+                      "max-latency": 47.957,
+                      "avg-jitter": 12.474
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.541,
+                      "min-latency": 10.353,
+                      "max-latency": 46.419,
+                      "avg-jitter": 12.479
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-clean-path-matrix-py-test-t22-clean-path-one-stream-chromium-tcp-1500b-1host-20261224T194941Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-TCP-1500B-1host]",
+      "outcome": "pass",
+      "duration": 168.094,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-TCP-1500B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-delay-10ms",
+          "a-to-b": {
+            "delay": "constant 10 ms"
+          },
+          "b-to-a": {
+            "delay": "constant 10 ms"
+          }
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "tcp-1500 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 1\u21922 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 1\u21922 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.023,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 1\u21922 min latency",
+            "expected": 9.95,
+            "measured": 10.008,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.022,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "tcp-1500 2\u21921 min latency",
+            "expected": 9.95,
+            "measured": 10.009,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:52:29.535337+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798141938842",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.108
+              },
+              "summary": {
+                "tx-rate": 1973.694,
+                "rx-rate": 1973.693,
+                "tx-frames": 16447200,
+                "rx-frames": 16447200,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 10022.505,
+                "min-latency": 10008.193,
+                "max-latency": 10050.129,
+                "avg-jitter": 12.48,
+                "max-jitter": 39.302,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10021.75
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10023.261
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10023.261,
+                  "min-latency": 10008.193,
+                  "max-latency": 10050.129,
+                  "avg-jitter": 12.467
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10021.75,
+                  "min-latency": 10008.556,
+                  "max-latency": 10049.188,
+                  "avg-jitter": 12.494
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "tcp-1500",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10023.261,
+                      "min-latency": 10008.193,
+                      "max-latency": 10050.129,
+                      "avg-jitter": 12.467
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10021.75,
+                      "min-latency": 10008.556,
+                      "max-latency": 10049.188,
+                      "avg-jitter": 12.494
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-delay-10ms-matrix-py-test-t22-delay-10ms-one-stream-chromium-tcp-1500b-1host-20261224T195229Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-HTTP-64B-1host]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "HTTP frames are at least 74 B in the editor (tests/t0_library checks the rule)",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-HTTP-64B-1host]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "HTTP frames are at least 74 B in the editor (tests/t0_library checks the rule)",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-HTTP-1500B-1host]",
+      "outcome": "pass",
+      "duration": 167.751,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py::test_t22_clean_path_one_stream[chromium-HTTP-1500B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-clean",
+          "a-to-b": {},
+          "b-to-a": {}
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "http-1500 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 1\u21922 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:55:17.288308+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798142106570",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.119
+              },
+              "summary": {
+                "tx-rate": 1973.694,
+                "rx-rate": 1973.693,
+                "tx-frames": 16447200,
+                "rx-frames": 16447200,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 21.58,
+                "min-latency": 10.181,
+                "max-latency": 47.528,
+                "avg-jitter": 12.476,
+                "max-jitter": 36.119,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.553
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.608
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.608,
+                  "min-latency": 10.181,
+                  "max-latency": 46.561,
+                  "avg-jitter": 12.473
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.553,
+                  "min-latency": 10.224,
+                  "max-latency": 47.528,
+                  "avg-jitter": 12.479
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "http-1500",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.608,
+                      "min-latency": 10.181,
+                      "max-latency": 46.561,
+                      "avg-jitter": 12.473
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.553,
+                      "min-latency": 10.224,
+                      "max-latency": 47.528,
+                      "avg-jitter": 12.479
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-clean-path-matrix-py-test-t22-clean-path-one-stream-chromium-http-1500b-1host-20261224T195517Z.json"
+    },
+    {
+      "nodeid": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-HTTP-1500B-1host]",
+      "outcome": "pass",
+      "duration": 184.762,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t22_ntg_wan_testbeds/test_t22_delay_10ms_matrix.py::test_t22_delay_10ms_one_stream[chromium-HTTP-1500B-1host]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": {
+          "engine": 1,
+          "path": "t22-delay-10ms",
+          "a-to-b": {
+            "delay": "constant 10 ms"
+          },
+          "b-to-a": {
+            "delay": "constant 10 ms"
+          }
+        },
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 16447200,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 986.847,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 100,
+            "measured": 100.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "http-1500 1\u21922 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 1\u21922 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 1\u21922 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 1\u21922 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.023,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 1\u21922 min latency",
+            "expected": 9.95,
+            "measured": 10.01,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 frames sent",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 frames received",
+            "expected": 1,
+            "measured": 8223600,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 avg latency = path delay",
+            "expected": 10,
+            "measured": 10.022,
+            "tolerance": 0.5,
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "http-1500 2\u21921 min latency",
+            "expected": 9.95,
+            "measured": 10.009,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "ms",
+            "ok": true,
+            "enforced": true
+          }
+        ],
+        "preflight": [
+          {
+            "condition": "NTG Controller healthy",
+            "result": "ok"
+          },
+          {
+            "condition": "Ports 1/2 free",
+            "result": "ok"
+          },
+          {
+            "condition": "Links up, at speeds that cover the spec's rates",
+            "result": "ok {1: 10000, 2: 10000}"
+          },
+          {
+            "condition": "Engine 1 idle",
+            "result": "ok"
+          },
+          {
+            "condition": "No leftover endpoints or paths of ours",
+            "result": "ok"
+          }
+        ],
+        "written-at": "2026-12-24T19:58:05.782497+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798142274271",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 0.0,
+                "main-sec": 100.0,
+                "ramp-down-sec": 0.0,
+                "tail-sec": 3.102
+              },
+              "summary": {
+                "tx-rate": 1973.693,
+                "rx-rate": 1973.694,
+                "tx-frames": 16447200,
+                "rx-frames": 16447200,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 10022.473,
+                "min-latency": 10008.866,
+                "max-latency": 10049.696,
+                "avg-jitter": 12.507,
+                "max-jitter": 38.757,
+                "duration": 101.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10021.735
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 986.847,
+                  "avg-rx-rate": 986.847,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10023.212
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10023.212,
+                  "min-latency": 10009.6,
+                  "max-latency": 10049.696,
+                  "avg-jitter": 12.513
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 8223600,
+                  "rx-frames": 8223600,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 10021.735,
+                  "min-latency": 10008.866,
+                  "max-latency": 10048.147,
+                  "avg-jitter": 12.501
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "http-1500",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10023.212,
+                      "min-latency": 10009.6,
+                      "max-latency": 10049.696,
+                      "avg-jitter": 12.513
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 8223600,
+                      "rx-frames": 8223600,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 10021.735,
+                      "min-latency": 10008.866,
+                      "max-latency": 10048.147,
+                      "avg-jitter": 12.501
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 100.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t22-ntg-wan-testbeds-test-t22-delay-10ms-matrix-py-test-t22-delay-10ms-one-stream-chromium-http-1500b-1host-20261224T195805Z.json"
+    }
+  ]
+}

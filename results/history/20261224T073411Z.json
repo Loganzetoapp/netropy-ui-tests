@@ -1,0 +1,141 @@
+{
+  "run_id": "20261224T073411Z",
+  "run_code": "RUN-252",
+  "timestamp": "2026-12-24T07:34:11Z",
+  "git_sha": "4f7a7a0",
+  "git_branch": "refactor/p2-ntg-5035",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 92.854,
+  "tests": [
+    {
+      "nodeid": "tests/t6_network_config/test_t6_cards_table_view_sync.py::test_t6_ip_edited_in_cards_view_appears_in_table_view[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): step 2's Cards/Table views (one host table now). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_ip_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_dst_autofill_button.py::test_t6_dst_mac_autofill_is_manual_not_live[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): per-port DST IP / Dest MAC fields and their auto-fill buttons (streams address the destination host). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_encap_dropdown.py::test_t6_encap_dropdown_options_render[chromium]",
+      "outcome": "pass",
+      "duration": 9.315,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_gateway_destmac_toggle.py::test_t6_gateway_destmac_toggle_preserves_each_value[chromium]",
+      "outcome": "skip",
+      "duration": 0.0,
+      "failure_message": "Removed in NTG 5.0.14 (editor redesign): the Gateway / Dest MAC next-hop toggle (Gateway is now None / Static / ARP). Pending a test-plan decision (retire or re-target).",
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_default_32_is_one_host[chromium]",
+      "outcome": "pass",
+      "duration": 6.716,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_host_count_math.py::test_t6_host_count_31_is_two_hosts[chromium]",
+      "outcome": "pass",
+      "duration": 7.063,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_malformed_source_ip_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 6.965,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_out_of_range_octet_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 6.637,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_invalid_ip_mac_no_validation.py::test_t6_bad_mac_format_is_flagged[chromium]",
+      "outcome": "pass",
+      "duration": 7.646,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_defaults_to_one[chromium]",
+      "outcome": "pass",
+      "duration": 7.415,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_ip_inc_range.py::test_t6_ip_step_changes_range_end_not_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 7.086,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 8.565,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 8.199,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 8.238,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "pass",
+      "duration": 8.936,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

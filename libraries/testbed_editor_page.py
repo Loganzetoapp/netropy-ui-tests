@@ -248,10 +248,13 @@ class TestbedEditorPage(EditorBar):
             raise NotImplementedError(f"step 2 {view!r} view: there is only the host table since 5.0.14")
 
     def network_row(self, port):
-        """The first host row of `port` in step 2."""
-        return self.page.get_by_role(
-            "row", name=re.compile(rf"^Port \S+: change the label or its colour {re.escape(port_label(port))} ")
-        )
+        """The first host row of `port` in step 2, found by the hardware
+        port's name as a whole word ("Port 1", never "Port 10"). That is the
+        stable part of the row's name: 5.0.35 put a "Select port A" checkbox
+        before it and an "<n> host(s)" count between the label button and it
+        ("Select port A Port A: change the label or its colour 1 host Port 1
+        Link up. ..."). A second match is a strict-mode error, not a guess."""
+        return self.page.get_by_role("row", name=re.compile(rf"(?:^|\s){re.escape(port_label(port))}(?=\s|$)"))
 
     def host_details(self, port):
         """Expand the "More" panel of `port`'s first host and return it
@@ -544,9 +547,29 @@ class TestbedEditorPage(EditorBar):
         button.click()
         expect(button).to_have_attribute("aria-pressed", "true")
 
+    def _tx_burst_group(self):
+        """Step 1's TX Burst control ("−", the field, "+"). 5.0.35 moved it
+        out of step 4's Traffic Load settings into the Ports step's
+        "Advanced" section (a <details>, shown once a port is enabled, open
+        only when a value is set) and counts it in frames, not packets.
+        Opens that section when it is closed."""
+        self.open_step(1)
+        group = self.page.get_by_role("group", name="TX Burst", include_hidden=True)
+        advanced = group.locator("xpath=ancestor::details[1]")
+        if advanced.get_attribute("open") is None:
+            # <summary> has no ARIA role: its "Advanced" text is the toggle.
+            advanced.get_by_text("Advanced", exact=True).click()
+        expect(advanced).to_have_attribute("open", "")
+        return group
+
     def tx_burst(self):
-        self._open_settings("Traffic Load")
-        return self.page.get_by_role("textbox", name=re.compile(r"^TX Burst in packets"))
+        """The "TX Burst in frames, 1 to 32" field: blank means the device
+        default, shown as placeholder 32."""
+        return self._tx_burst_group().get_by_role("textbox", name=re.compile(r"^TX Burst in frames"))
+
+    def tx_burst_step(self, more: bool = True):
+        """TX Burst's "+" ("One frame more") or "−" ("One frame fewer")."""
+        return self._tx_burst_group().get_by_role("button", name="One frame more" if more else "One frame fewer")
 
 
 def _is_testbed_save(response) -> bool:

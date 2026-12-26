@@ -5,6 +5,8 @@ import pathlib
 
 from dotenv import load_dotenv
 
+from libraries.wan_license import parse_date
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
@@ -15,6 +17,10 @@ NTG_PASS = os.environ.get("NETROPY_PASS", "")
 WAN_URL = os.environ.get("WAN_EMULATOR_URL", "").rstrip("/")
 WAN_USER = os.environ.get("WAN_EMULATOR_USER", "")
 WAN_PASS = os.environ.get("WAN_EMULATOR_PASS", "")
+# The day the emulator's temporary license ends (YYYY-MM-DD). From then on,
+# WAN tests skip while its License Installation notice is still up
+# (libraries/wan_license.py). Unset or invalid: never skip for it.
+WAN_LICENSE_EXPIRES = parse_date(os.environ.get("WAN_LICENSE_EXPIRES"))
 # Let WAN tests borrow an Engine 2 that someone else left configured but
 # idle (no traffic), and put it back after the session (libraries/wan_preflight.py).
 WAN_BORROW_IDLE_ENGINE = os.environ.get("WAN_BORROW_IDLE_ENGINE", "").lower() in ("1", "true", "yes")

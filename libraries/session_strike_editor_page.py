@@ -18,6 +18,7 @@ import re
 from playwright.sync_api import expect
 
 from libraries.base_page import number_text, port_label
+from libraries.rules_form import RulesForm
 from libraries.testbed_editor_page import EditorBar
 
 PROTOCOLS = ("HTTP", "HTTPS", "FTP", "SMTP", "QUIC")
@@ -374,28 +375,6 @@ class SessionStrikeEditorPage(EditorBar):
         if op is not None and op not in RULE_OPS:
             raise ValueError(f"Rule op {op!r}: use one of {RULE_OPS}")
         self.open_step(3)
-        rule = f"Rule {number}"
-        box = self.main.get_by_role("checkbox", name=f"{rule} on", exact=True)
-        if box.is_checked() != on:
-            box.locator("xpath=..").click()
-        expect(box).to_be_checked(checked=on)
-        if metric is not None:
-            select = self.main.get_by_role("combobox", name=f"{rule}: value", exact=True)
-            select.select_option(label=metric)
-            expect(select.locator("option:checked")).to_have_text(metric)
-        if side is not None:
-            select = self.main.get_by_role("combobox", name=f"{rule}: applies to", exact=True)
-            select.select_option(label=RULE_SIDES[side])
-            expect(select.locator("option:checked")).to_have_text(RULE_SIDES[side])
-        if op is not None:
-            button = self.main.get_by_role("group", name=f"{rule}: limit").get_by_role(
-                "button", name=op, exact=True
-            )
-            button.click()
-            expect(button).to_have_attribute("aria-pressed", "true")
-        if value is not None:
-            field = self.main.get_by_role("textbox", name=f"{rule}: limit value", exact=True)
-            text = number_text(value)
-            field.fill(text)
-            field.press("Tab")
-            expect(field).to_have_value(text)
+        RulesForm(self.main).set_rule(number, on=on, metric=metric,
+                                      applies_to=None if side is None else RULE_SIDES[side],
+                                      op=op, value=value)
