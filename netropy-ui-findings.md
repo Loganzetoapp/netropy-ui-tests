@@ -895,10 +895,10 @@ generate real traffic.
 | T2 · Dashboard | Load, port table, license gating display | free |
 | T3 · Port management | Reserve/release, same-account reservation, Reserved By/Test Name while active | mixed |
 | T4 · Testbed lifecycle | Create, validate, duplicate, delete, export/import round-trip | free |
-| T5 · Wizard: Ports | USE toggle, peer port, line rate validation, roster/topology | free |
-| T6 · Wizard: Network Config | Host-count math, IP Inc, MAC auto-fill, Gateway/Dest MAC, Encap | free |
-| T7 · Wizard: Streams | Add/delete/clone, frame size, port distribution, layer editor | free |
-| T8 · Wizard: Traffic/Load | Stream-mix rebalancing, ramp math, TX burst/bandwidth cap | free |
+| T5 · Wizard: Ports | Ports on/off, line rate validation, Start needs ports and streams, all steps / one step | free |
+| T6 · Wizard: Network Config | Host-count math, IP Inc, streams follow their hosts, gateway modes, tagging | free |
+| T7 · Wizard: Streams | Add/delete/clone, frame size, bulk edit, source/destination lists, layer editor | free |
+| T8 · Wizard: Traffic/Load | Stream-mix rebalancing, load per port and in bulk, ramp math, TX burst | free |
 | T9 · Network Profiles | Save from wizard, select-to-populate, export/import | free |
 | T10 · Activation lifecycle | Live badges, dashboard active count, two simultaneous testbeds, default addressing, stop-mid-run, overload fail-path, 7 protocols (UDP/TCP/ICMP/multi-stream/DNS/NTP/ARP + VXLAN xfail), port-conflict-while-active, cross-layer 3-protocol multistream, asymmetric subnet pairing, rapid stop/restart cycling, Start double-click race, deactivate-mid-run, edit-config-while-active, clone-while-active, unrelated-action-during-live-run (boundary test) | stateful |
 | T11 · Live statistics | Metric tabs, scope/signal filters, unit toggle, zoom | stateful |
