@@ -239,7 +239,7 @@ Every bench run also checks that the UI's Avg Latency card matches the saved run
 boxes count the same frames: emulator delivered = NTG received, delivered + dropped − duplicated = NTG sent. A path that loses,
 duplicates or reorders frames by design isn't required to have a "pass" verdict (the NTG's default is loss-based); `check_verdict` tests the
 verdict itself. A new kind of impairment goes into `Impairment.fields()`, with a `check_*`
-method on `WanBench`.
+function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 
 ## What's where
 
@@ -255,7 +255,8 @@ method on `WanBench`.
 | `testbed_spec.py` | the config block: `TestbedSpec` / `PortSpec` / `StreamSpec` |
 | `wan_emulator_page.py` | WAN emulator UI: engine state (Emulation, Default Actions), create / edit / delete a path, create one from a preset, endpoints, and `applied(spec)` / `path_created(spec)` / `routed(paths, endpoints)` context managers that always restore the engine (see `docs/wan-emulator-reference.md`) |
 | `wan_path_spec.py` | `WanPathSpec` / `Impairment`: a path's config block, per direction; checks the box's stored path against it and reads a stored path (a preset) back into a spec. `EndpointSpec` for per-stream routing |
-| `wan_bench.py` | `WanBench` (the `wan_bench` fixture): NTG Port 3 → Engine 2 → Port 4. Baseline vs impaired runs (also: edited mid-run, routed per stream, from a preset), both boxes' counters on the summary sheet, a check per impairment |
+| `wan_bench.py` | `WanBench` (the `wan_bench` fixture): NTG Port 3 → Engine 2 → Port 4. Baseline vs impaired runs (also: edited mid-run, routed per stream, from a preset), both boxes' counters on the summary sheet, a `check_*` call per impairment |
+| `wan_checks.py` | What a WAN run is held to: `WanRun`, the tolerances, and one pure function per check. Opens no page; `libraries/tests/test_wan_checks_golden.py` replays recorded runs through it |
 | `wan_preflight.py` | pre-run checks and set-up for the bench; `EngineLease` borrows an idle Engine 2 (opt-in) and puts it back |
 | `testbed_facade.py` | `TestbedFacade`: what the two script-style APIs share (create, port checks, clean-up, `start_test`) |
 | `create_TE_testbed_page.py` | `CreateTestbedPage`, the API for new Traffic Engine tests, built on the above |
