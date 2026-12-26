@@ -278,12 +278,16 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 - Never release, stop or delete anything this test didn't create.
 
 ## Before you push: `make check`
-`make check` takes a few seconds and needs no lab box and no browser. It runs three things:
+`make check` takes a few seconds and needs no lab box and no browser. It runs four things:
 - `ruff check .` (settings in `pyproject.toml`);
 - the unit suites in `scripts/tests`, `webapp/tests` and `libraries/tests`, with any connection
   off this machine blocked (`scripts/no_network.py`), so a unit test can't sign in to a box;
 - the collect guard (`scripts/collect_guard.py`): every test ID in `scripts/reference/nodeids.txt`
   still collects, and no test file fails to import. A test you add or rename changes the IDs:
-  update `nodeids.txt` in the same commit (the guard prints the lines).
+  update `nodeids.txt` in the same commit (the guard prints the lines);
+- the selector ratchet (`scripts/selector_ratchet.py`): no test file holds more selectors than its
+  line in `scripts/reference/selector-counts.txt`. Put a new selector in `libraries/`. When you
+  move one out of a test, lower that test's number in the same commit. For the one exception
+  CLAUDE.md allows, a one-off assertion specific to that test, raise the number and say why in the PR.
 
 It doesn't run any UI test; for those, `pytest -m hardware_free`.

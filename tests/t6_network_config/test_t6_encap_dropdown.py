@@ -18,12 +18,11 @@ NAME = "T6-Encap"
 @pytest.mark.hardware_free
 def test_t6_encap_dropdown_options_render(dashboard: Page, clean_up):
     ed = DashboardPage(dashboard).open_draft(NAME, ports=(1, 2), step=2)
-    panel = ed.host_details(1)
-    tagging = panel.get_by_role("group", name="Tagging")
-    assert tagging.get_by_role("button").all_inner_texts() == ["None", "C-Tag", "S-Tag", "MPLS"]
-    expect(tagging.get_by_role("button", name="None")).to_have_attribute("aria-pressed", "true")
-    expect(panel.get_by_role("textbox", name="VLAN ID")).to_have_count(0)
+    assert ed.tagging_options(1) == ["None", "C-Tag", "S-Tag", "MPLS"]
+    expect(ed.tagging_button(1, "None")).to_have_attribute("aria-pressed", "true")
+    vlan_id, priority = ed.vlan_id_field(1), ed.vlan_priority_select(1)
+    expect(vlan_id).to_have_count(0)
 
-    tagging.get_by_role("button", name="C-Tag").click()
-    expect(panel.get_by_role("textbox", name="VLAN ID")).to_have_value("100")
-    expect(panel.get_by_role("combobox", name="Priority (PCP)")).to_have_value("0")
+    ed.tagging_button(1, "C-Tag").click()
+    expect(vlan_id).to_have_value("100")
+    expect(priority).to_have_value("0")

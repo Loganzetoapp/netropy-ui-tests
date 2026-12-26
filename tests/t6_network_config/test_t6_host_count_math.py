@@ -19,16 +19,16 @@ from libraries import DashboardPage
 NAME = "T6-HostCount"
 
 
-def _host_panel(page, cidr):
+def _step_2(page, cidr):
     ed = DashboardPage(page).open_draft(NAME, ports=(1, 2), step=2)
-    ed.network_row(1).get_by_role("combobox", name="Prefix").select_option(str(cidr))
-    return ed.host_details(1)
+    ed.prefix_select(1).select_option(str(cidr))
+    return ed
 
 
 @pytest.mark.hardware_free
 def test_t6_host_count_default_32_is_one_host(dashboard: Page, clean_up):
-    panel = _host_panel(dashboard, 32)
-    hosts = panel.get_by_role("textbox", name="Hosts", exact=True)
+    ed = _step_2(dashboard, 32)
+    panel, hosts = ed.host_details(1), ed.host_count_field(1)
     expect(hosts).to_have_value("1")
     expect(hosts).to_be_disabled()
     expect(panel).to_contain_text("/ 1")
@@ -37,8 +37,8 @@ def test_t6_host_count_default_32_is_one_host(dashboard: Page, clean_up):
 
 @pytest.mark.hardware_free
 def test_t6_host_count_31_is_two_hosts(dashboard: Page, clean_up):
-    panel = _host_panel(dashboard, 31)
-    hosts = panel.get_by_role("textbox", name="Hosts", exact=True)
+    ed = _step_2(dashboard, 31)
+    panel, hosts = ed.host_details(1), ed.host_count_field(1)
     expect(hosts).to_be_enabled()
     expect(panel).to_contain_text("/ 2")
     hosts.fill("2")
@@ -48,7 +48,7 @@ def test_t6_host_count_31_is_two_hosts(dashboard: Page, clean_up):
 
 @pytest.mark.hardware_free
 def test_t6_host_count_25_allows_126_hosts(dashboard: Page, clean_up):
-    panel = _host_panel(dashboard, 25)
+    panel = _step_2(dashboard, 25).host_details(1)
     expect(panel).to_contain_text("Mask 255.255.255.128")
     # A /25 has 126 usable host addresses (128 minus network and broadcast).
     expect(panel).to_contain_text("/ 126")

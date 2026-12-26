@@ -24,7 +24,7 @@ troubleshooting: `docs/run-guide.txt`.
 - pytest -m smoke              # quick sanity
 - pytest -m stateful           # generates traffic — coordinate first
 - add --headed to watch
-- make check                   # before each push: lint, unit suites, test-ID guard (no lab box)
+- make check                   # before each push: lint, unit suites, test-ID guard, selector count (no lab box)
 
 See netropy-ui-test-plan.md for the full plan and CLAUDE.md for conventions.
 

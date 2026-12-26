@@ -1,4 +1,5 @@
 import re
+from typing import List
 
 from playwright.sync_api import Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -274,6 +275,46 @@ class TestbedEditorPage(EditorBar):
             more.click()
         expect(more).not_to_have_attribute("aria-expanded", "true")
 
+    # One field of the port's first host each, for a test to read or fill. The
+    # first three are in the host's row: step 2 has to be open. The rest are in
+    # its More panel, and open step 2 and the panel if they're closed; to check
+    # that an edit leaves the panel open, get the locators before it.
+    def ip_address_field(self, port):
+        return self.network_row(port).get_by_role("textbox", name="IP address")
+
+    def source_mac_field(self, port):
+        return self.network_row(port).get_by_role("textbox", name="Source MAC")
+
+    def prefix_select(self, port):
+        """Values are "29", labels "/29"."""
+        return self.network_row(port).get_by_role("combobox", name="Prefix")
+
+    def host_count_field(self, port):
+        return self.host_details(port).get_by_role("textbox", name="Hosts", exact=True)
+
+    def ip_step_field(self, port):
+        return self.host_details(port).get_by_role("textbox", name="IP step per host")
+
+    def host_alert(self, port):
+        """What the editor says is wrong with the host's settings."""
+        return self.host_details(port).get_by_role("alert")
+
+    def _tagging(self, port):
+        return self.host_details(port).get_by_role("group", name="Tagging")
+
+    def tagging_options(self, port) -> List[str]:
+        return self._tagging(port).get_by_role("button").all_inner_texts()
+
+    def tagging_button(self, port, name: str):
+        """`name`: one of tagging_options(). The picked one is aria-pressed."""
+        return self._tagging(port).get_by_role("button", name=name)
+
+    def vlan_id_field(self, port):
+        return self.host_details(port).get_by_role("textbox", name="VLAN ID")
+
+    def vlan_priority_select(self, port):
+        return self.host_details(port).get_by_role("combobox", name="Priority (PCP)")
+
     def set_port_address(self, port, ip: str, cidr, dst_ip: str = None, gateway_ip: str = None) -> None:
         """The port's first host: IP + /cidr (16-32), and optionally its
         gateway IP (the next hop for traffic off its subnet). `dst_ip` is
@@ -281,12 +322,12 @@ class TestbedEditorPage(EditorBar):
         destination host (by default the other port's)."""
         self.open_step(2)
         row = self.network_row(port)
-        src = row.get_by_role("textbox", name="IP address")
+        src = self.ip_address_field(port)
         src.fill(ip)
         src.press("Tab")
         expect(src).to_have_value(ip)
-        prefix = row.get_by_role("combobox", name="Prefix")
-        prefix.select_option(str(cidr).lstrip("/"))  # values are "29", labels "/29"
+        prefix = self.prefix_select(port)
+        prefix.select_option(str(cidr).lstrip("/"))
         expect(prefix).to_have_value(str(cidr).lstrip("/"))
         if gateway_ip:
             gw = row.get_by_role("textbox", name=re.compile(r"^Gateway IP"))
@@ -304,8 +345,7 @@ class TestbedEditorPage(EditorBar):
         its More panel, consecutive addresses from its IP, up to what the
         prefix holds ("32 / 128" on a /25). A stream from that host then
         shows "<ip> ×N"."""
-        panel = self.host_details(port)
-        field = panel.get_by_role("textbox", name="Hosts", exact=True)
+        field = self.host_count_field(port)
         field.fill(str(hosts))
         field.press("Tab")
         expect(field).to_have_value(str(hosts))
