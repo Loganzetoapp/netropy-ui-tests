@@ -13,8 +13,8 @@ in the UI test suite because of it. Newest entries go at the top of the
 
 | # | Finding | Kind | Status | Evidence |
 |---|---|---|---|---|
-| 1 | Frame smaller than the stream's real header size → run dies silently, results lost | Product bug | **Confirmed, cause isolated** — ready for the engineer | 9 protocols; exact TCP cut-off 70 B; 0 counter-examples |
-| 2 | TCP / HTTP at 64 B "bad state" (Joe's email) | Product bug | **Explained by #1** on 5.0.7b — run lost, unit stays healthy | TCP, TCP/IPv6, HTTP @ 64 B lost; canary passes |
+| 1 | Frame smaller than the stream's real header size → run dies silently, results lost | Product bug | **Fixed by 5.0.35** (checked 2026-12-26): such a frame is refused with the reason, in the editor or at activation | 9 protocols; exact TCP cut-off 70 B; 0 counter-examples |
+| 2 | TCP / HTTP at 64 B "bad state" (Joe's email) | Product bug | **Fixed with #1**: refused below 74 B on 5.0.35, unit stays healthy (T14, 26/26) | TCP, TCP/IPv6, HTTP @ 64 B lost; canary passes |
 | 3 | Port 4 link speed unstable (10G → 1G → 0 → 1G) | Lab / hardware | Open — **likely cause found 2026-10-01: the WAN emulator's own Port 4 negotiated 1000 Mbps** (its ports 1–3 are at 10G). Needs someone at the rack | port data, 2026-09-30/10-01 |
 | 4 | Port 4 sent ~1/10 of its configured rate (once) | Possible product bug | Unconfirmed — seen once | probe run, 2026-09-30 |
 | 5 | Only Port 3 ⇄ 4 are cabled; 1⇄2 and 5⇄6 receive nothing | Lab setup | Open — decision pending | DNS run on 1/2: 304 Mbps TX, 0 RX |
@@ -155,6 +155,11 @@ separately:
 `pytest_runtest_makereport` hook now sets it.
 
 ## Log
+
+### 2026-12-26 — every test gone through on 5.0.35 (.135)
+- Results and new findings: "Observed 2026-12-26" in `netropy-ui-findings.md`. The lost-run bug
+  (#1, #2) is gone: T14 now checks that a frame too small is refused with a reason and that one
+  that fits runs.
 
 ### 2026-10-05 — step 2: both boxes' numbers in the run history; Port 4 bug confirmed
 - T15 now records, per run, the NTG's saved run and stored config (API) and

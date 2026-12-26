@@ -17,6 +17,63 @@ of the dashboard's Findings tab).
 
 ---
 
+## Observed 2026-12-26 (NTG 5.0.35 on .135)
+
+From going through every test against the current UI. New problems first:
+
+1. **Statistics opened right after Stop never shows the saved run.** Stop a run on the dashboard,
+   then open Statistics at once: the page asks the Controller for the saved runs twice in its first
+   two seconds and never again. If the run isn't saved yet by then, Test Reports stays empty until
+   the page is opened again. — `test_t10_statistics_opened_right_after_stop_shows_the_run` (xfail)
+2. **A run stopped by hand is saved as "completed".** The Controller stores `end-reason:
+   completed`, and the row, `duration-sec` and `stages` all show the configured length, so a report
+   can't tell a run someone cut short from one that ran to its end (only the summary's `duration` is
+   measured: 7 s for a 24 s run stopped early). — `test_t10_a_stopped_run_says_it_was_stopped` (xfail)
+3. **A "UDP (IPv6)" stream between IPv4 hosts is IPv4.** The Add streams dialog offers the IPv6
+   protocols and labels the stream "UDP (IPv6) … IPv6", but between two IPv4 hosts (the default)
+   it is created, shown and stored with an IPv4 layer (`"protocol": "ipv4"`, 10.0.1.10 to
+   10.0.2.10). Nothing says so. With IPv6 hosts it is IPv6. Our own IPv6 cases (T14) had the same
+   gap and so never sent IPv6 on 5.0.14 and later; they now set IPv6 hosts, and the library refuses
+   an IPv6 stream on IPv4 ports.
+4. **The editor's smallest frame is not the smallest that runs.** Every measured stream also
+   carries a 16-byte latency signature, and HTTP a 68-byte GET. The editor's limits leave these
+   out, so it saves sizes that Start then refuses ("raise frame_size.min to at least 74"). Both
+   sides of each limit were tried:
+
+   | Stream | Editor accepts from | Runs from |
+   |---|---|---|
+   | TCP, HTTPS | 64 B | 74 B |
+   | DNS | 64 B | 91 B |
+   | UDP (IPv6) | 66 B | 82 B |
+   | TCP (IPv6) | 78 B | 94 B |
+   | NTP | 94 B | 110 B |
+   | HTTP | 74 B | 142 B |
+
+   The refusal itself is clear, but it is a long toast that covers "← Dashboard" until closed.
+   — `tests/t14_64b_frame_bad_state/`
+5. **"Delete this run" deletes at once**, with no confirmation, unlike deleting a testbed or a
+   profile. The run's reports go with it.
+6. **The live graph's buttons don't say which one is picked.** Throughput / Packet Rate / …,
+   Aggregate / Per Stream, Scope and Direction are plain buttons with no pressed state, so a screen
+   reader (or a test) can't tell what is shown; only the graph's title changes.
+7. **A double-click on Start does nothing on an inactive testbed.** The first click opens
+   "Testbed is Inactive", the second lands beside it and closes it again within 0.3 s. Nothing
+   starts and nothing says so. On an active testbed a double-click is handled well: one start, one
+   full run. — `test_t10_double_click_start_on_an_inactive_testbed_still_asks` (xfail)
+
+Fixed or better than the entries below say:
+
+- A frame too small for its headers is **refused with the reason** instead of losing the run
+  ("NTG 5.0: a frame smaller than the stream's header size…").
+- Starting a testbed whose ports another one holds now **says which testbed holds them**.
+- **Editing, cloning, or creating and deleting another testbed no longer ends a live run**
+  ("Any backend write while a run is live…").
+- **Stop, then Start again** runs its full length ("Restarting Start after Stop…").
+- **A run can be made to FAIL**: a rule it can't meet ("Received rate at least 5 Gbps" on 1 Gbps
+  ports) gives "fail", and one it meets gives "pass" ("Couldn't produce a FAIL result…").
+- Deactivate is **not available while traffic runs**, and says to stop it first ("Deactivate
+  mid-run…"), so it no longer releases the ports or loses the run.
+
 ## Observed 2026-12-24 (NTG 5.0.35 on .135, WAN emulator 5.1.6 on .136)
 
 From the approved WAN batch (T15–T21 and a 12-case T22 sample, Ports 1/2 through Engine 1;
@@ -225,8 +282,8 @@ rebuilt; `libraries/` was rewritten for it (see its README, "Since NTG
    resets its Bandwidth ("off removes it and its hosts"); a share over 100%
    is clamped to 100, not warned about; a duplicated stream is named
    "udp-2", not "udp-1-copy"; "Show load as" replaces the unit toggle.
-7. Removed controls (tests skipped with `removed_in_5014`, pending a plan
-   decision): per-port Direction and Peer Port, Roster/Topology views,
+7. Removed controls (their tests were replaced on 2026-12-26 by tests of
+   what 5.0.35 has instead, or retired where nothing replaced them): per-port Direction and Peer Port, Roster/Topology views,
    step 2's Cards/Table views, DST IP / Dest MAC and their auto-fill
    buttons, the Gateway / Dest MAC toggle, Interface Port ID and Distribute
    across ports, frame size "Apply to all", the per-stream enabled pill,
@@ -336,6 +393,8 @@ failure intermittent, see below).
 Reproduced directly, not inferred from a single failed run.
 
 ### NTG 5.0: a frame smaller than the stream's header size silently loses the run
+**Fixed by 5.0.35** (checked 2026-12-26): refused with the reason, in the editor or at activation.
+
 Found 2026-10-01 on 5.0.7b (`192.168.173.89`), T14. If a stream's frame
 size is smaller than the headers that stream actually sends (plus the
 4-byte FCS), Start is accepted (activate and start both succeed, Stop is
@@ -466,7 +525,9 @@ Two things worth fixing on the product side:
    claimed by another *active* testbed. The wizard's own Ports step
    correctly labels the port `⚠ in use by testbed X`, but doesn't disable
    the toggle or block Apply — Apply just quietly fails to activate, with
-   no visible error, and the still-running testbed is left unharmed. See
+   no visible error, and the still-running testbed is left unharmed. (Fixed by 5.0.35: the port
+   names the testbed holding it, "can't activate until it stops", and Start
+   is off. Checked 2026-12-26.) See
    `tests/t10_t12_lifecycle/test_t10_port_conflict_while_active.py`.
 
 Status: **root cause confirmed and fixed test-side** (every test that
@@ -498,6 +559,8 @@ three stream types, Apply/Activate) worked cleanly.
 — `tests/t10_t12_lifecycle/test_t10_cross_layer_multistream_arp_dns_vxlan.py`
 
 ### Restarting Start after Stop can silently end a run in a few seconds
+**Not seen on 5.0.35** (checked 2026-12-26): three starts in a row, and the last ran to its end.
+
 Stopping a live run, then clicking Start again on the same still-Applied
 testbed (without Deactivating first), can produce a "run" that silently
 self-terminates after roughly 2–4 seconds instead of running its configured
@@ -520,6 +583,9 @@ before this graduates further.
 — `tests/t10_t12_lifecycle/test_t10_rapid_stop_restart_cycle.py`
 
 ### Start double-click can leave a completed run's Stats view stuck on "never started"
+**Not seen on 5.0.35** (checked 2026-12-26); see finding 7 of that day for what a double-click does
+now.
+
 Rapidly double-clicking Start (a single `click_count=2` gesture, not two
 separate slow clicks) was handled correctly at the network level — exactly
 one `POST .../start` call fired, no duplicate submission — and the run
@@ -541,6 +607,8 @@ worth a deliberate repro, not yet confirmed root cause.
 — `tests/t10_t12_lifecycle/test_t10_double_click_start_race.py`
 
 ### Any backend write while a run is live can silently interrupt it — not scoped to that testbed
+**Fixed by 5.0.35** (checked 2026-12-26 with all three triggers).
+
 **Scope widened 2026-09-15** — originally written up as "any mutating
 action *against* a live testbed" (a write that references that specific
 testbed's ID). A third test built specifically to probe the boundary
@@ -624,6 +692,9 @@ polls in the background (e.g. via network log) rather than only reading
 disappearing UI elements.
 
 ### Deactivate mid-run behaves differently from Stop mid-run
+**No longer possible on 5.0.35** (checked 2026-12-26): Deactivate is refused until the traffic is
+stopped.
+
 Clicking Deactivate directly while a run is live (skipping Stop entirely)
 does cleanly end the run without a crash or stuck state, but has two
 effects Stop mid-run doesn't:
@@ -661,6 +732,9 @@ incidents — worth treating as a real, recurring hardware/driver issue tied
 to that pair rather than a one-off, at this point.
 
 ### Couldn't produce a FAIL result through the UI on this hardware
+**Answered on 5.0.35** (2026-12-26): runs are judged by their rules now, and one the run can't meet
+gives "fail". Traffic at full rate and 64 B still loses nothing.
+
 Three deliberate attempts to force a failing run on Port 3+4 (wrong
 destination IP, wrong destination MAC, and a genuine 10 Gbps/64-byte
 overload for max packet rate) all still reported PASS at 0.000% loss. Rx/loss

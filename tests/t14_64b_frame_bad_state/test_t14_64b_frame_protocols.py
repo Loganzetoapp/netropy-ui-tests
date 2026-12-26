@@ -1,48 +1,42 @@
 """T14 — 64-byte frames across protocols: does any of them put the unit
 in a bad state?
 
-Source: Joe's email of 2026-09-30, after testing Vlad's new 5.0 build:
-"When you create TCP and HTTP streams that have 64-byte frames it puts
-the system in a bad state (UDP streams are ok at 64 bytes). Let's add a
-TC(s) that test a variety of streams with different protocols using
-64-byte frames." He also asked engineering for something to poll at the
-end of a TC that says the system is in a bad state, so those can be
-marked as system failures in the test reports.
+Source: Joe's email of 2026-09-30 about the 5.0 build of the time: "When you
+create TCP and HTTP streams that have 64-byte frames it puts the system in a
+bad state (UDP streams are ok at 64 bytes). Let's add a TC(s) that test a
+variety of streams with different protocols using 64-byte frames."
 
-What each case does, on Port 3 <-> Port 4 (the only cabled pair on the
-5.0 unit at .89), 500 Mbps per port (under Port 4's ~1 Gbps link), one
-stream, 64-byte frames, 2/15/2 s ramp:
-  1. checks the unit is healthy before starting;
-  2. builds and starts the testbed and waits for the run to be saved;
-  3. checks the unit is still healthy afterwards.
+On 5.0.7b a frame too small for its stream was accepted and the run was then
+lost without a word. 5.0.35 checks the size: the editor refuses it (HTTP,
+IPv6) or activation does, saying why (TCP, DNS). So for each protocol, on the
+NTG_TRAFFIC_PORTS pair at 500 Mbps:
+  1. the unit is healthy before starting;
+  2. 64 bytes either runs and is saved (RUNS_AT_64), or is refused with a
+     message about the frame size. A lost run is never right;
+  3. the unit is still healthy afterwards.
 
-"Healthy" is read from the UI only (this suite never calls the API; see
-UnitHealth.assert_healthy in libraries/unit_health.py): the top bar must say "online" with no
-"offline" / "controller offline" / "RECOVERY" indicator, no testbed may be
-"disconnected", and the run must actually be saved (a run that ends with
-no saved record is the engineer's "stats lost" case). An unhealthy unit
-raises SystemBadStateError, which the reports show as a SYSTEM failure,
-distinct from an ordinary FAIL.
+"Healthy" is UnitHealth.assert_healthy (libraries/unit_health.py): the top bar
+and the Controller's health check. An unhealthy unit or a lost run raises
+SystemBadStateError, which the reports show as a SYSTEM failure, distinct from
+an ordinary FAIL.
 
 Order matters: UDP first as the control the email says is fine, then
 other protocols, and the two the email names (TCP, HTTP) last, so a bad
 state they cause can't make earlier cases look broken. Once the unit is
 found unhealthy, every later case is skipped with that reason instead of
-failing for it. A run that loses its results on a still-healthy unit is
-reported as a system failure for that case only (seen for DNS at 64 B on
-2026-10-01, and for NTP at 90 B in the T10 lifecycle tests). The canary (a plain UDP run) always runs and tells
+failing for it. The canary (a plain UDP run) always runs and tells
 you whether the unit recovered on its own. It's the last case of the same
 parametrized test (a separate test or file gets reordered ahead of the
 sweep by pytest's parametrize grouping).
 
-These cases are expected to FAIL for TCP and HTTP until the bug is fixed.
-That's the point — they are not xfail-ed, so the failure stays visible.
 Recovering the unit after a bad state may need a manual reboot; nothing
 here tries to recover it.
 
 Stateful: generates real traffic, and may leave the unit unusable.
 Never run without the user explicitly asking (CLAUDE.md).
 """
+import re
+
 import pytest
 from playwright.sync_api import Page
 
@@ -61,6 +55,8 @@ A, B = settings.TRAFFIC_PORTS
 
 RATE_MBPS = 500
 FRAME_BYTES = 64
+# Protocols whose headers and the NTG's latency signature fit in 64 bytes.
+RUNS_AT_64 = ("UDP", "ICMP", "ARP")
 
 # (Add Stream picker label, testbed name, frame bytes). Safe-by-report
 # first; the two protocols the email names last; then the canary — plain
@@ -110,20 +106,28 @@ def _teardown(page: Page, name: str) -> None:
             raise
 
 
+def _spec(protocol: str, frame: int) -> TestbedSpec:
+    ips = ("2001:db8:14::1", "2001:db8:14::2") if protocol.endswith("(IPv6)") else (None, None)
+    return TestbedSpec(
+        ports={port: PortSpec(rate=RATE_MBPS, unit="Mbps", ip=ip) for port, ip in zip((A, B), ips)},
+        streams=[StreamSpec(protocol)], frame_size=frame, ramp=(2, 15, 2))
+
+
 def _run_case(page: Page, engine, request, protocol: str, name: str, frame: int) -> None:
     health = UnitHealth(page)
-    spec = TestbedSpec(ports={A: PortSpec(rate=RATE_MBPS, unit="Mbps"), B: PortSpec(rate=RATE_MBPS, unit="Mbps")},
-                       streams=[StreamSpec(protocol)], frame_size=frame, ramp=(2, 15, 2))
     try:
         health.assert_healthy(context=f"before {protocol} {frame}B")
-        engine.create(name, spec)
-        # engine.start/wait already turn a failed start or a lost run into a
-        # SystemBadStateError when the unit is unhealthy (libraries/unit_health.py).
-        engine.start(name)
-        result = engine.wait(name, spec)
-        print(f"[T14] {protocol} {frame}B saved run: {result.row_text!r}")
-        health.assert_healthy(context=f"after {protocol} {frame}B run", testbed=name)
-        result.assert_passed()
+        # A failed start or a lost run comes back as a SystemBadStateError
+        # when the unit is unhealthy (libraries/unit_health.py).
+        result, refusal = engine.run_or_refusal(name, _spec(protocol, frame))
+        print(f"[T14] {protocol} {frame}B: {'refused: ' + refusal if refusal else result.row_text!r}")
+        health.assert_healthy(context=f"after {protocol} {frame}B", testbed=name)
+        if frame > FRAME_BYTES or protocol in RUNS_AT_64:
+            assert refusal is None, f"{protocol} at {frame} B was refused: {refusal}"
+            result.assert_passed()
+        else:
+            assert refusal, f"{protocol} at {frame} B ran, though it doesn't fit: {result.row_text!r}"
+            assert re.search(r"frame[ _]size", refusal, re.I), f"the refusal doesn't say why: {refusal}"
     except BaseException as exc:
         _record_if_system_failure(request, exc)
         raise

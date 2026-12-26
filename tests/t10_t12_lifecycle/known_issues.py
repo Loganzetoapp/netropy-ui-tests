@@ -3,29 +3,11 @@ place. Non-strict: a fixed bug shows up as XPASS, not as a failure, and the
 marker (and the finding) should then be retired."""
 import pytest
 
-LIVE_RUN_INTERRUPTED = pytest.mark.xfail(
+DOUBLE_CLICK_CLOSES_QUESTION = pytest.mark.xfail(
     strict=False,
     reason=(
-        "Finding 'Any backend write while a run is live can silently interrupt it' "
-        "(2026-09-15/17, 5.0.7): editing+saving a live testbed, cloning it, or creating and "
-        "deleting an unrelated draft each ended the live run within seconds, and the saved "
-        "run lost its result. Not yet re-checked on 5.0.9."
-    ),
-)
-
-RESTART_ENDS_EARLY = pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Finding 'Restarting Start after Stop can silently end a run in a few seconds' "
-        "(2 observations, 4.0/5.0.7). Not yet re-checked on 5.0.9."
-    ),
-)
-
-DOUBLE_CLICK_STATS_STUCK = pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Finding 'Start double-click can leave a completed run's Stats view stuck on "
-        "\"never started\"' (one observation, 2026-09-15). Not yet re-checked on 5.0.9."
+        "Finding 'A double-click on Start does nothing on an inactive testbed' (5.0.35, "
+        "2026-12-26): the second click closes the \"Testbed is Inactive\" question."
     ),
 )
 
@@ -38,11 +20,18 @@ VXLAN_START_IDLE = pytest.mark.xfail(
     ),
 )
 
-PORT_CONFLICT_SILENT = pytest.mark.xfail(
+STOPPED_RUN_NOT_SHOWN = pytest.mark.xfail(
     strict=False,
     reason=(
-        "Finding (test_t10_port_conflict_while_active, 2026-09-15): a second testbed claiming a "
-        "live testbed's ports failed silently with no visible error. 5.0 auto mode may now "
-        "handle this differently; re-checked by this test."
+        "Finding 'Statistics opened right after Stop never shows the saved run' (5.0.35, "
+        "2026-12-26): the page asks for the runs twice in its first 2 s and never again."
+    ),
+)
+
+STOPPED_RUN_NOT_LABELLED = pytest.mark.xfail(
+    strict=False,
+    reason=(
+        "Finding 'A run stopped by hand is saved as completed' (5.0.35, 2026-12-26): "
+        "end-reason \"completed\", and its row shows the configured duration."
     ),
 )

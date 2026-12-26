@@ -224,6 +224,43 @@ def test_t0_editor_full_spec_is_stored(dashboard: Page, draft, api):
 
 
 @pytest.mark.hardware_free
+def test_t0_editor_ipv6_hosts_make_ipv6_streams(dashboard: Page, draft, api):
+    """An IPv6 PortSpec address reaches the stored hosts, and the stream
+    between them is stored as IPv6 (between IPv4 hosts it would be IPv4)."""
+    spec = TestbedSpec(ports={A: PortSpec(ip="2001:db8:5::1", cidr=64), B: PortSpec(ip="2001:db8:5::2", cidr=64)},
+                       streams=[StreamSpec("UDP (IPv6)")], frame_size=128, duration_s=5)
+    board, engine = DashboardPage(dashboard), TrafficEngine(dashboard)
+    board.create_testbed(draft)
+    board.open_editor(draft)
+    engine.configure(spec)
+    stack = engine.editor.open_protocol_stack(0)
+    assert engine.editor.stack_layers(stack) == ["Eth", "IPv6", "UDP", "Payload"]
+    engine.editor.close_protocol_stack(stack)
+    engine.editor.save()
+    cfg, ports = _stored(api, draft, ready=lambda c: c.get("stream"))
+    assert [ports[p]["virtual-host"][0]["src-ip"] for p in (A, B)] == ["2001:db8:5::1", "2001:db8:5::2"]
+    assert "'ipv6'" in repr(cfg["stream"]) and "'ipv4'" not in repr(cfg["stream"]), cfg["stream"]
+
+
+@pytest.mark.hardware_free
+def test_t0_editor_bulk_edit_is_stored(dashboard: Page, draft, api):
+    """edit_all_streams(): the Controller stores the new frame size, load and
+    direction for every stream."""
+    board, ed = DashboardPage(dashboard), TestbedEditorPage(dashboard)
+    board.create_testbed(draft)
+    board.open_editor(draft)
+    ed.enable_ports([A, B])
+    ed.add_stream("UDP", quantity=2)
+    ed.set_duration(5)
+    ed.edit_all_streams(frame_size=640, load_pct=30, direction="Left sends")
+    ed.save()
+    cfg, _ = _stored(api, draft, ready=lambda c: len(c.get("stream", [])) == 2)
+    assert [s["frame-size"] for s in cfg["stream"]] == [640, 640]
+    assert [[d["port-id"] for d in s["direction"]] for s in cfg["stream"]] == [[A], [A]], cfg["stream"]
+    assert ed.stream_share("udp-1", "A").input_value() == "30"
+
+
+@pytest.mark.hardware_free
 def test_t0_editor_load_profile_toggle_and_ramp(dashboard: Page, draft):
     board, ed = DashboardPage(dashboard), TestbedEditorPage(dashboard)
     board.create_testbed(draft)

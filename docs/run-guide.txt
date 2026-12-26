@@ -191,7 +191,7 @@ impairment (no delay, no loss). Every run:
   with 0% loss, and the NTG verdict is pass
 - skips if Ports 1/2 or Engine 1 are busy, deletes its testbed and puts the
   emulator back afterwards
-- takes about 4 minutes (the 34-stream testbed about 5)
+- takes about 4 minutes (the 31-stream testbed about 5)
 
 Line rate (Gbps, Mbps or Kbps): set once for both T22 matrix files (this
 section and section 10) in tests/t22_ntg_wan_testbeds/matrix.py:
@@ -256,7 +256,7 @@ Add --headed to watch the browser.
     T22_STREAMS="UDP:64,TCP:512,ICMP:1500" pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "custom"
 
   - Protocols: UDP, TCP, HTTP, HTTPS, ICMP. Frame sizes 64 to 9216 B
-    (HTTP from 74 B). The same stream twice is fine (UDP:1500,UDP:1500).
+    (TCP and HTTPS from 74 B, HTTP from 142 B). The same stream twice is fine (UDP:1500,UDP:1500).
   - The streams share each port's line rate evenly.
   - A mistake (e.g. DNS:512 or UDP without a size) stops pytest at once
     with a message saying which item is wrong.
@@ -268,7 +268,7 @@ Add --headed to watch the browser.
 
     mixed       5 streams: UDP 64, TCP 256, HTTP 512, HTTPS 1024, ICMP 1500
     all-1500    5 streams: every protocol at 1500 B
-    all-sizes   34 streams: every protocol at every frame size
+    all-sizes   31 streams: every protocol at every frame size it can use
 
     (both host counts)
     pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "mixed"
@@ -308,24 +308,26 @@ Add --headed to watch the browser.
 
 9.4 Every protocol and every frame size in ONE testbed
 
-    (34 streams, 1 host and 32 hosts)
+    (31 streams, 1 host and 32 hosts)
     pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "all-sizes"
     (1 host only)
     pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "all-sizes and 1host"
 
-  34 streams, not 35: HTTP has no 64 B stream.
+  31 streams, not 35: TCP and HTTPS have no 64 B stream, HTTP no 64 B or
+  128 B stream (see 9.5).
 
 9.5 Every protocol and every frame size, each in its OWN testbed
 
-    (70 tests: 2 show as skipped)
+    (70 tests: 8 show as skipped)
     pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "one_stream"
     (35 tests, 1 host only)
     pytest tests/t22_ntg_wan_testbeds/test_t22_clean_path_matrix.py -m stateful -k "one_stream and 1host"
 
   - This takes about 4.5 hours (2.5 hours for 1 host only). Ports 1/2 and
     Engine 1 are busy the whole time.
-  - The two HTTP 64 B tests show as skipped: HTTP frames are at least
-    74 B.
+  - The TCP and HTTPS 64 B tests and the HTTP 64 B and 128 B ones show as
+    skipped: NTG 5.0.35 refuses frames under 74 B (TCP, HTTPS) and 142 B
+    (HTTP).
 
   Everything in the file (single streams and every COMBOS testbed):
 

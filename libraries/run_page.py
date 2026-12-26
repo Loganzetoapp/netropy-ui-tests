@@ -110,6 +110,64 @@ class RunPage(BasePage):
             pass
         return self.verdict(row)
 
+    # --- live view ----------------------------------------------------
+    def status(self):
+        """The badge beside the testbed's name: "0:00:03 / 0:00:44 Live · running
+        6%", "Live · Idle" (active, nothing running), "Inactive", or "Saved run
+        · #1" once a run's report is open (5.0.35)."""
+        return self.page.get_by_role("status", name=re.compile(r"^Run (duration and )?status$"))
+
+    def expect_running(self, timeout: int = 30_000) -> None:
+        expect(self.status()).to_contain_text("Live · running", timeout=timeout)
+
+    def live_row(self):
+        """The Test Reports row of the run in progress: "Live / In progress /
+        0:00:03 / Running". Gone once the run is saved under its number."""
+        return self.page.get_by_role("row").filter(has_text="In progress")
+
+    def wait_for_traffic(self, port, timeout: int = 20_000) -> None:
+        """Until `port` is sending and receiving right now: its one-second Tx
+        and Rx rates in Port Statistics are both above zero. Totals don't
+        count, so figures frozen from an earlier run never pass."""
+        deadline = time.monotonic() + timeout / 1000
+        while True:
+            shown = {way: self._port_stat(port, "Current (Last 1 s)", f"{way} Rate")[0] for way in ("Tx", "Rx")}
+            if all(re.search(r"[1-9]", text) for text in shown.values()):
+                return
+            assert time.monotonic() < deadline, (
+                f"{port_label(port)} is not passing traffic both ways: current rates {shown}. {self.state()}"
+            )
+            self.page.wait_for_timeout(500)  # poll interval
+
+    # The live view's graph card: GRAPHS picks what is drawn; "Aggregate" /
+    # "Per Stream", the Scope and the Direction buttons what of it.
+    GRAPHS = ("Throughput", "Packet Rate", "Frame Loss", "Latency", "Jitter")
+
+    def _graph_card(self):
+        """The innermost element holding the graph's buttons and its title.
+        Anchored on "Scope", which every graph has: Frame Loss has no Tx / Rx
+        buttons, and Per Stream swaps All Ports / Average for Total."""
+        return (
+            self.page.locator("div, section")
+            .filter(has=self.page.get_by_role("combobox", name="Graph time window"))
+            .filter(has=self.page.get_by_role("button", name=re.compile(r"^\S+ Throughput$")))
+            .filter(has=self.page.get_by_text("Scope", exact=True))
+            .last
+        )
+
+    def graph_button(self, name: str):
+        """A button of the graph card by its label ("Latency", "Per Stream",
+        "Port 1", "Tx"). A graph's own button has an icon before the label."""
+        icon = r"\S+ " if name in self.GRAPHS else ""
+        return self._graph_card().get_by_role("button", name=re.compile(rf"^{icon}{re.escape(name)}$"))
+
+    def graph_title(self, name: str):
+        """Visible exactly while graph `name` is the one drawn."""
+        return self._graph_card().get_by_text(name, exact=True)
+
+    def graph_window(self):
+        return self.page.get_by_role("combobox", name="Graph time window")
+
     # --- pass criteria ------------------------------------------------
     # Up to 5.0.16 the result cell's ⚙ button opened a "Pass criteria" popover
     # (Max loss / Max latency / Min Rx). 5.0.35's "Edit this run's rules"
@@ -119,18 +177,24 @@ class RunPage(BasePage):
         return self.page.get_by_role("dialog", name=f"Rules of run {run_number}")
 
     def set_pass_criteria(self, run_number: int, max_loss_pct) -> None:
-        """Judge saved run #`run_number` by frame loss alone: rule 1 becomes
-        Frame loss, Whole test, at most `max_loss_pct` %, on (0 is a real
-        threshold: zero loss), every other rule is turned off, and the
-        dialog is saved. The NTG then judges the run again."""
+        """Judge saved run #`run_number` by frame loss alone: at most
+        `max_loss_pct` % over the whole test (0 is a real threshold: zero loss)."""
+        self.judge_run(run_number, metric="Frame loss", op="at most", value=max_loss_pct, unit="%")
+
+    def judge_run(self, run_number: int, metric: str, op: str, value, unit: str = None,
+                  applies_to: str = "Whole test") -> None:
+        """Judge saved run #`run_number` by one rule: rule 1 becomes this one
+        and is turned on, every other rule is turned off, and the dialog is
+        saved. The NTG then judges the run again (read it with
+        verdict_once). `metric`: "Frame loss", "Latency, average", "Latency,
+        maximum", "Jitter" or "Received rate" (5.0.35)."""
         self.run_row(run_number).get_by_role(
             "button", name=re.compile(r"^Edit this run.s rules$")
         ).click()
         dialog = self.rules_dialog(run_number)
         expect(dialog).to_be_visible()
         rules = RulesForm(dialog)
-        rules.set_rule(1, metric="Frame loss", applies_to="Whole test", op="at most",
-                       value=max_loss_pct, unit="%", on=True)
+        rules.set_rule(1, metric=metric, applies_to=applies_to, op=op, value=value, unit=unit, on=True)
         for number in range(2, rules.count() + 1):
             rules.set_rule(number, on=False)
         dialog.get_by_role("button", name="Save", exact=True).click()
@@ -142,6 +206,22 @@ class RunPage(BasePage):
         return self.page.get_by_role("table").filter(
             has=self.page.get_by_role("row", name=re.compile(r"^Port\b.*\bLatency\b"))
         )
+
+    def _port_stat(self, port, group: str, stat: str):
+        """`port`'s cell under `group` / `stat` in the Port Statistics table,
+        as (text, the unit in the column's header). Call it once the page shows
+        the table, live or for a saved run."""
+        table = self._port_stats_table()
+        header_rows = table.get_by_role("row").filter(has=self.page.get_by_role("columnheader"))
+        expect(header_rows.first).to_be_visible(timeout=20_000)
+        headers = [row.get_by_role("columnheader").evaluate_all(
+                       f"hs => hs.map(h => [({_READ_TEXT})(h), h.colSpan, h.rowSpan])")
+                   for row in header_rows.all()]
+        col, unit = stat_column(headers, group, stat)
+        row = table.get_by_role("row", name=re.compile(rf"^{re.escape(port_label(port))} "))
+        expect(row).to_be_visible(timeout=20_000)
+        cells = row.evaluate(f"r => Array.from(r.cells, c => [({_READ_TEXT})(c), c.colSpan])")
+        return cell_at(cells, col), unit
 
     def last_run_port_avg_latency_us(self, port):
         """Port `port`'s average latency in the latest saved run, from the
@@ -156,19 +236,10 @@ class RunPage(BasePage):
         if last.is_visible():
             last.click()
             expect(live).to_be_visible()
-        table = self._port_stats_table()
-        header_rows = table.get_by_role("row").filter(has=self.page.get_by_role("columnheader"))
-        expect(header_rows.first).to_be_visible(timeout=20_000)
-        headers = [row.get_by_role("columnheader").evaluate_all(
-                       f"hs => hs.map(h => [({_READ_TEXT})(h), h.colSpan, h.rowSpan])")
-                   for row in header_rows.all()]
-        col, unit = stat_column(headers, "Latency", "Avg")
-        row = table.get_by_role("row", name=re.compile(rf"^{re.escape(port_label(port))} "))
-        expect(row).to_be_visible(timeout=20_000)
         # The row can show "—" for a moment while the saved run loads.
         deadline = time.monotonic() + 20
         while True:
-            text = cell_at(row.evaluate(f"r => Array.from(r.cells, c => [({_READ_TEXT})(c), c.colSpan])"), col)
+            text, unit = self._port_stat(port, "Latency", "Avg")
             if re.search(r"\d", text) or time.monotonic() > deadline:
                 return parse_stat(text, unit)
             self.page.wait_for_timeout(250)
@@ -176,21 +247,44 @@ class RunPage(BasePage):
     def rows(self):
         return self.page.get_by_role("row").filter(has_text=re.compile(r"^\s*#\d+"))
 
+    @staticmethod
+    def started(row) -> str:
+        """A run row's Started cell ("Dec 26, 13:57:07"): the one with a time of
+        day after a date (Duration is a bare "0:00:44")."""
+        return row.get_by_role("cell", name=re.compile(r"^\w+ \d+, \d+:\d\d:\d\d$")).inner_text().strip()
+
+    @staticmethod
+    def duration_cell(row, duration: str):
+        """Visible exactly while a run row's Duration reads `duration` ("0:00:20")."""
+        return row.get_by_role("cell", name=duration, exact=True)
+
+    # The row's PDF button downloads at once. Every format is in the "Export
+    # this run" dialog behind "More formats", with a range and a resolution
+    # (5.0.34; up to 5.0.16 the row had one button per format).
+    EXPORT_FORMATS = ("PDF", "CSV", "XLSX", "JSON", "ZIP", "Report JSON")
+
     def export(self, row, fmt: str):
-        """Click a run row's export button (PDF / XLSX / CSV / JSON / FULL /
-        ZIP) and return the Download."""
+        """Export a run in one of EXPORT_FORMATS, the entire run at the
+        dialog's defaults, and return the Download."""
+        row.get_by_role("button", name="More formats", exact=True).click()
+        dialog = self.page.get_by_role("dialog", name="Export this run")
+        choice = dialog.get_by_role("button", name=fmt, exact=True)
+        choice.click()
+        expect(choice).to_have_attribute("aria-pressed", "true")
         with self.page.expect_download(timeout=30_000) as download:
-            row.get_by_role("button", name=fmt, exact=True).click()
+            dialog.get_by_role("button", name="Download", exact=True).click()
+        expect(dialog).to_be_hidden()
+        return download.value
+
+    def download_pdf(self, row):
+        """The run row's own PDF button; returns the Download."""
+        with self.page.expect_download(timeout=30_000) as download:
+            row.get_by_role("button", name="PDF", exact=True).click()
         return download.value
 
     def delete_run(self, row) -> None:
-        row.get_by_role("button", name="Delete run").click()
-        confirm = self.page.get_by_role("button", name="Delete", exact=True)
-        try:
-            confirm.last.wait_for(state="visible", timeout=2_000)
-            confirm.last.click()
-        except Exception:
-            pass
+        """Delete a saved run. One click, no confirmation (5.0.35)."""
+        row.get_by_role("button", name="Delete this run", exact=True).click()
         expect(row).to_have_count(0, timeout=15_000)
 
     def state(self) -> str:

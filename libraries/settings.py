@@ -40,6 +40,11 @@ MAX_TESTBED_NAME_LEN = 15
 # The NTG port pair the Traffic Engine traffic tests (T10-T12, T14) run on.
 # Default: the original .212 bench's Ports 3/4; .135 has only Ports 1/2.
 TRAFFIC_PORTS = tuple(int(p) for p in (os.environ.get("NTG_TRAFFIC_PORTS") or "3,4").split(","))
+# A second cabled pair, for a test that runs two testbeds at once. Empty (the
+# default) on a unit without one, such as .135: that test skips.
+SECOND_TRAFFIC_PORTS = tuple(
+    int(p) for p in (os.environ.get("NTG_SECOND_TRAFFIC_PORTS") or "").split(",") if p.strip()
+)
 # Session Strike tests (tests/t23_session_strike): the Server port and the
 # Client port of the two-port cases; the first is the lone Client of the
 # single-port cases, which connects to SS_TARGET_IP (an external server).

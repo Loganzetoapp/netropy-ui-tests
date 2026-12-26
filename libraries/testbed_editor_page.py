@@ -1,5 +1,5 @@
 import re
-from typing import List
+from typing import List, Optional
 
 from playwright.sync_api import Locator, Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -55,6 +55,16 @@ class EditorBar(BasePage):
             "tab", name=re.compile(rf"^\S+\s+{title}\b")
         )
 
+    def show_all_steps(self, on: bool = True) -> None:
+        """The "Show all steps" switch. On (the default): every step on one
+        page, each under a header that opens and closes it. Off: only the
+        step whose tab is picked, with no headers, so open_step() can't be
+        used; pick a step with step_tab(n).click()."""
+        switch = self.page.get_by_role("switch", name="Show all steps")
+        if (switch.get_attribute("aria-checked") == "true") != on:
+            switch.click()
+        expect(switch).to_have_attribute("aria-checked", "true" if on else "false")
+
     # --- bottom bar ---------------------------------------------------
     def save(self) -> None:
         """Save, and wait until the Controller has accepted the change.
@@ -102,38 +112,77 @@ class EditorBar(BasePage):
         ... failed" toast (seen as "ntg_portd RELEASE_PORTS: Invalid
         argument" a few times in a row before a start succeeds)."""
         start_button = start_button or self.start_button
-        title = self.page.get_by_text(START_POPUP_TITLE, exact=True)
-        stop = self.page.get_by_role("button", name="Stop", exact=True).first
-        rejected_toast = self.page.locator(".toast").filter(
-            has_text=re.compile(r"Activating .* failed")
-        ).first
         rejections = []
         for attempt in range(1, attempts + 1):
             if attempt > 1:
                 # Clear the last attempt's toast so it isn't read as this one's.
                 self.dismiss_toasts()
-                expect(rejected_toast).to_be_hidden()
+                expect(self._rejected_toast()).to_be_hidden()
                 expect(start_button).to_be_enabled()
-            start_button.click()
-            # Already active + synced testbeds skip the popup and start directly.
             try:
-                title.wait_for(state="visible", timeout=5_000)
-            except PlaywrightTimeoutError:
-                pass
-            else:
-                self.page.get_by_role("button", name="Continue").click()
-                expect(title).to_be_hidden()
-            try:
-                expect(stop.or_(rejected_toast)).to_be_visible(timeout=timeout)
+                rejection = self._click_start(start_button, timeout)
             except AssertionError as exc:
                 raise AssertionError(
                     f"Traffic never started after Start → Continue (attempt {attempt}). "
                     f"Earlier rejections: {rejections!r}. On-screen toasts: {self.toasts()!r}"
                 ) from exc
-            if stop.is_visible():
+            if rejection is None:
                 return
-            rejections.append(rejected_toast.inner_text()[:300])
+            rejections.append(rejection[:300])
         raise AssertionError(f"Start rejected on all {attempts} attempts: {rejections!r}")
+
+    def try_start(self, timeout: int = 90_000) -> Optional[str]:
+        """Click Start once on a testbed the unit may refuse: None once its
+        traffic runs, or the refusal it shows ("Activating "<name>" failed:
+        config validation failed: ...")."""
+        self.dismiss_toasts()
+        rejection = self._click_start(self.start_button, timeout)
+        if rejection:
+            self.dismiss_toasts()  # a long one covers "← Dashboard"
+        return rejection
+
+    def _rejected_toast(self):
+        return self.page.locator(".toast").filter(has_text=re.compile(r"Activating .* failed")).first
+
+    def _click_start(self, start_button, timeout: int):
+        """One Start, with "Testbed is Inactive" confirmed: None once traffic
+        runs (a Stop button appears), or the refusal's text."""
+        title = self.page.get_by_text(START_POPUP_TITLE, exact=True)
+        stop = self.page.get_by_role("button", name="Stop", exact=True).first
+        start_button.click()
+        # Already active + synced testbeds skip the popup and start directly.
+        try:
+            title.wait_for(state="visible", timeout=5_000)
+        except PlaywrightTimeoutError:
+            pass
+        else:
+            self.page.get_by_role("button", name="Continue").click()
+            expect(title).to_be_hidden()
+        rejected = self._rejected_toast()
+        expect(stop.or_(rejected)).to_be_visible(timeout=timeout)
+        return None if stop.is_visible() else rejected.inner_text()
+
+    # --- Options menu -------------------------------------------------
+    def options_item(self, label: str):
+        """An item of the header's Options menu ("Stop", "Deactivate", "Delete
+        testbed", ...), with the menu opened to show it. An item that can't be
+        used now is aria-disabled and says why in its data-tt."""
+        menu = self.page.get_by_role("menu", name="Options")
+        if not menu.is_visible():
+            self.page.get_by_role("button", name="Options", exact=True).click()
+        return menu.get_by_role("menuitem", name=re.compile(rf"^{re.escape(label)}\b"))
+
+    def close_options(self) -> None:
+        self.page.keyboard.press("Escape")
+        expect(self.page.get_by_role("menu", name="Options")).to_be_hidden()
+
+    def deactivate(self) -> None:
+        """Options -> Deactivate: takes the testbed off the unit (which frees
+        its ports) and keeps the configuration. Its traffic has to be stopped
+        first: until then the item is disabled (5.0.35)."""
+        self.options_item("Deactivate").click()
+        expect(self.page.locator(".toast").filter(has_text="deactivated")).to_be_visible(timeout=30_000)
+        expect(self.start_button).to_be_enabled(timeout=15_000)
 
 
 class TestbedEditorPage(EditorBar):
@@ -326,6 +375,20 @@ class TestbedEditorPage(EditorBar):
         """What the editor says is wrong with the host's settings."""
         return self.host_details(port).get_by_role("alert")
 
+    def set_gateway_mode(self, port, mode: str) -> None:
+        """How the port's first host finds its gateway: "None", "Static" (a
+        Gateway IP and a Gateway MAC) or "ARP" (a Gateway IP only)."""
+        button = self.host_details(port).get_by_role("group", name="Gateway").get_by_role(
+            "button", name=mode, exact=True
+        )
+        button.click()
+        expect(button).to_have_attribute("aria-pressed", "true")
+
+    def gateway_field(self, port, what: str):
+        """The host's "Gateway IP" or "Gateway MAC", in its More panel; there
+        only in the gateway modes that use it."""
+        return self.host_details(port).get_by_role("textbox", name=f"Gateway {what}", exact=True)
+
     def _tagging(self, port):
         return self.host_details(port).get_by_role("group", name="Tagging")
 
@@ -346,7 +409,13 @@ class TestbedEditorPage(EditorBar):
         """The port's first host: IP + /cidr (16-32), and optionally its
         gateway IP (the next hop for traffic off its subnet). `dst_ip` is
         accepted for older callers and not set: a stream addresses its
-        destination host (by default the other port's)."""
+        destination host (by default the other port's). An IPv6 address
+        makes it an IPv6 host (prefixes /32 to /128)."""
+        if ":" in ip:
+            if gateway_ip:
+                raise NotImplementedError("a gateway for an IPv6 host: not in the library yet")
+            self._set_ipv6_address(port, ip, cidr)
+            return
         self.open_step(2)
         row = self.network_row(port)
         src = self.ip_address_field(port)
@@ -366,6 +435,23 @@ class TestbedEditorPage(EditorBar):
             gw.fill(gateway_ip)
             gw.press("Tab")
             expect(gw).to_have_value(gateway_ip)
+
+    def _set_ipv6_address(self, port, ip: str, cidr) -> None:
+        """An IPv6 host is set in its More panel: in the host's row the
+        address is plain text then. Its streams switch to IPv6 with it, and
+        read as "to fix" while the other end is still IPv4."""
+        details = self.host_details(port)
+        mode = details.get_by_role("group", name="IP assignment").get_by_role("button", name="IPv6", exact=True)
+        mode.click()
+        expect(mode).to_have_attribute("aria-pressed", "true")
+        prefix = details.get_by_role("combobox", name="Prefix length")
+        prefix.select_option(label=f"/{str(cidr).lstrip('/')}")
+        address = details.get_by_role("textbox", name="IP address", exact=True)
+        address.fill(ip)
+        address.press("Tab")
+        expect(address).to_have_value(ip)
+        expect(address).not_to_have_attribute("aria-invalid", "true")
+        self.close_host_details(port)
 
     def set_host_count(self, port, hosts: int) -> None:
         """How many hosts the port's first host row stands for: "Hosts" in
@@ -457,8 +543,58 @@ class TestbedEditorPage(EditorBar):
         select.select_option(value)
         expect(select).to_have_value(value)
 
+    def stream_end_options(self, index: int, end: str) -> dict:
+        """The hosts the `index`-th stream's "Source" or "Destination" list
+        offers, {"A1": True, "B1": False, "External": True}: False for one
+        that can't be picked. Leaves the list closed."""
+        self.open_step(3)
+        self.stream_button(index, end).click()
+        options = self.page.get_by_role("listbox").get_by_role("option")
+        expect(options.first).to_be_visible()
+        offered = {o.inner_text().split("\n")[0].strip(): o.get_attribute("aria-disabled") != "true"
+                   for o in options.all()}
+        self.page.keyboard.press("Escape")
+        expect(options).to_have_count(0)
+        return offered
+
+    # A bulk edit's Direction buttons, by which end of the row's path sends.
+    BULK_DIRECTIONS = ("Left sends", "Right sends", "Both ways")
+
+    def edit_all_streams(self, frame_size: int = None, load_pct=None, direction: str = None) -> None:
+        """Select every stream and change them together in the "Edit N
+        streams" dialog: frame size in bytes, load in % of the port, and / or
+        direction (one of BULK_DIRECTIONS). What isn't given stays as each
+        stream has it. The selection is cleared afterwards. Needs two streams
+        or more: for one, the toolbar opens that stream's own editor."""
+        self.open_step(3)
+        count = self.stream_rows().count()
+        every = self.page.get_by_role("checkbox", name="Select every stream shown")
+        every.locator("xpath=..").click()  # a styled checkbox: the input itself is hidden
+        expect(every).to_be_checked()
+        self.page.get_by_role("button", name=f"Edit {count} streams", exact=True).click()
+        dialog = self.page.get_by_role("dialog", name=f"Edit {count} streams")
+        for what, value, field in (("Frame size", frame_size, "First size (bytes)"),
+                                   ("Load", load_pct, "Load (% of the port)"),
+                                   ("Direction", direction, None)):
+            if value is None:
+                continue
+            change = dialog.get_by_role("checkbox", name=f"Change {what}")
+            change.locator("xpath=..").click()
+            expect(change).to_be_checked()
+            if field:
+                dialog.get_by_role("textbox", name=field).fill(number_text(value))
+            else:
+                button = dialog.get_by_role("button", name=value, exact=True)
+                button.click()
+                expect(button).to_have_attribute("aria-pressed", "true")
+        dialog.get_by_role("button", name=f"Apply to {count} streams", exact=True).click()
+        expect(dialog).to_have_count(0)
+        if every.is_checked():
+            every.locator("xpath=..").click()
+
     def set_all_frame_sizes(self, size: int) -> None:
-        """Every stream's frame size (there is no "apply to all" since 5.0.14)."""
+        """Every stream's frame size, one row at a time, so that a size the
+        editor rejects names its stream (edit_all_streams sets them at once)."""
         for i in range(self.stream_rows().count()):
             self.set_stream_frame_size(i, size)
 
@@ -537,6 +673,14 @@ class TestbedEditorPage(EditorBar):
     def stack_layer(self, stack: Locator, summary: str) -> Locator:
         """The layer's button, by the start of its text: "L4 UDP Ports 10000 to 20000"."""
         return stack.get_by_role("button", name=re.compile(rf"^{re.escape(summary)}"))
+
+    def stack_mac(self, stack: Locator, end: str) -> Locator:
+        """The "Source" or "Destination" MAC the frame carries: its host's
+        address, in the open dialog's Ethernet layer."""
+        field = stack.get_by_role("combobox", name=re.compile(rf"^{end} MAC of "))
+        if not field.count():
+            self.stack_layer(stack, "L2 Ethernet").click()
+        return field
 
     def close_protocol_stack(self, stack: Locator) -> None:
         stack.get_by_role("button", name="Done", exact=True).click()
@@ -628,6 +772,13 @@ class TestbedEditorPage(EditorBar):
         Auto, when the placeholder shows the computed share."""
         self._open_settings("Traffic Load")
         return self.page.get_by_role("textbox", name=f"{stream}: share of port {port_letter}", exact=True)
+
+    def streams_sharing(self, port_letter: str) -> List[str]:
+        """Traffic Load: the streams that send from this port, in list order."""
+        self._open_settings("Traffic Load")
+        label = f": share of port {port_letter}"
+        fields = self.page.get_by_role("textbox", name=re.compile(rf"{label}$"))
+        return [name[: -len(label)] for name in fields.evaluate_all("es => es.map(e => e.getAttribute('aria-label'))")]
 
     def show_load_as(self, unit: str) -> None:
         """Traffic Load's "Show load as" toggle: "%", "Gbps" or "Mbps"."""

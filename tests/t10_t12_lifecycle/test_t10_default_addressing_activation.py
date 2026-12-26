@@ -34,11 +34,14 @@ started via Start -> "Testbed is Inactive" -> Continue.
 """
 import pytest
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-DefaultAddr"
 # Line rate and addressing deliberately left at the editor's defaults.
-SPEC = TestbedSpec(ports={1: PortSpec(), 2: PortSpec()}, streams=[StreamSpec("UDP")], ramp=(10, 26, 10))
+SPEC = TestbedSpec(ports={A: PortSpec(), B: PortSpec()}, streams=[StreamSpec("UDP")], ramp=(10, 26, 10))
 
 
 @pytest.mark.stateful

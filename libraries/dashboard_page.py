@@ -2,6 +2,7 @@ import re
 from typing import Set
 
 from playwright.sync_api import Download, Locator, Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
@@ -304,31 +305,38 @@ class DashboardPage(BasePage):
 
     def open_editor(self, name: str) -> None:
         """Edit -> the testbed's editor (any module: they share the stepper)."""
-        self.testbed_entry(name).get_by_role("button", name="Edit").click()
+        self.tile_button(name, "Edit").click()
         expect(self.page.get_by_role("tablist", name="Editor steps")).to_be_visible(timeout=15_000)
 
     def open_stats(self, name: str) -> None:
         from libraries.run_page import RunPage
 
-        self.testbed_entry(name).get_by_role("button", name="Stats").click()
+        self.tile_button(name, "Stats").click()
         expect(RunPage.loaded_marker(self.page)).to_be_visible(timeout=30_000)
 
-    def active_cell(self, name: str):
-        """Visible exactly while testbed `name` is active: its row's State
-        cell reads "active" (5.0.16; the header's "M active" count is gone)."""
-        return self.testbed_entry(name).get_by_role("cell", name="active", exact=True)
+    def state_cell(self, name: str, state: str):
+        """Visible exactly while testbed `name`'s State cell reads `state`:
+        "inactive", "active" (on the unit, nothing running) or "Running"."""
+        return self.testbed_entry(name).get_by_role("cell", name=state, exact=True)
 
     def tile_button(self, name: str, label: str):
+        """Exact on purpose: the testbed's name is a button too, and "Edit"
+        would also match one called "T10-EditLive"."""
         return self.testbed_entry(name).get_by_role("button", name=label, exact=True)
 
     def is_running(self, name: str):
         """A locator that is visible exactly while `name` has traffic running."""
         return self.tile_button(name, "Stop")
 
-    def keeps_running(self, name: str, seconds: int) -> None:
+    def keeps_running(self, name: str, seconds: int, appear_ms: int = 10_000) -> None:
         """Assert `name` stays live (Stop visible) for `seconds` more,
-        checked every second: catches a run that silently ends early."""
+        checked every second: catches a run that silently ends early. Right
+        after the dashboard opens, the row can be up before its Stop is."""
         stop = self.is_running(name)
+        try:
+            stop.wait_for(state="visible", timeout=appear_ms)
+        except PlaywrightTimeoutError:
+            raise AssertionError(f"{name}: not running. Toasts: {self.toasts()!r}") from None
         for elapsed in range(seconds):
             assert stop.count() == 1 and stop.is_visible(), (
                 f"{name}: run ended {elapsed}s into a {seconds}s keep-running check. "
@@ -391,6 +399,13 @@ class DashboardPage(BasePage):
         """5.0.9: a button labelled with the saved-run count ("1"), tooltip
         "View saved runs on the Stats page"."""
         return self.testbed_entry(name).get_by_role("button", name=re.compile(r"^\d+$"))
+
+    def wait_for_saved_runs(self, name: str, count: int, timeout: int = 60_000) -> None:
+        """Until the testbed's row counts `count` saved runs. Open Statistics
+        after this, not right after a run ends: 5.0.35's Statistics page
+        asks for the runs once as it opens and never again."""
+        cell = self.testbed_entry(name).get_by_role("cell", name=str(count), exact=True)
+        expect(cell).to_be_visible(timeout=timeout)
 
     def remove_testbed(self, name: str) -> None:
         """Stop, deactivate (frees its ports) and delete testbed `name` if it

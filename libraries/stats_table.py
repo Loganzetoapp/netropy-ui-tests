@@ -41,13 +41,14 @@ def _grid(rows: Sequence[Sequence[Header]]) -> List[List[Optional[str]]]:
 
 
 def stat_column(rows: Sequence[Sequence[Header]], group: str, stat: str) -> Tuple[int, str]:
-    """The column index of `stat` ("Avg", "Min", "Max") under `group`
-    ("Latency", "Jitter", ...), and the unit its header shows."""
+    """The column index of `stat` ("Avg", "Max", "Tx Rate") under `group`
+    ("Latency", "Current (Last 1 s)", ...), and the unit its header shows."""
     grid = _grid(rows)
+    wanted = stat.split(" ")
     top, sub = grid[0], grid[-1]
     for c, name in enumerate(top):
         words = (sub[c] or "").split(" ") if c < len(sub) else []
-        if name == group and words[:1] == [stat]:
+        if name == group and words[:len(wanted)] == wanted:
             return c, words[-1]
     groups = ", ".join(dict.fromkeys(n for n in top if n))
     columns = ", ".join(sub[c] or "?" for c, name in enumerate(top) if name == group and c < len(sub))

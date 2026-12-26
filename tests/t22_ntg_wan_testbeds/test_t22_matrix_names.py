@@ -34,8 +34,8 @@ def test_t22_custom_streams_parse():
 @pytest.mark.hardware_free
 @pytest.mark.parametrize("text, message", [
     ("", "empty"), ("UDP", "PROTOCOL:FRAME_SIZE"), ("UDP:big", "PROTOCOL:FRAME_SIZE"),
-    ("DNS:512", "protocol is one of"), ("HTTP:64", "74 to 9216"), ("UDP:63", "64 to 9216"),
-    ("TCP:9217", "64 to 9216"),
+    ("DNS:512", "protocol is one of"), ("HTTP:128", "142 to 9216"), ("UDP:63", "64 to 9216"),
+    ("TCP:64", "74 to 9216"), ("HTTPS:73", "74 to 9216"), ("ICMP:9217", "64 to 9216"),
 ])
 def test_t22_custom_streams_reject_with_a_message(text, message):
     with pytest.raises(ValueError, match=message):

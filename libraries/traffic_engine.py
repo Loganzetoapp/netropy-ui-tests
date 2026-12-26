@@ -44,6 +44,15 @@ class RunResult:
             f"{[(c['name'], c['measured']) for c in failed]}; saved run row: {self.row_text!r}"
         )
 
+    def assert_full_length(self, configured_s: float, tolerance: float = 5) -> None:
+        """The run really sent for `configured_s`. Judged by the summary's
+        measured duration: the row and `duration-sec` show the configured
+        one even for a run that was cut short (5.0.35)."""
+        measured = ((self.ntg or {}).get("summary") or {}).get("duration")
+        assert measured and abs(measured - configured_s) <= tolerance, (
+            f"{self.testbed}: sent for {measured} s of {configured_s} s"
+        )
+
 
 class TrafficEngine:
     """The high-level library: what a traffic test calls."""
@@ -104,7 +113,7 @@ class TrafficEngine:
                 )
         for n, p in ports.items():
             if p.ip:
-                self.editor.set_port_address(n, p.ip, p.cidr or 32, gateway_ip=p.gateway_ip)
+                self.editor.set_port_address(n, p.ip, p.cidr or (64 if ":" in p.ip else 32), gateway_ip=p.gateway_ip)
                 if p.hosts != 1:
                     self.editor.set_host_count(n, p.hosts)
 
@@ -168,6 +177,25 @@ class TrafficEngine:
         self.create(name, spec)
         self.start(name)
         return self.wait(name, spec, label=label)
+
+    def run_or_refusal(self, name: str, spec: TestbedSpec,
+                       label: str = "main") -> Tuple[Optional[RunResult], Optional[str]]:
+        """run(), for a config the unit may refuse: (the run, None), or (None,
+        why) when the editor rejects a value or activation fails its config
+        validation. Any other failure raises, as in run()."""
+        try:
+            self.create(name, spec)
+        except ValueError as exc:
+            return None, str(exc)
+        try:
+            refusal = self.editor.try_start()
+            if refusal and "config validation failed" not in refusal:
+                raise AssertionError(f"Start rejected: {refusal}")
+        except Exception as exc:
+            self.health.diagnose_failed_start(name, exc)
+        if refusal:
+            return None, refusal
+        return self.wait(name, spec, label=label), None
 
     # --- summary sheet --------------------------------------------------
     def record(self, name: str, label: str = "main", expected_seconds: float = None,
