@@ -27,7 +27,6 @@
 5 tests/t6_network_config/test_t6_gateway_destmac_toggle.py
 4 tests/t7_streams/test_t7_distribute_across_ports.py
 5 tests/t7_streams/test_t7_frame_size_apply_to_all.py
-6 tests/t7_streams/test_t7_layer_chip_opens_editor.py
 3 tests/t7_streams/test_t7_stream_state_toggle.py
 12 tests/t8_traffic_load/test_t8_edit_all_vs_inline_pencil.py
 9 tests/t8_traffic_load/test_t8_per_port_selector.py
