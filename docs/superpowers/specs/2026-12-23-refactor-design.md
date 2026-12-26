@@ -4,11 +4,13 @@ Date: 2026-12-23. Owner: Logan. Prepared from a five-member council review
 (Architect, Craftsman, Skeptic, Strategist, Operator; positions in
 `.claude/council/sessions/refactor-codebase-20261219-1824/`).
 
-Status, 2026-12-24: all four phases are built, in 13 stacked PRs (#4 to #15,
-then the hooks PR), to be merged in that order. Two box checks were still
-waiting for Logan's OK at that point: one T10 traffic run (#14) and the three
-T3 reservation tests (#15). Still to measure on the next NTG build: how many
-hardware-free test files need a change (target: 3 or fewer).
+Status, 2026-12-26: done. All four phases are merged to `main`, in 13 PRs (#4 to
+#16). On NTG 5.0.35 the three T3 reservation tests passed three times in a row,
+one T10 traffic run passed, and the full hardware-free suite on the merged
+`main` gave the same result for every test as the last full run (at #7): 121
+passed, 15 skipped, 5 known failures (four T5 line-rate checks, T6's /25 host
+count). Still to measure on the next NTG build: how many hardware-free test
+files need a change (target: 3 or fewer).
 
 ## Intent and why
 
