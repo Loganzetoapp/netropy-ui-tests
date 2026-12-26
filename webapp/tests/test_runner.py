@@ -493,6 +493,28 @@ def test_no_new_history_file_reports_error_not_stale_match(tmp_path):
     assert events[2].passed == 0
 
 
+def test_a_run_the_lab_lock_refused_says_why(tmp_path):
+    """Another pytest run holds the lab lock: the child exits before any
+    test (conftest.py's pytest_sessionstart), so there's no history file.
+    The dashboard shows the lock's message, not "No result recorded"."""
+    history_dir = tmp_path / "history"
+    message = ("Another pytest run is using the lab boxes (pid 4242, since 2026-12-24T22:00:00+00:00). "
+               "Wait for it to finish or stop it; never run two at once.")
+
+    def _refused(cmd, cwd, env, capture_output, text, timeout):
+        class _Result:
+            returncode = 3
+            stdout = ""
+            stderr = f"Exit: {message}\n"
+
+        return _Result()
+
+    runner = TestRunner(repo_root=tmp_path, history_dir=history_dir, subprocess_run=_refused)
+    events = list(runner.events(runner.start("tests/x.py::test_x", "hardware_free", 1)))
+    assert events[1].status == "error"
+    assert events[1].detail == message
+
+
 def test_new_history_file_still_matched_alongside_stale_one(tmp_path):
     """Sanity check for the other side of the fix: when the subprocess
     DOES write a genuine new file, it must still be picked correctly even
@@ -705,3 +727,39 @@ def test_multiple_iterations_of_same_test_do_not_overwrite_each_others_screensho
     # Each iteration's copy preserved its own content — proof they didn't
     # clobber each other.
     assert dest_1.read_bytes() != dest_2.read_bytes()
+
+
+@pytest.mark.parametrize("message", [
+    "Another pytest run is using the lab boxes (pid 4242, since 2026-12-24T22:00:00+00:00). "
+    "Wait for it to finish, or stop it with Ctrl-C in its terminal or Stop on the web dashboard, "
+    "so it cleans up the boxes; never run two at once.",
+    "Can't use the lab lock file /repo/results/.lab.lock: [Errno 13] Permission denied. "
+    "If no pytest run is going, delete it and run again.",
+])
+def test_a_refused_run_ends_the_batch_and_is_not_a_finding(tmp_path, message):
+    """Every later iteration would be refused too, and a busy lab isn't a
+    product failure: no pending-review entry in netropy-ui-findings.md, no
+    Claude review."""
+    calls = []
+
+    def _refused(cmd, cwd, env, capture_output, text, timeout):
+        calls.append(cmd)
+
+        class _Result:
+            returncode = 3
+            stdout = ""
+            stderr = f"Exit: {message}\n"
+
+        return _Result()
+
+    runner = TestRunner(repo_root=tmp_path, history_dir=tmp_path / "history", subprocess_run=_refused)
+    reviewed = []
+    runner.enable_failure_review(object())
+    runner._queue_failure_review = lambda *a: reviewed.append(a)
+    events = list(runner.events(runner.start("tests/x.py::test_x", "hardware_free", 3)))
+    iterations = [e for e in events if type(e).__name__ == "IterationEvent" and e.status != "running"]
+    assert len(calls) == 1
+    assert [(e.status, e.detail) for e in iterations] == [("error", message)]
+    assert type(events[-1]).__name__ == "BatchCompleteEvent" and events[-1].passed == 0
+    assert reviewed == []
+    assert not (tmp_path / "netropy-ui-findings.md").exists()

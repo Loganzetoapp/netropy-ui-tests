@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from libraries import paths
 from webapp import targets as targets_module
 from webapp.cases import CollectError, case_label, list_cases
 from webapp.catalog import TestEntry, TestGroup, discover_groups
@@ -556,7 +557,7 @@ def get_run_detail(run_code: str):
         trace_summary = None
         trace_rel = test.get("trace")
         if outcome in ("fail", "error") and trace_rel:
-            trace_path = REPO_ROOT / "results" / trace_rel
+            trace_path = paths.RESULTS_DIR / trace_rel
             try:
                 trace_summary = extract_trace_summary(trace_path)
             except Exception as exc:
@@ -843,7 +844,7 @@ class NoCacheStaticFiles(StaticFiles):
 # under /static — matching the paths /api/modules returns and the ones
 # index.html itself uses. "/" serves index.html directly so the app
 # still opens at the root URL.
-app.mount("/results", StaticFiles(directory=str(REPO_ROOT / "results")), name="results")
+app.mount("/results", StaticFiles(directory=str(paths.RESULTS_DIR)), name="results")
 app.mount("/static", NoCacheStaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

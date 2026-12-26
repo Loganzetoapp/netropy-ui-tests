@@ -34,12 +34,12 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from libraries import settings
 from libraries.rules_form import enabled_rule
+from libraries.run_metrics import SEQUENCE_KEY
 from libraries.run_page import ACCEPTED_VERDICTS
 from libraries.traffic_engine import RunResult, TrafficEngine
 from libraries.wan_emulator_page import WanEmulatorPage
 from libraries.wan_path_spec import EndpointSpec, NotModelled, WanPathSpec, _num
 from libraries.wan_preflight import WanPreflight
-from run_metrics import SEQUENCE_KEY
 
 # Tolerances from docs/wan-integration-plan.md §7.3 (still to be confirmed
 # by Travis): latency ±5 % or ±0.5 ms, whichever is larger.
@@ -782,7 +782,7 @@ class WanBench:
         loss alone (the run's "Rules of run N" dialog), then the verdict must
         follow the run's measured loss, on screen and in the Controller,
         which must also have stored the rule as set (whole test, %)."""
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         measured = run.result.ntg["summary"]["loss-pct"]
         assert abs(measured - max_loss_pct) > LOSS_TOLERANCE_PP, (

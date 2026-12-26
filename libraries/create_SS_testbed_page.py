@@ -38,7 +38,7 @@ from libraries.testbed_facade import TestbedFacade
 
 
 def _session_strike_checks(*args, **kwargs):
-    from run_metrics import session_strike_checks
+    from libraries.run_metrics import session_strike_checks
 
     return session_strike_checks(*args, **kwargs)
 

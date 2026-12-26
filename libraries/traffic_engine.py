@@ -163,8 +163,8 @@ class TrafficEngine:
         """record(), returning (digest, the saved run's sample[])."""
         if self.metrics is None:
             return None, None
-        from ntg_api import NtgApi
-        from run_metrics import capture_ntg_run, standard_checks
+        from libraries.ntg_api import NtgApi
+        from libraries.run_metrics import capture_ntg_run, standard_checks
 
         api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
         if self.metrics.record.get("unit") is None:

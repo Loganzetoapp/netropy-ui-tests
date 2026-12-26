@@ -28,6 +28,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
+if __package__ in (None, ""):  # run as `python scripts/<name>.py`: make the repo root importable
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from libraries import paths
+from scripts.history import SCHEMA_VERSION
 from webapp.trace_summary import redact_call_log
 
 # File locking for _next_run_code's counter file — the two platform APIs
@@ -55,10 +60,10 @@ else:
     def _unlock_run_seq_file(f) -> None:
         fcntl.flock(f, fcntl.LOCK_UN)
 
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_JUNIT = ROOT / "results" / "junit.xml"
-DEFAULT_HISTORY_DIR = ROOT / "results" / "history"
-DEFAULT_ARTIFACTS_DIR = ROOT / "results" / "artifacts"
+ROOT = paths.ROOT
+DEFAULT_JUNIT = paths.JUNIT_PATH
+DEFAULT_HISTORY_DIR = paths.HISTORY_DIR
+DEFAULT_ARTIFACTS_DIR = paths.ARTIFACTS_DIR
 FAILURE_MESSAGE_LIMIT = 500
 RUN_SEQ_FILENAME = ".run_seq"
 
@@ -285,6 +290,7 @@ def build_summary(
     run_code = _next_run_code(history_dir)
 
     summary = {
+        "schema_version": SCHEMA_VERSION,
         "run_id": run_id,
         "run_code": run_code,
         "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -311,7 +317,7 @@ def ntg_version() -> Optional[str]:
         import sys
 
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-        from ntg_api import NtgApi
+        from libraries.ntg_api import NtgApi
 
         api = NtgApi(os.environ["NETROPY_URL"], os.environ["NETROPY_USER"], os.environ["NETROPY_PASS"],
                      timeout=5)

@@ -1,13 +1,13 @@
 """Where the library gets its targets and credentials: `.env` at the repo
 root, never hardcoded (CLAUDE.md). Imported by every page object."""
 import os
-import pathlib
 
 from dotenv import load_dotenv
 
+from libraries import paths
 from libraries.wan_license import parse_date
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = paths.ROOT
 load_dotenv(ROOT / ".env")
 
 NTG_URL = os.environ.get("NETROPY_URL", "").rstrip("/")

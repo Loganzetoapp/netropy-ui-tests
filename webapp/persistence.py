@@ -6,13 +6,15 @@ triggers.
 """
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-HISTORY_DIR = REPO_ROOT / "results" / "history"
+from libraries import paths
+from scripts.history import load_runs
+
+REPO_ROOT = paths.ROOT
+HISTORY_DIR = paths.HISTORY_DIR
 
 
 @dataclass
@@ -57,13 +59,7 @@ class BatchResult:
 
 
 def _load_history(history_dir: Path) -> list[dict]:
-    runs = []
-    for path in sorted(history_dir.glob("*.json")):
-        try:
-            runs.append(json.loads(path.read_text()))
-        except (json.JSONDecodeError, OSError):
-            continue  # same defensive skip as scripts/build_report.py
-    return runs
+    return load_runs(history_dir)
 
 
 def list_batches(history_dir: Path = HISTORY_DIR) -> list[BatchResult]:
