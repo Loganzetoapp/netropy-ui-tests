@@ -26,7 +26,7 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import RunPage, PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, RunPage, StreamSpec, TestbedSpec
 
 NAME = "T10-LiveView"
 SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},

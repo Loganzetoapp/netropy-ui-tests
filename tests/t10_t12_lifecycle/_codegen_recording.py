@@ -2,7 +2,7 @@ import os
 import re
 
 from dotenv import load_dotenv
-from playwright.sync_api import Playwright, sync_playwright, expect
+from playwright.sync_api import Playwright, expect, sync_playwright
 
 load_dotenv()
 BASE_URL = os.environ["NETROPY_URL"]

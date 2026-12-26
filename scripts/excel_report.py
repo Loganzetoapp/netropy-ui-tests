@@ -48,11 +48,10 @@ import smtplib
 import ssl
 import subprocess
 import sys
+from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 from typing import List, Optional
-
-from datetime import datetime
 
 from dotenv import load_dotenv
 from openpyxl import Workbook
@@ -427,7 +426,6 @@ def _table(ws, top: int, columns: list, data: List[list]) -> None:
     """A table in the report's style: slate header, pill-coloured verdict
     columns, wrapped text columns, row height grown to fit."""
     line = Side(style="thin", color=ROW_LINE)
-    names = [name for name, _ in columns]
     for col, (name, width) in enumerate(columns, start=1):
         ws.column_dimensions[get_column_letter(col)].width = width
         cell = ws.cell(top, col, name.upper())

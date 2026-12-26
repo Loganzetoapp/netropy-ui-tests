@@ -89,7 +89,7 @@ class CreateSessionStrikeTestbedPage(TestbedFacade):
         `options` as SessionStrikeEditorPage.configure_stream takes them,
         plus "name" for the stream's name. Bad options fail before the
         stream is added."""
-        from libraries.session_strike_editor_page import STREAM_OPTIONS, _REMOVED_OPTIONS
+        from libraries.session_strike_editor_page import _REMOVED_OPTIONS, STREAM_OPTIONS
 
         options = dict(options or {})
         name = options.pop("name", None)

@@ -25,7 +25,12 @@ from libraries.wan_emulator_page import WanEmulatorPage
 from libraries.wan_path_spec import Impairment, WanPathSpec
 from libraries.wan_preflight import WanPreflight
 from tests.t23_session_strike.cases import (
-    STREAM_OPTIONS, TEST_DURATION, TWO_PORT_NETWORKS, build, protocol_cases, testbed_name,
+    STREAM_OPTIONS,
+    TEST_DURATION,
+    TWO_PORT_NETWORKS,
+    build,
+    protocol_cases,
+    testbed_name,
 )
 from wan_api import WanApi
 

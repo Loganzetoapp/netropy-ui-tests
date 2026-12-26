@@ -1,0 +1,21 @@
+# Tool settings only: this repo isn't a package (no [project]).
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+extend-exclude = [".claude", "results"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "I"]
+# B904 (raise ... from err inside except) would touch 10 error paths for
+# traceback wording only.
+ignore = ["B904"]
+
+[tool.mypy]
+# Advisory, not a gate (make check doesn't run it), on the pure modules:
+#   .venv/bin/mypy libraries/wan_license.py libraries/testbed_spec.py \
+#     libraries/wan_path_spec.py scripts/report_text.py scripts/safety_markers.py
+python_version = "3.9"
+ignore_missing_imports = true
+# Report on the files named, not on everything they import.
+follow_imports = "silent"

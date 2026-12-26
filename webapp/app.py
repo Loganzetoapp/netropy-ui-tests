@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from webapp import targets as targets_module
 from webapp.cases import CollectError, case_label, list_cases
 from webapp.catalog import TestEntry, TestGroup, discover_groups
 from webapp.known_issues import (
@@ -36,10 +37,15 @@ from webapp.known_issues import (
     parse_confirmed_issues,
 )
 from webapp.persistence import (
-    HISTORY_DIR, get_run, list_batches, list_runs_for_nodeid, list_sessions, list_test_runs, session_tests,
+    HISTORY_DIR,
+    get_run,
+    list_batches,
+    list_runs_for_nodeid,
+    list_sessions,
+    list_test_runs,
+    session_tests,
 )
 from webapp.runner import AlreadyRunningError, IterationEvent, TestRunner
-from webapp import targets as targets_module
 from webapp.targets import list_targets, run_env
 from webapp.trace_summary import extract_trace_summary
 

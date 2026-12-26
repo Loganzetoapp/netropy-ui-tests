@@ -17,8 +17,15 @@ from playwright.sync_api import Page
 
 from libraries.wan_path_spec import WanPathSpec
 from tests.t22_ntg_wan_testbeds.matrix import (
-    COMBOS, HOST_COUNTS, check_streams, combo_cases, combo_name, one_stream_cases, one_stream_name,
-    run, stream,
+    COMBOS,
+    HOST_COUNTS,
+    check_streams,
+    combo_cases,
+    combo_name,
+    one_stream_cases,
+    one_stream_name,
+    run,
+    stream,
 )
 
 PREFIX = "T22"

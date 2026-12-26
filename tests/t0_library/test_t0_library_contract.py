@@ -11,14 +11,19 @@ import time
 import pytest
 from playwright.sync_api import Page, expect
 
-from ntg_api import NtgApi
 from libraries import (
-    CreateTestbedPage, DashboardPage, PortSpec, StreamSpec, TestbedEditorPage, TestbedSpec,
+    CreateTestbedPage,
+    DashboardPage,
+    PortSpec,
+    StreamSpec,
+    TestbedEditorPage,
+    TestbedSpec,
     TrafficEngine,
+    settings,
 )
-from libraries import settings
 from libraries.errors import PortsBusyError, PortsMissingError
 from libraries.testbed_spec import parse_direction
+from ntg_api import NtgApi
 
 NAME = "T0-Lib-Draft"
 # The two ports the self-tests build drafts on (a draft reserves nothing):

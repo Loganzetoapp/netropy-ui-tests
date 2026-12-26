@@ -1,7 +1,7 @@
 """The "config block" a traffic test declares: ports, addressing, streams
 and how long to run. TrafficEngine turns it into editor clicks."""
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 

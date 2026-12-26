@@ -150,10 +150,9 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
 from libraries.testbed_editor_page import START_POPUP_TITLE
 from tests.t10_t12_lifecycle.known_issues import PORT_CONFLICT_SILENT
-from libraries import settings
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS

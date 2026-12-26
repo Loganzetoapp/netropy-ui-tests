@@ -10,8 +10,15 @@ from libraries import settings
 from tests.t22_ntg_wan_testbeds import test_t22_clean_path_matrix as clean
 from tests.t22_ntg_wan_testbeds import test_t22_delay_10ms_matrix as delay
 from tests.t22_ntg_wan_testbeds.matrix import (
-    COMBOS, CUSTOM_SHORT, FRAME_SIZES, HOST_COUNTS, PROTOCOLS, combo_name, one_stream_name,
-    parse_line_rate, parse_streams,
+    COMBOS,
+    CUSTOM_SHORT,
+    FRAME_SIZES,
+    HOST_COUNTS,
+    PROTOCOLS,
+    combo_name,
+    one_stream_name,
+    parse_line_rate,
+    parse_streams,
 )
 
 

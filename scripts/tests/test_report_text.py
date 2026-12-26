@@ -6,10 +6,10 @@ scripts/excel_report.py), on hand-made history records. No lab, no browser:
 
 (--confcutdir keeps the suite's conftest, and with it the run-history hook, out.)
 """
-import pytest
 from openpyxl import load_workbook
 
-from scripts import excel_report, report_text as rt
+from scripts import excel_report
+from scripts import report_text as rt
 
 
 def _check(name, expected, measured, ok, kind=None, tolerance=None, unit="", enforced=True):

@@ -8,7 +8,8 @@ Hardware-free: only reads the tables.
 import pytest
 
 from libraries import settings
-from libraries.session_strike_editor_page import PROTOCOLS, STREAM_OPTIONS as KNOWN_OPTIONS
+from libraries.session_strike_editor_page import PROTOCOLS
+from libraries.session_strike_editor_page import STREAM_OPTIONS as KNOWN_OPTIONS
 from tests.t23_session_strike import test_t23_ss_single_port as single
 from tests.t23_session_strike import test_t23_ss_two_port as two
 from tests.t23_session_strike import test_t23_ss_wan as wan

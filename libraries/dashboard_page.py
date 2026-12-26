@@ -1,7 +1,6 @@
 import re
 
 from playwright.sync_api import Page, expect
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number

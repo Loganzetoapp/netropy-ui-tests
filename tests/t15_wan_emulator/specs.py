@@ -8,8 +8,7 @@ baseline.
 
 500 Mbps per port: the emulator's own port 4 negotiated 1 Gbps
 (netropy-ui-findings.md), so Port 4 can't carry more."""
-from libraries import PortSpec, StreamSpec, TestbedSpec
-from libraries import settings
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
 
 TESTBED = "T15-WAN"
 # The NTG ports cabled through the emulator (settings.WAN_NTG_PORTS).

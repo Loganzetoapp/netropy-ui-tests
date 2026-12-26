@@ -7,12 +7,10 @@ fixture logs in again.
 import json
 import os
 import pathlib
-import re
 
 import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import Page, expect
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 load_dotenv()
 

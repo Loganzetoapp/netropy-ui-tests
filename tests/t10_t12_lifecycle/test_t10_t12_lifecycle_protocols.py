@@ -15,9 +15,8 @@ Stateful: generates real traffic.
 """
 import pytest
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
 from tests.t10_t12_lifecycle.known_issues import VXLAN_START_IDLE
-from libraries import settings
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS

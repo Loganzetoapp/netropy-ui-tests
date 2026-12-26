@@ -15,7 +15,12 @@ from playwright.sync_api import Page
 from libraries import settings
 from libraries.create_SS_testbed_page import CreateSessionStrikeTestbedPage
 from tests.t23_session_strike.cases import (
-    SINGLE_PORT_NETWORK, SINGLE_PORT_ROLES, STREAM_OPTIONS, build, protocol_cases, testbed_name,
+    SINGLE_PORT_NETWORK,
+    SINGLE_PORT_ROLES,
+    STREAM_OPTIONS,
+    build,
+    protocol_cases,
+    testbed_name,
 )
 
 PREFIX = "SS1"  # testbed names: "SS1-HTTPS"

@@ -24,7 +24,10 @@ source .venv/bin/activate
 
 echo "Installing Python dependencies..."
 pip install --quiet --upgrade pip
-pip install --quiet -r requirements.txt
+# constraints.txt pins every package (frozen on macOS / Python 3.9.6), so every
+# machine gets the versions the suite was last checked with; requirements-dev.txt
+# adds the lint and type-check tools that `make check` uses.
+pip install --quiet -r requirements.txt -r requirements-dev.txt -c constraints.txt
 
 echo "Installing the Chromium browser Playwright drives (one-time download, ~150MB)..."
 if [ "$(uname -s)" = "Linux" ]; then

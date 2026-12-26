@@ -52,8 +52,7 @@ no longer mean "max". UDP only: a 2026-09-30 email reports TCP/HTTP
 """
 import pytest
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
-from libraries import settings
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS
