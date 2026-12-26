@@ -28,23 +28,9 @@ from conftest import SESSION_STORAGE_FILE, STATE_FILE
 from libraries import DashboardPage, settings
 
 
-@pytest.fixture
-def free_port(dashboard: Page):
-    """A port nobody holds; released again afterwards if this test left it
-    reserved (it only ever releases the port it picked)."""
-    board = DashboardPage(dashboard)
-    port = board.first_unreserved_port()
-    if port is None:
-        pytest.skip("No unreserved port: all 8 may be held by other users")
-    yield port
-    if board.port_row(port).get_by_role("button", name="Release", exact=True).is_visible():
-        board.release_port(port)
-
-
 @pytest.mark.stateful
-def test_t3_second_tab_same_account_sees_own_reservation_not_a_conflict(dashboard: Page, free_port):
-    board_a = DashboardPage(dashboard)
-    board_a.reserve_port(free_port)
+def test_t3_second_tab_same_account_sees_own_reservation_not_a_conflict(dashboard: Page, board: DashboardPage, free_port):
+    board.reserve_port(free_port)
 
     session_storage = json.loads(SESSION_STORAGE_FILE.read_text())
     init_script = "".join(
@@ -67,4 +53,4 @@ def test_t3_second_tab_same_account_sees_own_reservation_not_a_conflict(dashboar
     finally:
         context_b.close()
 
-    board_a.release_port(free_port)
+    board.release_port(free_port)

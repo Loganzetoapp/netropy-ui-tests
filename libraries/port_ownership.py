@@ -1,7 +1,8 @@
 """Which of the ports a test wants are held by someone else (spec invariant
-3): a pure function of the Controller's port list, so the rule is checked
-without a box (libraries/tests/test_port_ownership.py).
-DashboardPage.port_holders reads the list and calls it."""
+3), and which are reserved by hand: pure functions of the Controller's port
+list, so the rules are checked without a box (libraries/tests/
+test_port_ownership.py, test_hand_reservation.py). DashboardPage reads the
+list and calls them."""
 from typing import Dict, Iterable, List, Optional
 
 from libraries.errors import PortsMissingError
@@ -33,3 +34,12 @@ def held_by_others(rows: List[dict], wanted: Iterable[int],
             continue
         busy[row["port-id"]] = f"testbed {row.get('test-name')!r} ({row.get('user')})"
     return busy
+
+
+def reserved_by_hand(rows: List[dict], port: int) -> bool:
+    """Is `port` reserved with its own Reserve button, under this login: no
+    testbed holds it (`test-name` is empty)? Here `mine` can only say no:
+    True means the same shared login, not the same person."""
+    return any(row["port-id"] == port and bool(row.get("reserved")) and not row.get("test-name")
+               and row.get("mine") is not False
+               for row in rows)

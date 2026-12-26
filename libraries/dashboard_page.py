@@ -1,4 +1,5 @@
 import re
+from typing import Set
 
 from playwright.sync_api import Download, Locator, Page, expect
 
@@ -6,7 +7,7 @@ from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
 from libraries.errors import PortsBusyError
 from libraries.login_page import LoginPage
-from libraries.port_ownership import held_by_others
+from libraries.port_ownership import held_by_others, reserved_by_hand
 
 
 class DashboardPage(BasePage):
@@ -20,6 +21,8 @@ class DashboardPage(BasePage):
         self.testbeds_card = self._card("Testbeds")
         self.profiles_card = self._card("Network Profiles")
         self.marker = self.loaded_marker(page)
+        # Port numbers this object reserved by hand and hasn't released.
+        self.hand_reserved: Set[int] = set()
 
     def _card(self, title: str):
         """The dashboard card whose heading is "<title> <count>"."""
@@ -114,28 +117,63 @@ class DashboardPage(BasePage):
         return None
 
     def reserve_port(self, port) -> None:
-        row = self.port_row(port)
-        row.get_by_role("button", name="Reserve", exact=True).click()
+        """Reserve a port by hand (no testbed). It stays reserved until
+        release_port, or this same object's release_hand_reserved."""
+        row, n = self.port_row(port), port_number(port)
+        with self.page.expect_response(_is_port_answer("reserve", n), timeout=15_000) as answer:
+            row.get_by_role("button", name="Reserve", exact=True).click()
+            self.hand_reserved.add(n)  # from the click on: if nothing answers, it may still have landed
+        if not answer.value.ok:
+            self.hand_reserved.discard(n)  # refused: whoever holds it, it isn't this test
+        _require_ok(answer.value, "reserve", n)
         expect(row.get_by_text("Reserved", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="Release", exact=True)).to_be_visible()
 
     def release_port(self, port) -> None:
         """Release a port this test reserved by hand (plain reservation, no
         testbed). Never call this on a port you didn't reserve."""
-        row = self.port_row(port)
-        row.get_by_role("button", name="Release", exact=True).click()
+        row, n = self.port_row(port), port_number(port)
+        held = n in self.hand_reserved
+        with self.page.expect_response(_is_port_answer("release", n), timeout=15_000) as answer:
+            row.get_by_role("button", name="Release", exact=True).click()
+            self.hand_reserved.discard(n)  # from the click on it may be someone else's
+        if held and not answer.value.ok:
+            self.hand_reserved.add(n)  # refused: still this test's, so teardown tries again
+        _require_ok(answer.value, "release", n)
         expect(row.get_by_text("Unreserved", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="Reserve", exact=True)).to_be_visible()
+
+    def release_hand_reserved(self) -> None:
+        """Teardown for reserve_port: release the ports this object reserved
+        and hasn't released, if they are still reserved by hand. The suite's
+        login is shared, so a Release button alone doesn't make a port ours."""
+        if not self.hand_reserved:
+            return
+        self.open()
+        rows = self._controller_ports()
+        for port in sorted(self.hand_reserved):
+            if reserved_by_hand(rows, port):
+                self.release_port(port)
+                continue
+            self.hand_reserved.discard(port)
+            row = next((r for r in rows if r["port-id"] == port and r.get("reserved")), None)
+            if row:
+                print(f"Port {port} is still reserved and was left alone (test-name {row.get('test-name')!r}, "
+                      f"user {row.get('user')!r}, mine {row.get('mine')!r})")
+
+    @staticmethod
+    def _controller_ports() -> list:
+        from libraries.ntg_api import NtgApi
+
+        return NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS).ports()
 
     @staticmethod
     def port_holders(ports, own_testbed: str = None) -> dict:
         """{port number: "testbed 'X' (user)"} for each of `ports` that is
         reserved by anything but `own_testbed`, from the Controller's port
         list. The rule (never `mine`) is port_ownership.held_by_others."""
-        from libraries.ntg_api import NtgApi
-
-        api = NtgApi(settings.NTG_URL, settings.NTG_USER, settings.NTG_PASS)
-        return held_by_others(api.ports(), {port_number(p) for p in ports}, own_testbed)
+        rows = DashboardPage._controller_ports()
+        return held_by_others(rows, {port_number(p) for p in ports}, own_testbed)
 
     def require_ports_free(self, ports, own_testbed: str = None) -> None:
         busy = self.port_holders(ports, own_testbed)
@@ -411,3 +449,15 @@ class DashboardPage(BasePage):
             "button", name="Delete", exact=True
         ).click()
         expect(row).to_have_count(0, timeout=10_000)
+
+
+def _is_port_answer(action: str, port: int):
+    """Matches the unit's answer to a Reserve or Release click:
+    POST /ctrl/v1/units/<unit>/ports/<port>/<action>."""
+    url = re.compile(rf"/ports/{port}/{action}$")
+    return lambda response: response.request.method == "POST" and bool(url.search(response.url))
+
+
+def _require_ok(response, action: str, port: int) -> None:
+    assert response.ok, (f"Port {port}: the unit refused to {action} it: "
+                         f"HTTP {response.status} {response.text()[:300]}")

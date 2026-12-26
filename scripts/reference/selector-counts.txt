@@ -7,9 +7,7 @@
 1 tests/t1_auth/test_t1_invalid_password.py
 1 tests/t2_dashboard/test_t2_dashboard_loads.py
 2 tests/t2_dashboard/test_t2_licenses_section_shows_gating.py
-1 tests/t3_port_management/test_t3_release_port.py
-4 tests/t3_port_management/test_t3_reserve_conflict_same_account.py
-1 tests/t3_port_management/test_t3_reserve_port.py
+3 tests/t3_port_management/test_t3_reserve_conflict_same_account.py
 2 tests/t3_port_management/test_t3_reserved_by_test_name_while_active.py
 1 tests/t4_testbeds/test_t4_create_validation.py
 1 tests/t4_testbeds/test_t4_import_malformed_file.py

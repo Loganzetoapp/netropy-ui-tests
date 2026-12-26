@@ -246,7 +246,7 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 | Module | What it covers |
 |---|---|
 | `login_page.py` | sign-in (credentials from `.env`) |
-| `dashboard_page.py` | Ports, port ownership (Controller API; a port is ours only if our own testbed holds it, since the login is shared), testbeds (table rows since 5.0.16): create for a module, edit, start/stop, clone, export, import, reports, remove; Network Profiles: export, import, remove; sign out |
+| `dashboard_page.py` | Ports, port ownership (Controller API; a port is ours only if our own testbed holds it, or this test reserved it by hand, since the login is shared), reserving by hand (`reserve_port`, and `release_hand_reserved` for teardown), testbeds (table rows since 5.0.16): create for a module, edit, start/stop, clone, export, import, reports, remove; Network Profiles: export, import, remove; sign out |
 | `testbed_editor_page.py` | `EditorBar` (the steps and the bottom bar, Save / Start, every module's editor shares) and `TestbedEditorPage`, the Traffic Engine editor's steps 1–4 |
 | `session_strike_editor_page.py` | `SessionStrikeEditorPage`: ports and roles, addresses, the stream and its options, run length |
 | `run_page.py` | Statistics: wait for the saved run, verdict, pass criteria (the ⚙ popover), exports, delete run |
@@ -265,7 +265,7 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 | `ntg_api.py`, `wan_api.py` | read-only Controller / emulator API clients (never live `/stats` on a stopped test). The root `ntg_api.py` / `wan_api.py` are shims for older imports |
 | `run_metrics.py` | the `run_metrics` fixture's `RunMetrics`: the summary sheet, written to `results/metrics/`; the summary-sheet checks |
 | `paths.py` | every `results/` path (imports only `pathlib`, so `scripts/` and `webapp/` can use it) |
-| `port_ownership.py` | `held_by_others`: which wanted ports someone else holds, by the Controller's `test-name` (never `mine`); `DashboardPage.port_holders` calls it |
+| `port_ownership.py` | `held_by_others`: which wanted ports someone else holds, by the Controller's `test-name` (never `mine`); `reserved_by_hand`: whether a port is held by its own Reserve button. `DashboardPage` calls both |
 | `lab_lock.py` | `LabLock`: one pytest run at a time per checkout (`results/.lab.lock`, taken in `conftest.py`); a second run exits 3 naming the holder |
 | `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` / `PortsMissingError` (both skip the test) |
 
