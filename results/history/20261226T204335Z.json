@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "run_id": "20261226T204335Z",
+  "run_code": "RUN-338",
+  "timestamp": "2026-12-26T20:43:35Z",
+  "git_sha": "fafb86a",
+  "git_branch": "main",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 65.306,
+  "tests": [
+    {
+      "nodeid": "tests/t10_t12_lifecycle/test_t10_stop_mid_run.py::test_t10_stop_mid_run_ends_run_and_records_result[chromium]",
+      "outcome": "fail",
+      "duration": 65.251,
+      "failure_message": "AssertionError: Run #1 was not saved within 30s. Header: 'T10-StopMidRun\\nLive \u00b7 Idle'; status text: ['Live \u00b7 Idle']; toasts: []",
+      "screenshot": "webapp-artifacts/df44625e-f424-44b4-9f37-79f3e81446fb/1/test-failed-1.png",
+      "trace": "webapp-artifacts/df44625e-f424-44b4-9f37-79f3e81446fb/1/trace.zip",
+      "metrics": {
+        "test": "tests/t10_t12_lifecycle/test_t10_stop_mid_run.py::test_t10_stop_mid_run_ends_run_and_records_result[chromium]",
+        "unit": null,
+        "impairment": null,
+        "checks": [],
+        "written-at": "2026-12-26T20:43:35.092023+00:00",
+        "runs": []
+      },
+      "metrics_file": "results/metrics/tests-t10-t12-lifecycle-test-t10-stop-mid-run-py-test-t10-stop-mid-run-ends-run-and-records-result-chromium-20261226T204335Z.json"
+    }
+  ],
+  "batch_id": "df44625e-f424-44b4-9f37-79f3e81446fb"
+}

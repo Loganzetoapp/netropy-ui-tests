@@ -3345,3 +3345,68 @@ Action sequence:
 ```
 Screenshot: `webapp-artifacts/82c92982-ab6a-44cb-9f34-acfd9d7a4bea/1/test-failed-1.png`
 Trace: `webapp-artifacts/82c92982-ab6a-44cb-9f34-acfd9d7a4bea/1/trace.zip`
+
+### 2026-12-26 20:43 UTC — tests/t10_t12_lifecycle/test_t10_stop_mid_run.py::test_t10_stop_mid_run_ends_run_and_records_result
+
+**Status:** pending review
+
+Failure message: AssertionError: Run #1 was not saved within 30s. Header: 'T10-StopMidRun\nLive · Idle'; status text: ['Live · Idle']; toasts: []
+
+Trace summary:
+```
+Page error (JS exception): Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.
+Action sequence:
+  BrowserContext.newPage({})
+  Frame.goto({'url': '/', 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'expression': 'to.be.visible', 'timeout': 10000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Testbeds\\s*\\d+/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.queryCount({'selector': '.modal-overlay, [role=dialog]'})
+  Frame.queryCount({'selector': '.toast button'})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/] >> internal:or="internal:role=button[name=\\"\\u2190 Dashboard\\"i] >> visible=true >> nth=0" >> nth=0', 'expression': 'to.be.visible', 'timeout': 5000, 'isNot': False})
+  Frame.queryCount({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0'})
+  Frame.isVisible({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'strict': True, 'timeout': 30000})
+  Frame.isVisible({'selector': 'internal:role=button[name="New Testbed"s] >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Testbeds\\s*\\d+/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.queryCount({'selector': '.tb-tile, tbody tr >> internal:has="internal:text=\\"T10-StopMidRun\\"s" >> internal:has="internal:role=button[name=\\"Edit\\"s]"'})
+  Frame.click({'selector': 'internal:role=button[name="New Testbed"s] >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.fill({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:label="Testbed name"i', 'value': '<redacted>', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:label="Testbed name"i', 'expression': 'to.have.value', 'expectedText': [{'string': 'T10-StopMidRun', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 2000, 'isNot': False})
+  Frame.check({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:role=radiogroup[name="Module"i] >> internal:role=radio[name=/^Traffic\\ Engine\\b/]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:role=button[name=/Create$/]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i', 'expression': 'to.have.count', 'expectedNumber': 0, 'timeout': 10000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=tablist[name="Editor steps"i]', 'expression': 'to.be.visible', 'timeout': 15000, 'isNot': False})
+  Frame.queryCount({'selector': '.modal-overlay, [role=dialog]'})
+  Frame.queryCount({'selector': '.toast button'})
+  Frame.click({'selector': '.toast button >> nth=0', 'timeout': 1000, 'strict': True})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/] >> internal:or="internal:role=button[name=\\"\\u2190 Dashboard\\"i] >> visible=true >> nth=0" >> nth=0', 'expression': 'to.be.visible', 'timeout': 5000, 'isNot': False})
+  Frame.queryCount({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0'})
+  Frame.isVisible({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/] >> internal:or="internal:role=button[name=\\"Discard\\"s]" >> nth=0', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.isVisible({'selector': 'internal:role=button[name="Discard"s]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Testbeds\\s*\\d+/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': '.tb-tile, tbody tr >> internal:has="internal:text=\\"T10-StopMidRun\\"s" >> internal:has="internal:role=button[name=\\"Edit\\"s]"', 'expression': 'to.have.count', 'expectedNumber': 1, 'timeout': 10000, 'isNot': False})
+  Frame.click({'selector': '.tb-tile, tbody tr >> internal:has="internal:text=\\"T10-StopMidRun\\"s" >> internal:has="internal:role=button[name=\\"Edit\\"s]" >> internal:role=button[name="Edit"i]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=tablist[name="Editor steps"i]', 'expression': 'to.be.visible', 'timeout': 15000, 'isNot': False})
+  Frame.getAttribute({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'name': 'aria-expanded', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'expression': 'to.have.attribute.value', 'expressionArg': 'aria-expanded', 'expectedText': [{'string': 'true', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 10000, 'isNot': False})
+  Frame.getAttribute({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'name': 'aria-expanded', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'expression': 'to.have.attribute.value', 'expressionArg': 'aria-expanded', 'expectedText': [{'string': 'true', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 10000, 'isNot': False})
+  Frame.isChecked({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 1 on this unit$/]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 1 on this unit$/] >> xpath=..', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 1 on this unit$/]', 'expression': 'to.be.checked', 'timeout': 10000, 'expectedValue': {'value': {'o': [{'k': 'checked', 'v': {'b': True}}], 'id': 1}, 'handles': []}, 'isNot': False})
+  Frame.getAttribute({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'name': 'aria-expanded', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'expression': 'to.have.attribute.value', 'expressionArg': 'aria-expanded', 'expectedText': [{'string': 'true', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 10000, 'isNot': False})
+  Frame.isChecked({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 2 on this unit$/]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 2 on this unit$/] >> xpath=..', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 2 on this unit$/]', 'expression': 'to.be.checked', 'timeout': 10000, 'expectedValue': {'value': {'o': [{'k': 'checked', 'v': {'b': True}}], 'id': 1}, 'handles': []}, 'isNot': False})
+  Frame.isEditable({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this unit\\b/] >> internal:role=textbox[name=/^Bandwidth for port /]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this unit\\b/] >> internal:role=switch[name=/^Link speed/]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this unit\\b/] >> internal:role=textbox[name=/^Bandwidth for port /]', 'expression': 'to.be.editable', 'timeout': 10000, 'isNot': False})
+  Frame.selectOption({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this 
+...(truncated)
+```
+Screenshot: `webapp-artifacts/df44625e-f424-44b4-9f37-79f3e81446fb/1/test-failed-1.png`
+Trace: `webapp-artifacts/df44625e-f424-44b4-9f37-79f3e81446fb/1/trace.zip`
