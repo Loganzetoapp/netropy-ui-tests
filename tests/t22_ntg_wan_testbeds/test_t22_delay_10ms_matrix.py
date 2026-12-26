@@ -11,7 +11,7 @@ sooner than 10 ms.
 
 Stateful: 76 runs of 100 s through the emulator's bench engine
 (settings.WAN_ENGINE), about 5 hours. Pick a subset with -k, e.g.
--k "UDP-1500B" or -k all-1500 (see instruction.txt, section 10).
+-k "UDP-1500B" or -k all-1500 (see docs/run-guide.txt, section 10).
 """
 import pytest
 from playwright.sync_api import Page

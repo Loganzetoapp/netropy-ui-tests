@@ -29,98 +29,12 @@ SESSION_STORAGE_FILE = pathlib.Path(__file__).parent / ".auth_session_storage.js
 # Default timeout for expect() assertions (ms)
 expect.set_options(timeout=10_000)
 
-# The page objects in libraries/ hold every selector; the helpers below are
-# thin shims kept so existing tests' imports keep working. New tests use
-# libraries/ (or the traffic_engine fixture) directly.
+# Tests build from libraries/ (README there), not from helpers here.
 from libraries import settings as _settings
 from libraries.dashboard_page import DashboardPage
-from libraries.errors import PortsBusyError, SystemBadStateError  # noqa: F401  (re-exported)
+from libraries.errors import PortsBusyError, SystemBadStateError
 from libraries.login_page import LoginPage
-from libraries.run_page import RunPage
 from libraries.stop_request import stop_requested
-from libraries.testbed_editor_page import START_POPUP_TITLE, TestbedEditorPage  # noqa: F401
-from libraries.unit_health import UnitHealth
-
-MAX_ACTIVATABLE_TESTBED_NAME_LEN = _settings.MAX_TESTBED_NAME_LEN
-
-
-def assert_activatable_name(name: str) -> None:
-    """The appliance saves a testbed name over 15 chars, then permanently
-    502s on activate for it (project bugs, 2026-09-09): fail fast instead."""
-    assert len(name) <= MAX_ACTIVATABLE_TESTBED_NAME_LEN, (
-        f"Testbed name {name!r} is {len(name)} chars, over the "
-        f"{MAX_ACTIVATABLE_TESTBED_NAME_LEN}-char limit this appliance "
-        "silently accepts on save but then permanently 502s on activate "
-        "for. Shorten it before this test tries to activate."
-    )
-
-
-def assert_unit_healthy(page: Page, context: str = "") -> None:
-    UnitHealth(page).assert_healthy(context)
-
-
-def start_testbed(page: Page, start_button=None, timeout: int = 90_000) -> None:
-    TestbedEditorPage(page).start(start_button, timeout)
-
-
-def testbed_tile(page: Page, name: str):
-    return DashboardPage(page).testbed_entry(name)
-
-
-def create_testbed(page: Page, name: str):
-    return DashboardPage(page).create_testbed(name)
-
-
-def open_editor(page: Page, name: str) -> None:
-    DashboardPage(page).open_editor(name)
-
-
-def enable_ports(page: Page, ports, rate: str = None, unit: str = "Gbps") -> None:
-    TestbedEditorPage(page).enable_ports(ports, rate, unit)
-
-
-def open_step(page: Page, number: int) -> None:
-    TestbedEditorPage(page).open_step(number)
-
-
-def set_addressing(page: Page, ports, ips, cidr: int) -> None:
-    TestbedEditorPage(page).set_addressing(ports, ips, cidr)
-
-
-def add_stream(page: Page, protocol: str, quantity: int = 1) -> None:
-    TestbedEditorPage(page).add_stream(protocol, quantity)
-
-
-def set_all_frame_sizes(page: Page, size: int) -> None:
-    TestbedEditorPage(page).set_all_frame_sizes(size)
-
-
-def set_stream_frame_size(page: Page, index: int, size: int) -> None:
-    TestbedEditorPage(page).set_stream_frame_size(index, size)
-
-
-def set_ramp(page: Page, up: int, hold: int, down: int) -> None:
-    TestbedEditorPage(page).set_ramp(up, hold, down)
-
-
-def wait_for_run_to_finish(page: Page, run_number: int = 1, timeout: int = 5 * 60_000):
-    return RunPage(page).wait_for_run_to_finish(run_number, timeout)
-
-
-def assert_run_passed(row) -> None:
-    RunPage(row.page).assert_passed(row)
-
-
-def run_verdict(row) -> str:
-    return RunPage.verdict(row)
-
-
-def go_to_dashboard(page: Page) -> None:
-    DashboardPage(page).open()
-
-
-def remove_testbed(page: Page, name: str) -> None:
-    DashboardPage(page).remove_testbed(name)
 
 
 def _login(page: Page) -> None:

@@ -191,7 +191,7 @@ The rest of this file describes 4.0. Differences that matter for tests:
   again" checkbox (`localStorage['tgen-autoactivate-seen']`). Continue
   deactivates any of your own idle testbeds holding the same ports,
   activates, starts traffic, then jumps to Stats. Use
-  `conftest.start_testbed()` instead of clicking through this by hand.
+  `TestbedEditorPage.start()` (or `DashboardPage.start_from_tile()`) instead of clicking through this by hand.
 - **Activation Mode preference** (User menu → Preferences):
   `localStorage['tgen-activate-mode']` = `auto` (default, above) or
   `manual`, which brings back the 4.0 **Apply → Start** split.

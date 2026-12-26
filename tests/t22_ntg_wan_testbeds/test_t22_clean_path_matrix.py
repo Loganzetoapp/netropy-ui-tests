@@ -10,7 +10,7 @@ summary sheet with the rest of the saved run).
 
 Stateful: 76 runs of 100 s through the emulator's bench engine
 (settings.WAN_ENGINE), about 5 hours. Pick a subset with -k, e.g.
--k "UDP-1500B" or -k all-1500 (see instruction.txt, section 9).
+-k "UDP-1500B" or -k all-1500 (see docs/run-guide.txt, section 9).
 """
 import pytest
 from playwright.sync_api import Page
