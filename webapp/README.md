@@ -152,9 +152,9 @@ from (matched to the real Netropy Traffic Generator UI, not invented).
 
 ## Backend tests
 
-    pytest --confcutdir=webapp webapp/tests/ -v
+    make unit
 
-(`--confcutdir=webapp` keeps this from picking up the repo-root
-`conftest.py`, which is for the real Playwright suite and would
-otherwise try to write a spurious `results/history` entry for these
-fast unit tests too.)
+This runs these tests and the other unit suites the way CI does. Don't run
+them with a plain `pytest webapp/tests`: `pytest.ini` is set up for the
+real Playwright suite, so its default markers select none of them, and
+with other markers the run can delete `results/artifacts`.

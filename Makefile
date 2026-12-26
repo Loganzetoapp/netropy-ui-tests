@@ -34,7 +34,7 @@ setup:
 
 # Rebuild results/index.html from whatever's already in results/history/,
 # without running any tests. Normal test runs rebuild it automatically
-# (see conftest.py's pytest_sessionfinish hook) — this is the manual path,
+# (see pytest_sessionfinish in scripts/pytest_hooks.py) — this is the manual path,
 # e.g. after `git pull` brings in new history/*.json from someone else.
 report:
 	$(PY) scripts/build_report.py

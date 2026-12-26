@@ -4,6 +4,12 @@ Date: 2026-12-23. Owner: Logan. Prepared from a five-member council review
 (Architect, Craftsman, Skeptic, Strategist, Operator; positions in
 `.claude/council/sessions/refactor-codebase-20261219-1824/`).
 
+Status, 2026-12-24: all four phases are built, in 13 stacked PRs (#4 to #15,
+then the hooks PR), to be merged in that order. Two box checks were still
+waiting for Logan's OK at that point: one T10 traffic run (#14) and the three
+T3 reservation tests (#15). Still to measure on the next NTG build: how many
+hardware-free test files need a change (target: 3 or fewer).
+
 ## Intent and why
 
 Make the suite cleaner and dependable enough to run unattended later, with the

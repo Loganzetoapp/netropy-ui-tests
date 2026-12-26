@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "run_id": "20261226T200228Z",
+  "run_code": "RUN-334",
+  "timestamp": "2026-12-26T20:02:28Z",
+  "git_sha": "a6cdf61",
+  "git_branch": "refactor/p4h-hooks",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 20.577,
+  "tests": [
+    {
+      "nodeid": "tests/t3_port_management/test_t3_release_port.py::test_t3_release_port_returns_to_available[chromium]",
+      "outcome": "pass",
+      "duration": 7.089,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t3_port_management/test_t3_reserve_port.py::test_t3_reserve_port_updates_status_and_reserved_by[chromium]",
+      "outcome": "pass",
+      "duration": 3.438,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t3_port_management/test_t3_reserve_conflict_same_account.py::test_t3_second_tab_same_account_sees_own_reservation_not_a_conflict[chromium]",
+      "outcome": "pass",
+      "duration": 10.028,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

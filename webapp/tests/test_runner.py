@@ -495,7 +495,7 @@ def test_no_new_history_file_reports_error_not_stale_match(tmp_path):
 
 def test_a_run_the_lab_lock_refused_says_why(tmp_path):
     """Another pytest run holds the lab lock: the child exits before any
-    test (conftest.py's pytest_sessionstart), so there's no history file.
+    test (pytest_sessionstart in scripts/pytest_hooks.py), so there's no history file.
     The dashboard shows the lock's message, not "No result recorded"."""
     history_dir = tmp_path / "history"
     message = ("Another pytest run is using the lab boxes (pid 4242, since 2026-12-24T22:00:00+00:00). "

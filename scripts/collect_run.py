@@ -1,14 +1,14 @@
 """Collect one pytest run's results into results/history/<run-id>.json.
 
-Normally invoked automatically by conftest.py's pytest_sessionfinish hook
-right after a test session finishes (see conftest.py — it runs `trylast`
+Normally invoked automatically by the pytest_sessionfinish hook, right after a
+test session finishes (see scripts/pytest_hooks.py — it runs `trylast`
 so results/junit.xml, written by pytest's own junitxml plugin, is already
 on disk by the time this reads it). Can also be run by hand:
 
     python scripts/collect_run.py [--markers "hardware_free"]
 
 for a one-off pass over the most recent results/junit.xml, e.g. to
-re-collect after editing a run's XML by hand. The live conftest hook path
+re-collect after editing a run's XML by hand. The live hook path
 is authoritative — it knows the real `-m` expression from pytest's own
 config; the CLI has to be told, since a bare junit.xml doesn't record it.
 
@@ -176,7 +176,7 @@ def _parse_testcase(tc: ET.Element, artifacts_dir: Path) -> dict:
         "screenshot": _screenshot_for(nodeid, artifacts_dir),
         "trace": _trace_for(nodeid, artifacts_dir),
     }
-    # conftest.py tags failures caused by the unit itself being unhealthy
+    # scripts/pytest_hooks.py tags failures caused by the unit itself being unhealthy
     # (SystemBadStateError) as failure_kind=system — kept apart from
     # ordinary test failures in the history and the dashboard.
     if outcome in ("fail", "error"):
@@ -310,8 +310,8 @@ def build_summary(
 def ntg_version() -> Optional[str]:
     """The NTG firmware this run was against (e.g. "5.0.9"), so history can
     tell builds apart. Signs in to NETROPY_URL, so only collect() calls it,
-    and only when a real run left results to write (conftest.py's
-    sessionfinish hook and _main() pass it as version_lookup). Best effort:
+    and only when a real run left results to write (the
+    pytest_sessionfinish hook and _main() pass it as version_lookup). Best effort:
     None if the unit can't be asked."""
     try:
         import sys
@@ -377,7 +377,7 @@ def _main() -> int:
         "--markers",
         default="",
         help="The -m marker expression this run used (not recoverable from "
-        "junit.xml itself — the live conftest hook knows this directly; "
+        "junit.xml itself — the live hook knows this directly; "
         "pass it explicitly for a manual/standalone collection).",
     )
     parser.add_argument("--junit", type=Path, default=DEFAULT_JUNIT)

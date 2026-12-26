@@ -128,7 +128,7 @@ def test_a_filesystem_without_locks_is_an_error_not_busy(tmp_path, monkeypatch):
 
 
 def test_without_fcntl_it_imports_and_says_runs_are_not_prevented(tmp_path):
-    """Windows has no fcntl: conftest.py and the dashboard import this
+    """Windows has no fcntl: the pytest hooks and the dashboard import this
     module, so it must import there (a1238a4 fixed the same crash in
     collect_run). There the lock does nothing and says so."""
     code = ("import sys\nsys.modules['fcntl'] = None\n"

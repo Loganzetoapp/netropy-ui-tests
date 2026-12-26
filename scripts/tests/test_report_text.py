@@ -1,11 +1,6 @@
 """Unit tests for the run report's sentences and sheets (scripts/report_text.py,
-scripts/excel_report.py), on hand-made history records. No lab, no browser:
-
-    pytest --confcutdir=scripts scripts/tests -p no:cacheprovider \
-        --junitxml=/tmp/report-junit.xml
-
-(--confcutdir keeps the suite's conftest, and with it the run-history hook, out.)
-"""
+scripts/excel_report.py), on hand-made history records. No lab, no browser.
+Run with `make unit`."""
 from openpyxl import load_workbook
 
 from scripts import excel_report

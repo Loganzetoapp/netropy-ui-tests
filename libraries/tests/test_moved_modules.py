@@ -37,7 +37,7 @@ def test_the_root_module_re_exports_the_library_one(module):
 
 
 def test_the_library_conftest_and_scripts_import_the_real_modules():
-    files = sorted((REPO_ROOT / "libraries").glob("*.py")) + [REPO_ROOT / "conftest.py",
+    files = sorted((REPO_ROOT / "libraries").glob("*.py")) + [REPO_ROOT / "conftest.py", REPO_ROOT / "scripts" / "pytest_hooks.py",
                                                                REPO_ROOT / "scripts" / "collect_run.py"]
     offenders = [f"{f.relative_to(REPO_ROOT)}: {m.group(0).strip()}"
                  for f in files for m in ROOT_IMPORT.finditer(f.read_text())]

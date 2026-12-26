@@ -21,7 +21,7 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
 - `quarantine`: known flaky, excluded by default in pytest.ini.
 - Never mark a test both stateful and hardware_free.
 - A bare `pytest` runs only `hardware_free` tests (pytest.ini's default `-m`); a test with
-  neither marker, or both, stops collection with a usage error (conftest.py).
+  neither marker, or both, stops collection with a usage error (`scripts/pytest_hooks.py`).
 - Never automate "Reset All" on the dashboard.
 
 ## Shared library (`libraries/`), decided 2026-10-11
@@ -52,7 +52,8 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
   exist, note it in the PR description instead of working around it.
 - Assertions: use playwright `expect()` web-first assertions, not sleeps.
   Never assert on the live UTC clock, uptime, or elapsed-time badges.
-- One spec file per feature area. Fixtures go in conftest.py.
+- One spec file per feature area. Fixtures go in conftest.py, pytest hooks in
+  `scripts/pytest_hooks.py` (`tests/conftest.py` registers them).
 - Auth is handled by the session-scoped fixture — tests receive an
   already-authenticated `page`. Don't write login steps inside tests.
 
@@ -67,7 +68,7 @@ their plan area, e.g. `test_t6_subnet_25_computes_126_clients`.
 ## Results dashboard
 Every `pytest` run writes a small summary to `results/history/<run-id>.json`
 (committed — see .gitignore) and rebuilds `results/index.html` automatically
-(a conftest.py hook; zero extra steps). Open `results/index.html` directly
+(a pytest hook; zero extra steps). Open `results/index.html` directly
 in a browser (file://, no server) to see: latest run status, a 30-run
 trend chart, per-test stability across back-to-back runs on one commit,
 a flaky-test ranking across all history, the 10 slowest tests with a

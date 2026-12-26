@@ -1,17 +1,17 @@
 """One pytest run at a time on the lab boxes (CLAUDE.md: never two pytest
 sessions at once; the boxes and the suite's login are shared).
 
-conftest.py's pytest_sessionstart takes the lock and pytest_sessionfinish
+scripts/pytest_hooks.py takes the lock when a run starts and
 gives it back; a run the lock refuses exits with BUSY_EXIT_CODE before any
 test and says why. Listing tests (--collect-only) never takes it, and
-neither do the unit suites, which don't load the root conftest. The lock
+neither do the unit suites, which don't load those hooks. The lock
 is per checkout: it's results/.lab.lock, so a second clone or worktree has
 its own.
 
 It's an OS lock (fcntl.flock), so the OS frees it when the holder exits,
 however it exits (SIGKILL included). The file's pid and start time only
 say who holds it: a stale file never blocks. Windows has no fcntl; there
-the lock does nothing and says so (conftest.py and the dashboard import
+the lock does nothing and says so (the hooks and the dashboard import
 this module, so it must import everywhere)."""
 from __future__ import annotations
 

@@ -266,7 +266,7 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 | `run_metrics.py` | the `run_metrics` fixture's `RunMetrics`: the summary sheet, written to `results/metrics/`; the summary-sheet checks |
 | `paths.py` | every `results/` path (imports only `pathlib`, so `scripts/` and `webapp/` can use it) |
 | `port_ownership.py` | `held_by_others`: which wanted ports someone else holds, by the Controller's `test-name` (never `mine`); `reserved_by_hand`: whether a port is held by its own Reserve button. `DashboardPage` calls both |
-| `lab_lock.py` | `LabLock`: one pytest run at a time per checkout (`results/.lab.lock`, taken in `conftest.py`); a second run exits 3 naming the holder |
+| `lab_lock.py` | `LabLock`: one pytest run at a time per checkout (`results/.lab.lock`, taken in `scripts/pytest_hooks.py`); a second run exits 3 naming the holder |
 | `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` / `PortsMissingError` (both skip the test) |
 
 ## Rules

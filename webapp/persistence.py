@@ -1,6 +1,6 @@
 """Reads results/history/*.json for the web dashboard's Results page.
 Read-only — this never writes; results/history/ is written by the
-existing conftest.py pytest_sessionfinish hook (scripts/collect_run.py),
+existing pytest_sessionfinish hook (scripts/pytest_hooks.py),
 unchanged, for every pytest session including the ones this app
 triggers.
 """

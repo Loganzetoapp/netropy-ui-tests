@@ -19,7 +19,7 @@ NOT_JUDGED = "no rules"
 _SS_KEYS = ("connections-total", "connections-completed", "connections-failed",
             "connection-error-pct", "connections-peak", "avg-cps")
 
-# Why a test was skipped, from its message (conftest turns PortsBusyError /
+# Why a test was skipped, from its message (the hooks turn PortsBusyError /
 # PortsMissingError into skips; tests/removed_features.py marks the rest).
 _SKIP_KINDS = (
     (re.compile(r"Ports in use by someone else", re.I), "ports busy"),

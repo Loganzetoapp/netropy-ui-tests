@@ -2,7 +2,7 @@
 of `hardware_free` (no traffic, safe anytime) or `stateful` (real traffic
 on shared lab hardware), and a bare `pytest` runs only the first kind.
 
-Pure: the root conftest's hooks pass in what pytest collected and chose.
+Pure: scripts/pytest_hooks.py passes in what pytest collected and chose.
 """
 from typing import Iterable, List, Optional, Set, Tuple
 
