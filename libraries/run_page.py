@@ -114,7 +114,8 @@ class RunPage(BasePage):
     def status(self):
         """The badge beside the testbed's name: "0:00:03 / 0:00:44 Live · running
         6%", "Live · Idle" (active, nothing running), "Inactive", or "Saved run
-        · #1" once a run's report is open (5.0.35)."""
+        · #1" once a run's report is open, which a page watching a run does by
+        itself when it ends (5.0.35)."""
         return self.page.get_by_role("status", name=re.compile(r"^Run (duration and )?status$"))
 
     def expect_running(self, timeout: int = 30_000) -> None:

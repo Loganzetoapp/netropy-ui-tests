@@ -17,7 +17,6 @@ Stateful: generates real traffic.
 import pytest
 
 from libraries import PortSpec, StreamSpec, TestbedSpec, settings
-from tests.t10_t12_lifecycle.known_issues import VXLAN_START_IDLE
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS
@@ -61,7 +60,7 @@ CASES = [
     pytest.param("T10-Life-VXLAN", TestbedSpec(
         ports=_pair(A, B, 4, "Gbps", ("10.0.9.1", "10.0.9.2"), 27),
         streams=[StreamSpec("VXLAN")], frame_size=1500, ramp=(7, 40, 7)),
-        id="vxlan-4gbps-1500b", marks=VXLAN_START_IDLE),
+        id="vxlan-4gbps-1500b"),
 ]
 
 

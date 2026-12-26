@@ -61,6 +61,11 @@ From going through every test against the current UI. New problems first:
    starts and nothing says so. On an active testbed a double-click is handled well: one start, one
    full run. — `test_t10_double_click_start_on_an_inactive_testbed_still_asks` (xfail)
 
+Still there, checked again: a bad **Bandwidth** ("0", "-5", "15" on a 10 Gbps link, "abc") stays in
+the field unmarked and is not used (T5 line-rate, 4 tests); 5.0.35 only says "Bandwidth must be a
+number above 0." if the Link speed switch is clicked next. A **/25** still offers 128 hosts (T6,
+1 test). These five tests fail on purpose until Travis decides.
+
 Fixed or better than the entries below say:
 
 - A frame too small for its headers is **refused with the reason** instead of losing the run
@@ -93,8 +98,8 @@ evidence in `results/golden/2026-12-wan-batch/`). Points worth raising:
    (frame_size 64 less the FCS) — raise frame_size.min to at least 74". This is the validation
    asked for in "a frame smaller than the stream's header size silently loses the run" below (a
    clear refusal instead of a lost run), but only at activation: the editor accepts 64 B for TCP,
-   while it holds HTTP at 74 B. T22's TCP-64B cases fail on it; how T22 should treat the refusal
-   (skip like HTTP-64B, or assert the message) is still to be decided.
+   while it holds HTTP at 74 B. T22's TCP-64B cases failed on it; since 2026-12-26 they
+   skip, and T14 checks the refusal (finding 4 of that day has every protocol's real minimum).
 3. **The saved-run Statistics page has no run-wide figures any more.** The summary cards (Avg
    Latency and the rest) are gone; latency is only per port and per stream in the Port and
    Stream Statistics tables, in µs or ms. The column headers' text runs label, sort arrows and
@@ -536,6 +541,9 @@ see `DashboardPage.create_testbed` and `settings.MAX_TESTBED_NAME_LEN`). Both pr
 still open, pending Travis.
 
 ### VXLAN: activation succeeds but Start intermittently never begins traffic
+**Not seen on 5.0.35** (checked 2026-12-26, alone and in the three-stream mix), so the two tests are
+no longer marked as known failures.
+
 A separate, still-open issue found while adding VXLAN protocol coverage.
 Activation itself works (the testbed goes active, `Deactivate` appears), but
 clicking Start doesn't always actually begin the run — the Statistics view
@@ -900,7 +908,7 @@ generate real traffic.
 | T7 · Wizard: Streams | Add/delete/clone, frame size, bulk edit, source/destination lists, layer editor | free |
 | T8 · Wizard: Traffic/Load | Stream-mix rebalancing, load per port and in bulk, ramp math, TX burst | free |
 | T9 · Network Profiles | Save from wizard, select-to-populate, export/import | free |
-| T10 · Activation lifecycle | Live badges, dashboard active count, two simultaneous testbeds, default addressing, stop-mid-run, overload fail-path, 7 protocols (UDP/TCP/ICMP/multi-stream/DNS/NTP/ARP + VXLAN xfail), port-conflict-while-active, cross-layer 3-protocol multistream, asymmetric subnet pairing, rapid stop/restart cycling, Start double-click race, deactivate-mid-run, edit-config-while-active, clone-while-active, unrelated-action-during-live-run (boundary test) | stateful |
+| T10 · Activation lifecycle | Live badges, dashboard active count, two simultaneous testbeds, default addressing, stop-mid-run, pass and fail verdicts, 7 protocols (UDP/TCP/ICMP/multi-stream/DNS/NTP/ARP/VXLAN), port-conflict-while-active, cross-layer 3-protocol multistream, asymmetric subnet pairing, rapid stop/restart cycling, Start double-click race, deactivate-mid-run, edit-config-while-active, clone-while-active, unrelated-action-during-live-run (boundary test) | stateful |
 | T11 · Live statistics | Metric tabs, scope/signal filters, unit toggle, zoom | stateful |
 | T12 · Reports & exports | Run history, all 5 export formats, delete run, Reports badge | stateful |
 | T13 · Connectivity diagnostics | DHCP Pre-Acq not-supported state (rest deferred, product WIP) | free |

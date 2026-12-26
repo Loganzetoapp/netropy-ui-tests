@@ -11,15 +11,6 @@ DOUBLE_CLICK_CLOSES_QUESTION = pytest.mark.xfail(
     ),
 )
 
-VXLAN_START_IDLE = pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Finding 'VXLAN: activation succeeds but Start intermittently never begins traffic' "
-        "(start returns traffic-running true with datapath IDLE; 2 of 3 runs, 2026-09-10; also "
-        "seen in an ARP+DNS+VXLAN mix 2026-09-15)."
-    ),
-)
-
 STOPPED_RUN_NOT_SHOWN = pytest.mark.xfail(
     strict=False,
     reason=(

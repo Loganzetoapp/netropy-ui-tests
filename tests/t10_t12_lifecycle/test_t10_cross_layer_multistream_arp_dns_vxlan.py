@@ -2,10 +2,9 @@
 no IP), DNS (over UDP) and VXLAN (a tunnel), sharing 1 Gbps evenly.
 
 Every other lifecycle test runs one protocol, or two that are both plain IP.
-The mix found nothing of its own on 4.0 (2026-09-15): adding the streams and
-activating worked, and then it hit the VXLAN bug (VXLAN_START_IDLE: Start says
-traffic runs, but none does), which until then had only been seen with VXLAN
-alone.
+On 4.0 (2026-09-15) it hit the VXLAN bug ("VXLAN: activation succeeds but Start
+intermittently never begins traffic"), which until then had only been seen
+with VXLAN alone; not seen on 5.0.35.
 
 A failure here is a product finding: report it, don't adjust the test.
 
@@ -14,7 +13,6 @@ Stateful: generates real traffic.
 import pytest
 
 from libraries import PortSpec, StreamSpec, TestbedSpec, settings
-from tests.t10_t12_lifecycle.known_issues import VXLAN_START_IDLE
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS
@@ -29,6 +27,5 @@ SPEC = TestbedSpec(
 
 
 @pytest.mark.stateful
-@VXLAN_START_IDLE
 def test_t10_cross_layer_multistream_arp_dns_vxlan(traffic_engine):
     traffic_engine.run(TESTBED_NAME, SPEC).assert_passed()

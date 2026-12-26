@@ -54,8 +54,8 @@ def test_t10_live_badges_and_t11_stats_controls(dashboard: Page, traffic_engine)
     expect(runs.graph_title("Throughput")).to_be_visible()
     runs.expect_running()  # still the same run: the controls were used live
 
-    # --- T10: the run ends on its own, and the testbed stays active ---
-    expect(runs.status()).to_contain_text("Live · Idle", timeout=60_000)
+    # --- T10: the run ends on its own: the page opens its report, and the testbed stays active ---
+    expect(runs.status()).to_contain_text("Saved run · #1", timeout=60_000)
     expect(runs.live_row()).to_have_count(0)
     board.open()
     expect(board.state_cell(NAME, "active")).to_be_visible()

@@ -150,7 +150,7 @@ Added 2026-10-01 from Joe's 2026-09-30 email: on the 5.0 build, TCP and HTTP str
 - Unit health checked before and after each run, from the UI only: top bar "online" (not offline / controller offline / RECOVERY), no "disconnected" testbed, run actually saved
 - An unhealthy unit raises `SystemBadStateError` → shown as **system failure** in junit (`failure_kind=system`), run history and the dashboard, separate from an ordinary FAIL
 - After the first system failure the remaining cases skip with that reason; the canary still runs to show whether the unit recovered
-- TCP/HTTP are expected to fail until the bug is fixed and are deliberately not xfail-ed. Recovery after a bad state may need a manual reboot — never run without the user asking, and expect the unit to be unusable afterwards
+- Fixed by 5.0.35: a frame too small for its headers is refused with a reason (TCP and HTTPS under 74 B, HTTP under 142 B), so the cases expect that refusal, or a clean run where the frame fits. Still never run without the user asking
 
 ---
 
