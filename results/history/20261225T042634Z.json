@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "run_id": "20261225T042634Z",
+  "run_code": "RUN-325",
+  "timestamp": "2026-12-25T04:26:34Z",
+  "git_sha": "d50d3db",
+  "git_branch": "refactor/p4f-editor-steps",
+  "markers": "hardware_free and not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 38.111,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 10.925,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "pass",
+      "duration": 8.202,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "pass",
+      "duration": 1.825,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 8.137,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "pass",
+      "duration": 8.962,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}
