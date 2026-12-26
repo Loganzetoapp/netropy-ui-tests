@@ -15,8 +15,9 @@ class LoginPage(BasePage):
         self.page.goto(url or settings.NTG_URL)
 
     def submit(self, username: str, password: str) -> None:
-        """Fill and send the sign-in form without asserting where it lands
-        (T1 uses this for the wrong-password case)."""
+        """Fill and send the sign-in form without asserting where it lands.
+        T1 signs in with this, not login(): login() returns early on a valid
+        session and checks the dashboard itself, which is what T1 tests."""
         self.username_input.fill(username)
         self.password_input.fill(password)
         self.sign_in_button.click()

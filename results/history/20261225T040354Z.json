@@ -1,0 +1,46 @@
+{
+  "schema_version": 2,
+  "run_id": "20261225T040354Z",
+  "run_code": "RUN-315",
+  "timestamp": "2026-12-25T04:03:54Z",
+  "git_sha": "66f913e",
+  "git_branch": "refactor/p4e-t1-login",
+  "markers": "hardware_free and not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 13.444,
+  "tests": [
+    {
+      "nodeid": "tests/t1_auth/test_t1_concurrent_sessions.py::test_t1_two_concurrent_sessions_both_work[chromium]",
+      "outcome": "pass",
+      "duration": 4.624,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_invalid_password.py::test_t1_invalid_password_shows_error_no_session[chromium]",
+      "outcome": "pass",
+      "duration": 3.9,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_logout.py::test_t1_logout_returns_to_login_and_kills_session[chromium]",
+      "outcome": "pass",
+      "duration": 2.516,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t1_auth/test_t1_valid_login.py::test_t1_valid_login_lands_on_dashboard[chromium]",
+      "outcome": "pass",
+      "duration": 2.38,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

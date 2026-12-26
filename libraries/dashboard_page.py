@@ -5,6 +5,7 @@ from playwright.sync_api import Download, Locator, Page, expect
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
 from libraries.errors import PortsBusyError
+from libraries.login_page import LoginPage
 from libraries.port_ownership import held_by_others
 
 
@@ -63,6 +64,14 @@ class DashboardPage(BasePage):
             self.page.goto("/")
         expect(port_status).to_be_visible(timeout=20_000)
         self.wait_loaded()
+
+    def sign_out(self) -> None:
+        """Menu -> Sign out, back to the login form. Only in a context that
+        signed in for itself: the `page` and `dashboard` fixtures share one
+        session, and this ends it."""
+        self.page.get_by_role("button", name="Menu").click()
+        self.page.get_by_role("button", name="Sign out").click()
+        expect(LoginPage(self.page).sign_in_button).to_be_visible()
 
     def close_modals(self) -> None:
         """Dismiss any open app modal via its Cancel/Close button, else
