@@ -176,3 +176,113 @@ def test_unreadable_metrics_file_is_ignored(tmp_path):
 
     assert entry["outcome"] == "pass"
     assert "metrics" not in entry
+
+
+# --- the NTG version is passed in; building a summary never signs in ---
+
+def _fake_ntg_client(monkeypatch):
+    """Put a fake `ntg_api` where collect_run imports it from, and return
+    the list of sign-ins it saw. Dummy NETROPY_* values let the version
+    lookup get as far as signing in, if anything asks it to."""
+    import sys
+    import types
+
+    sign_ins = []
+
+    class FakeNtgApi:
+        def __init__(self, url, user, password, timeout=None):
+            sign_ins.append(url)
+
+        def system(self):
+            return {"version": "SIGNED-IN"}
+
+    monkeypatch.setitem(sys.modules, "ntg_api", types.SimpleNamespace(NtgApi=FakeNtgApi))
+    for key in ("NETROPY_URL", "NETROPY_USER", "NETROPY_PASS"):
+        monkeypatch.setenv(key, f"dummy-{key.lower()}")
+    return sign_ins
+
+
+def test_build_summary_stores_the_version_it_is_given(tmp_path, monkeypatch):
+    sign_ins = _fake_ntg_client(monkeypatch)
+    junit = tmp_path / "junit.xml"
+    _write_junit(junit)
+
+    summary = build_summary(junit, artifacts_dir=tmp_path / "artifacts",
+                            history_dir=tmp_path / "history", target_version="5.0.35")
+
+    assert summary["target_version"] == "5.0.35"
+    assert sign_ins == []
+
+
+def test_collect_without_a_version_never_signs_in(tmp_path, monkeypatch):
+    import json as _json
+
+    from scripts.collect_run import collect
+
+    sign_ins = _fake_ntg_client(monkeypatch)
+    junit = tmp_path / "junit.xml"
+    _write_junit(junit)
+
+    written = collect(junit_path=junit, history_dir=tmp_path / "history",
+                      artifacts_dir=tmp_path / "artifacts")
+
+    assert _json.loads(written.read_text())["target_version"] is None
+    assert sign_ins == []
+
+
+def test_ntg_version_is_what_asks_the_box(monkeypatch):
+    from scripts import collect_run
+
+    sign_ins = _fake_ntg_client(monkeypatch)
+
+    assert collect_run.ntg_version() == "SIGNED-IN"
+    assert sign_ins == ["dummy-netropy_url"]
+
+
+def test_collect_asks_for_the_version_only_when_it_writes_a_summary(tmp_path):
+    """A session that ran nothing (0 selected, a usage error, --fixtures)
+    has no summary to write, so it must not sign in to the box either."""
+    import json
+
+    from scripts.collect_run import collect
+
+    asked = []
+
+    def lookup():
+        asked.append(True)
+        return "5.0.35"
+
+    dirs = dict(history_dir=tmp_path / "history", artifacts_dir=tmp_path / "artifacts")
+    assert collect(junit_path=tmp_path / "missing.xml", version_lookup=lookup, **dirs) is None
+    empty = tmp_path / "empty.xml"
+    empty.write_text('<?xml version="1.0"?><testsuites><testsuite time="0"/></testsuites>')
+    assert collect(junit_path=empty, version_lookup=lookup, **dirs) is None
+    assert asked == []
+
+    junit = tmp_path / "junit.xml"
+    _write_junit(junit)
+    written = collect(junit_path=junit, version_lookup=lookup, **dirs)
+
+    assert json.loads(written.read_text())["target_version"] == "5.0.35"
+    assert asked == [True]
+
+
+def test_failure_messages_lose_typed_values_before_history(tmp_path):
+    from xml.sax.saxutils import quoteattr
+
+    message = ('TimeoutError: Locator.fill: Timeout 30000ms exceeded.\nCall log:\n'
+               '  - Fill "hunter2" with timeout 30000ms\n    - fill("hunter2")\n')
+    junit = tmp_path / "junit.xml"
+    junit.write_text(
+        '<?xml version="1.0"?><testsuites><testsuite time="1">'
+        '<testcase classname="tests.t1_auth.test_t1_valid_login" name="test_t1_valid_login" time="1" '
+        'file="tests/t1_auth/test_t1_valid_login.py">'
+        f'<failure message={quoteattr(message)}>traceback</failure></testcase></testsuite></testsuites>'
+    )
+
+    entry = build_summary(junit, artifacts_dir=tmp_path / "artifacts",
+                          history_dir=tmp_path / "history")["tests"][0]
+
+    assert entry["outcome"] == "fail"
+    assert "hunter2" not in entry["failure_message"]
+    assert 'fill("<redacted>")' in entry["failure_message"]

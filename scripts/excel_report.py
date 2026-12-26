@@ -45,6 +45,7 @@ import json
 import os
 import re
 import smtplib
+import ssl
 import subprocess
 import sys
 from email.message import EmailMessage
@@ -695,7 +696,8 @@ def email(path: Path, all_rows: List[list], to: List[str], dry_run: bool,
               f"Subject: {msg['Subject']}\nAttachment: {path.name}\n\n{msg.get_body().get_content()}")
         return
     with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT") or 587), timeout=30) as smtp:
-        smtp.starttls()
+        # Verify the server's certificate and name before the password goes over the link.
+        smtp.starttls(context=ssl.create_default_context())
         if os.environ.get("SMTP_USER"):
             smtp.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASS", ""))
         smtp.send_message(msg)

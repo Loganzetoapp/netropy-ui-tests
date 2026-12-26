@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Optional
 
 from webapp.trace_summary import extract_trace_summary as _extract_trace_summary
+from webapp.trace_summary import redact_call_log
 
 FINDINGS_SECTION_HEADER = "## Dashboard failures — pending review"
 AUTO_REVIEW_SECTION_HEADER = "## Dashboard failure reviews (automatic)"
@@ -61,6 +62,7 @@ def queue_pending_review(
     the first time this is called."""
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     trace_summary = _extract_trace_summary(trace_path) if trace_path else "(no trace captured)"
+    detail = redact_call_log(detail)
 
     entry_lines = [
         f"### {timestamp} — {nodeid}",
@@ -157,6 +159,7 @@ def review_failure(
     callers (see runner.py) catch and fall back to the raw pending-review
     queue rather than losing the evidence."""
     trace_summary = _extract_trace_summary(trace_path) if trace_path else "(no trace captured)"
+    detail = redact_call_log(detail)
     content: list[dict] = [
         {
             "type": "text",
