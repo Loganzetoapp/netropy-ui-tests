@@ -76,6 +76,23 @@ class EditorBar(BasePage):
         assert response.ok, f"Save refused: HTTP {response.status} {response.text()[:300]}"
         expect(self.save_button).to_be_disabled(timeout=15_000)
 
+    def delete_testbed(self) -> None:
+        """Delete the open testbed: the editor's Delete, then the confirm's;
+        returns once the app has left the editor for the dashboard. Only for
+        a testbed this test created."""
+        # The editor has to be up: on the dashboard, "Delete" would match a
+        # Network Profiles row, and that profile may be a colleague's.
+        steps = self.page.get_by_role("tablist", name="Editor steps")
+        expect(steps).to_be_visible()
+        delete = self.page.get_by_role("button", name="Delete", exact=True)
+        expect(delete).to_be_visible(timeout=10_000)
+        delete.click()
+        # With the confirm open, two buttons are named "Delete": the editor's,
+        # dimmed behind the overlay, and the dialog's. Only its class tells
+        # the dialog's apart.
+        self.page.locator("button.btn-danger", has_text="Delete").click()
+        expect(steps).to_be_hidden(timeout=10_000)
+
     def start(self, start_button=None, timeout: int = 90_000, attempts: int = 1) -> None:
         """Click Start, confirm "Testbed is Inactive", and wait for traffic to
         actually run (a Stop button appears). `start_button` defaults to the
@@ -218,12 +235,22 @@ class TestbedEditorPage(EditorBar):
         """Step 1's "Network profile" select (step 2 repeats it)."""
         return self.page.get_by_role("combobox", name="Network profile").first
 
+    def network_profile_options(self) -> List[str]:
+        """"None (set up by hand)", then every saved profile, other people's too."""
+        return self.network_profile_select().locator("option").all_inner_texts()
+
+    def selected_network_profile(self) -> Locator:
+        return self.network_profile_select().locator("option:checked")
+
+    def save_as_button(self) -> Locator:
+        return self.page.get_by_role("button", name="Save as", exact=True)
+
     def save_network_profile(self, name: str) -> None:
         """Step 1's "Save as": the current ports and hosts as profile `name`
         (16 chars at most; the field cuts longer names)."""
         assert len(name) <= 16, f"Profile name {name!r} is over the field's 16 chars"
         self.open_step(1, only=True)
-        self.page.get_by_role("button", name="Save as", exact=True).click()
+        self.save_as_button().click()
         dialog = self.page.get_by_role("dialog", name="Save as a new network profile")
         field = dialog.get_by_role("textbox", name="Name")
         field.fill(name)
@@ -235,7 +262,7 @@ class TestbedEditorPage(EditorBar):
     def select_network_profile(self, name: str) -> None:
         self.open_step(1, only=True)
         self.network_profile_select().select_option(label=name)
-        expect(self.network_profile_select().locator("option:checked")).to_have_text(name)
+        expect(self.selected_network_profile()).to_have_text(name)
 
     # --- 2 Network Configuration ----------------------------------------
     # One row per host (A1, B1, ...): "IP address", "Prefix" (/16-/32),

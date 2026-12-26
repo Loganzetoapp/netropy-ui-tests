@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "run_id": "20261225T034118Z",
+  "run_code": "RUN-304",
+  "timestamp": "2026-12-25T03:41:18Z",
+  "git_sha": "b169dce",
+  "git_branch": "refactor/p4d-t4-t5-selectors",
+  "markers": "hardware_free and not quarantine",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 32.457,
+  "tests": [
+    {
+      "nodeid": "tests/t9_network_profiles/test_t9_export_import_roundtrip.py::test_t9_export_then_import_recreates_profile[chromium]",
+      "outcome": "pass",
+      "duration": 13.03,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t9_network_profiles/test_t9_save_profile_from_wizard.py::test_t9_save_profile_from_wizard_appears_everywhere[chromium]",
+      "outcome": "pass",
+      "duration": 7.558,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t9_network_profiles/test_t9_select_profile_populates_fields.py::test_t9_selecting_profile_populates_ports[chromium]",
+      "outcome": "pass",
+      "duration": 11.845,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}
