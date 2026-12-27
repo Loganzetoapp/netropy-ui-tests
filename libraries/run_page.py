@@ -1,5 +1,6 @@
 import re
 import time
+from contextlib import contextmanager
 
 from playwright.sync_api import Page, expect
 
@@ -120,6 +121,21 @@ class RunPage(BasePage):
 
     def expect_running(self, timeout: int = 30_000) -> None:
         expect(self.status()).to_contain_text("Live · running", timeout=timeout)
+
+    @contextmanager
+    def reports_held_back(self):
+        """While this is open, no saved run's report reaches the page, as on
+        a slow link; they all arrive when it closes. Only the browser's own
+        requests wait: the unit isn't touched."""
+        held = []
+        report = re.compile(r"/runs/[^/?]+\?since=")
+        self.page.route(report, lambda route: held.append(route))
+        try:
+            yield
+        finally:
+            for route in held:
+                route.continue_()
+            self.page.unroute(report)
 
     def live_row(self):
         """The Test Reports row of the run in progress: "Live / In progress /

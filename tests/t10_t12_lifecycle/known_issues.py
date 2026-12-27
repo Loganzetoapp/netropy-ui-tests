@@ -11,6 +11,14 @@ DOUBLE_CLICK_CLOSES_QUESTION = pytest.mark.xfail(
     ),
 )
 
+REPORT_TAKES_OVER = pytest.mark.xfail(
+    strict=False,
+    reason=(
+        "Finding 'Leaving Statistics just as a run is saved brings you back' (5.0.35, 2026-12-26): "
+        "the report that was still loading opens over the dashboard."
+    ),
+)
+
 STOPPED_RUN_NOT_SHOWN = pytest.mark.xfail(
     strict=False,
     reason=(

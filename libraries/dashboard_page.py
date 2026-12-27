@@ -45,12 +45,14 @@ class DashboardPage(BasePage):
         before, and goto("/") stays on Settings) and discards unsaved edits.
         Works with a modal left open by a failed step (teardown needs that).
         Already on the dashboard: no reload."""
+        from libraries.run_page import RunPage
+
         self.close_modals()
         self.dismiss_toasts()
         port_status = self.marker
         # The editor has two (page header + the sticky testbed bar); take
         # whichever is on screen.
-        back = self.page.get_by_role("button", name="← Dashboard").filter(visible=True).first
+        back = self.back_button
         # Mid-navigation neither is up yet; give the view a moment to settle
         # before deciding (any other view falls through to goto below).
         try:
@@ -58,9 +60,11 @@ class DashboardPage(BasePage):
         except AssertionError:
             pass
         if back.count() and back.is_visible():
-            back.click()
             # Unsaved edits prompt for Discard; otherwise the dashboard appears.
             discard = self.page.get_by_role("button", name="Discard", exact=True)
+            on_statistics = RunPage(self.page).status().count() > 0
+            self._leave_by(back, arrived=self.testbeds_heading().or_(discard).first,
+                           watch_ms=1_000 if on_statistics else 0)
             expect(port_status.or_(discard).first).to_be_visible(timeout=20_000)
             if discard.is_visible():
                 discard.click()
@@ -68,6 +72,33 @@ class DashboardPage(BasePage):
             self.page.goto("/")
         expect(port_status).to_be_visible(timeout=20_000)
         self.wait_loaded()
+
+    @property
+    def back_button(self) -> Locator:
+        """"← Dashboard", on the editor and on Statistics."""
+        return self.page.get_by_role("button", name="← Dashboard").filter(visible=True).first
+
+    @staticmethod
+    def _leave_by(back, arrived, watch_ms: int, settle_ms: int = 5_000) -> None:
+        """Click `back` until the app has left its page for good. Statistics
+        comes back over the dashboard when it was left while a run's report
+        was loading (5.0.35, REPORT_TAKES_OVER in known_issues.py): `watch_ms`
+        is how long to look out for that. The next click holds."""
+        for _ in range(3):
+            back.click()
+            try:
+                arrived.wait_for(state="visible", timeout=settle_ms)
+            except PlaywrightTimeoutError:
+                if back.is_visible():
+                    continue
+                return  # left, and the dashboard is still loading
+            if not watch_ms:
+                return
+            try:
+                back.wait_for(state="visible", timeout=watch_ms)
+            except PlaywrightTimeoutError:
+                return  # it stayed on the dashboard
+        raise AssertionError('"← Dashboard": still on this page after 3 clicks')
 
     def sign_out(self) -> None:
         """Menu -> Sign out, back to the login form. Only in a context that

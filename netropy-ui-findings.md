@@ -61,6 +61,11 @@ From going through every test against the current UI. New problems first:
    "Testbed is Inactive", the second lands beside it and closes it again within 0.3 s. Nothing
    starts and nothing says so. On an active testbed a double-click is handled well: one start, one
    full run. — `test_t10_double_click_start_on_an_inactive_testbed_still_asks` (xfail)
+8. **Leaving Statistics just as a run is saved brings you back.** When a run ends, Statistics loads
+   its report (about 0.2 s on .135, longer on a slow link). Click "← Dashboard" in that time and the
+   dashboard opens, then the report opens over it when it arrives: 4 of 4 clicks inside the 0.2 s,
+   0 of 12 outside it. A second click works. The test holds the report back to hit it every time.
+   — `test_t10_dashboard_stays_open_when_left_as_a_run_is_saved` (xfail)
 
 Still there, checked again: a bad **Bandwidth** ("0", "-5", "15" on a 10 Gbps link, "abc") stays in
 the field unmarked and is not used (T5 line-rate, 4 tests); 5.0.35 only says "Bandwidth must be a

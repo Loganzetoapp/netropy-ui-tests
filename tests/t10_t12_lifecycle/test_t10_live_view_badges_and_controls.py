@@ -17,6 +17,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from libraries import PortSpec, StreamSpec, TestbedSpec, settings
+from tests.t10_t12_lifecycle.known_issues import REPORT_TAKES_OVER
 
 # The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
 A, B = settings.TRAFFIC_PORTS
@@ -63,3 +64,21 @@ def test_t10_live_badges_and_t11_stats_controls(dashboard: Page, traffic_engine)
     board.open_stats(NAME)
     row = runs.wait_for_run_to_finish(1)
     traffic_engine.result(NAME, row, expected_seconds=SPEC.run_seconds).assert_passed()
+
+
+@pytest.mark.stateful
+@REPORT_TAKES_OVER
+def test_t10_dashboard_stays_open_when_left_as_a_run_is_saved(dashboard: Page, traffic_engine):
+    """Correct behaviour: "← Dashboard" stays on the dashboard, also when the
+    page was left with a run's report still loading. On .135 that takes 0.2 s,
+    too short to hit every time, so the report is held back until after the
+    click, as a slow link would."""
+    board, runs = traffic_engine.dashboard, traffic_engine.runs
+    traffic_engine.create(NAME, TestbedSpec(ports=SPEC.ports, streams=SPEC.streams, ramp=(1, 3, 1)))
+    traffic_engine.start(NAME)
+    with runs.reports_held_back():
+        expect(runs.status()).to_contain_text("Saved run · #1", timeout=60_000)
+        board.back_button.click()
+        expect(board.testbeds_heading()).to_be_visible()
+    dashboard.wait_for_timeout(1_000)  # the report opens within 0.1 s, if at all
+    expect(board.testbeds_heading()).to_be_visible()
