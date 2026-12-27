@@ -1,0 +1,496 @@
+{
+  "schema_version": 2,
+  "run_id": "20261227T025639Z",
+  "run_code": "RUN-346",
+  "timestamp": "2026-12-27T02:56:39Z",
+  "git_sha": "b4588f7",
+  "git_branch": "fix/tests-on-5035",
+  "markers": "stateful",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 310.442,
+  "tests": [
+    {
+      "nodeid": "tests/t10_t12_lifecycle/test_t10_rapid_stop_restart_cycle.py::test_t10_rapid_stop_restart_cycle[chromium]",
+      "outcome": "pass",
+      "duration": 147.33,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t10_t12_lifecycle/test_t10_rapid_stop_restart_cycle.py::test_t10_rapid_stop_restart_cycle[chromium]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": null,
+        "checks": [
+          {
+            "name": "cycle 3: frames sent",
+            "expected": 1,
+            "measured": 9045960,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "cycle 3: frames received",
+            "expected": 1,
+            "measured": 9045960,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "cycle 3: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "cycle 3: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 919.009,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "cycle 3: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 919.009,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "cycle 3: run length",
+            "expected": 60,
+            "measured": 60.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          }
+        ],
+        "written-at": "2026-12-27T02:53:55.944233+00:00",
+        "runs": [
+          {
+            "label": "cycle 3",
+            "ntg": {
+              "run-id": "1798340032751",
+              "number": 3,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 5.0,
+                "main-sec": 50.0,
+                "ramp-down-sec": 5.0,
+                "tail-sec": 3.11
+              },
+              "summary": {
+                "tx-rate": 1838.018,
+                "rx-rate": 1838.018,
+                "tx-frames": 9045960,
+                "rx-frames": 9045960,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 21.54,
+                "min-latency": 10.186,
+                "max-latency": 46.978,
+                "avg-jitter": 12.393,
+                "max-jitter": 35.543,
+                "duration": 61.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 919.009,
+                  "avg-rx-rate": 919.009,
+                  "tx-frames": 4522980,
+                  "rx-frames": 4522980,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.496
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 919.009,
+                  "avg-rx-rate": 919.009,
+                  "tx-frames": 4522980,
+                  "rx-frames": 4522980,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.585
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 4522980,
+                  "rx-frames": 4522980,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.585,
+                  "min-latency": 10.186,
+                  "max-latency": 45.821,
+                  "avg-jitter": 12.393
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 4522980,
+                  "rx-frames": 4522980,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.496,
+                  "min-latency": 10.268,
+                  "max-latency": 46.978,
+                  "avg-jitter": 12.393
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-1",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 4522980,
+                      "rx-frames": 4522980,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.585,
+                      "min-latency": 10.186,
+                      "max-latency": 45.821,
+                      "avg-jitter": 12.393
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 4522980,
+                      "rx-frames": 4522980,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.496,
+                      "min-latency": 10.268,
+                      "max-latency": 46.978,
+                      "avg-jitter": 12.393
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 50.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t10-t12-lifecycle-test-t10-rapid-stop-restart-cycle-py-test-t10-rapid-stop-restart-cycle-chromium-20261227T025355Z.json"
+    },
+    {
+      "nodeid": "tests/t10_t12_lifecycle/test_t10_port_conflict_while_active.py::test_t10_port_conflict_while_active[chromium]",
+      "outcome": "pass",
+      "duration": 42.042,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t10_t12_lifecycle/test_t10_port_conflict_while_active.py::test_t10_port_conflict_while_active[chromium]",
+        "unit": null,
+        "impairment": null,
+        "checks": [],
+        "written-at": "2026-12-27T02:54:37.993673+00:00",
+        "runs": []
+      },
+      "metrics_file": "results/metrics/tests-t10-t12-lifecycle-test-t10-port-conflict-while-active-py-test-t10-port-conflict-while-active-chromium-20261227T025437Z.json"
+    },
+    {
+      "nodeid": "tests/t10_t12_lifecycle/test_t10_live_view_badges_and_controls.py::test_t10_live_badges_and_t11_stats_controls[chromium]",
+      "outcome": "pass",
+      "duration": 80.14,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t10_t12_lifecycle/test_t10_live_view_badges_and_controls.py::test_t10_live_badges_and_t11_stats_controls[chromium]",
+        "unit": {
+          "model": "NTG10G1",
+          "version": "5.0.35",
+          "target": "http://192.168.173.135"
+        },
+        "impairment": null,
+        "checks": [
+          {
+            "name": "main: frames sent",
+            "expected": 1,
+            "measured": 7401240,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: frames received",
+            "expected": 1,
+            "measured": 7401240,
+            "tolerance": null,
+            "kind": "min",
+            "unit": "frames",
+            "ok": true,
+            "enforced": true
+          },
+          {
+            "name": "main: loss %",
+            "expected": 0.0,
+            "measured": 0.0,
+            "tolerance": 0.01,
+            "unit": "%",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 1 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 905.009,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: NTG Port 2 avg TX = configured rate",
+            "expected": 1000,
+            "measured": 905.009,
+            "tolerance": 150.0,
+            "unit": "Mbps",
+            "ok": true,
+            "enforced": false
+          },
+          {
+            "name": "main: run length",
+            "expected": 50,
+            "measured": 50.0,
+            "tolerance": 3,
+            "unit": "s",
+            "ok": true,
+            "enforced": false
+          }
+        ],
+        "written-at": "2026-12-27T02:55:58.121310+00:00",
+        "runs": [
+          {
+            "label": "main",
+            "ntg": {
+              "run-id": "1798340156083",
+              "number": 1,
+              "end-reason": "completed",
+              "tail-not-settled": false,
+              "stages": {
+                "ramp-up-sec": 5.0,
+                "main-sec": 40.0,
+                "ramp-down-sec": 5.0,
+                "tail-sec": 2.051
+              },
+              "summary": {
+                "tx-rate": 1810.018,
+                "rx-rate": 1810.018,
+                "tx-frames": 7401240,
+                "rx-frames": 7401240,
+                "loss-frames": 0,
+                "loss-pct": 0.0,
+                "avg-latency": 21.507,
+                "min-latency": 10.146,
+                "max-latency": 47.104,
+                "avg-jitter": 12.373,
+                "max-jitter": 35.717,
+                "duration": 51.0
+              },
+              "port": [
+                {
+                  "port-id": 1,
+                  "avg-tx-rate": 905.009,
+                  "avg-rx-rate": 905.009,
+                  "tx-frames": 3700620,
+                  "rx-frames": 3700620,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.47
+                },
+                {
+                  "port-id": 2,
+                  "avg-tx-rate": 905.009,
+                  "avg-rx-rate": 905.009,
+                  "tx-frames": 3700620,
+                  "rx-frames": 3700620,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.544
+                }
+              ],
+              "direction": [
+                {
+                  "from-port": 1,
+                  "to-port": 2,
+                  "tx-frames": 3700620,
+                  "rx-frames": 3700620,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.544,
+                  "min-latency": 10.183,
+                  "max-latency": 47.104,
+                  "avg-jitter": 12.375
+                },
+                {
+                  "from-port": 2,
+                  "to-port": 1,
+                  "tx-frames": 3700620,
+                  "rx-frames": 3700620,
+                  "dropped": 0,
+                  "loss-pct": 0.0,
+                  "avg-latency": 21.47,
+                  "min-latency": 10.146,
+                  "max-latency": 46.732,
+                  "avg-jitter": 12.372
+                }
+              ],
+              "flow": [
+                {
+                  "flow-id": 1,
+                  "name": "udp-1",
+                  "direction": [
+                    {
+                      "from-port": 1,
+                      "to-port": 2,
+                      "tx-frames": 3700620,
+                      "rx-frames": 3700620,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.544,
+                      "min-latency": 10.183,
+                      "max-latency": 47.104,
+                      "avg-jitter": 12.375
+                    },
+                    {
+                      "from-port": 2,
+                      "to-port": 1,
+                      "tx-frames": 3700620,
+                      "rx-frames": 3700620,
+                      "dropped": 0,
+                      "loss-pct": 0.0,
+                      "avg-latency": 21.47,
+                      "min-latency": 10.146,
+                      "max-latency": 46.732,
+                      "avg-jitter": 12.372
+                    }
+                  ]
+                }
+              ],
+              "verdict": null,
+              "criteria": {
+                "rule": [
+                  {
+                    "id": "r1",
+                    "metric": "latency-avg",
+                    "scope": "stream",
+                    "op": "at-most",
+                    "value": 5.0,
+                    "unit": "ms",
+                    "enabled": false
+                  }
+                ],
+                "result": [
+                  {
+                    "id": "r1",
+                    "held": null,
+                    "value": null,
+                    "where": []
+                  }
+                ]
+              },
+              "duration-sec": 40.0,
+              "configured-ports": [
+                {
+                  "port-id": 1,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                },
+                {
+                  "port-id": 2,
+                  "rate-mbps": 1000,
+                  "speed-mbps": null
+                }
+              ]
+            },
+            "wan": null
+          }
+        ]
+      },
+      "metrics_file": "results/metrics/tests-t10-t12-lifecycle-test-t10-live-view-badges-and-controls-py-test-t10-live-badges-and-t11-stats-controls-chromium-20261227T025558Z.json"
+    },
+    {
+      "nodeid": "tests/t10_t12_lifecycle/test_t10_live_view_badges_and_controls.py::test_t10_dashboard_stays_open_when_left_as_a_run_is_saved[chromium]",
+      "outcome": "skip",
+      "duration": 40.85,
+      "failure_message": "Finding 'Leaving Statistics just as a run is saved brings you back' (5.0.35, 2026-12-26): the report that was still loading opens over the dashboard.",
+      "screenshot": null,
+      "trace": null,
+      "metrics": {
+        "test": "tests/t10_t12_lifecycle/test_t10_live_view_badges_and_controls.py::test_t10_dashboard_stays_open_when_left_as_a_run_is_saved[chromium]",
+        "unit": null,
+        "impairment": null,
+        "checks": [],
+        "written-at": "2026-12-27T02:56:39.000828+00:00",
+        "runs": []
+      },
+      "metrics_file": "results/metrics/tests-t10-t12-lifecycle-test-t10-live-view-badges-and-controls-py-test-t10-dashboard-stays-open-when-left-as-a-run-is-saved-chromium-20261227T025639Z.json"
+    }
+  ]
+}
