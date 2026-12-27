@@ -70,6 +70,12 @@ def test_defaults_with_no_dotenv(tmp_path):
     assert _settings(tmp_path, expr=expr) == "(2, (3, 4), (3, 4), (3, 4), (1, 2), None)"
 
 
+def test_a_second_port_pair_only_where_the_box_has_one(tmp_path):
+    expr = "s.SECOND_TRAFFIC_PORTS"
+    assert _settings(tmp_path / "a", expr=expr) == "()"
+    assert _settings(tmp_path / "b", dotenv="NTG_SECOND_TRAFFIC_PORTS=3,4\n", expr=expr) == "(3, 4)"
+
+
 def test_an_unreadable_license_date_is_none_and_the_import_still_succeeds(tmp_path):
     assert _settings(tmp_path, dotenv="WAN_LICENSE_EXPIRES=soon\n", expr="s.WAN_LICENSE_EXPIRES") == "None"
 

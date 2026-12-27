@@ -20,7 +20,7 @@ _SS_KEYS = ("connections-total", "connections-completed", "connections-failed",
             "connection-error-pct", "connections-peak", "avg-cps")
 
 # Why a test was skipped, from its message (the hooks turn PortsBusyError /
-# PortsMissingError into skips; tests/removed_features.py marks the rest).
+# PortsMissingError into skips). "Removed in NTG" is only in older runs.
 _SKIP_KINDS = (
     (re.compile(r"Ports in use by someone else", re.I), "ports busy"),
     (re.compile(r"This unit has no Port", re.I), "port missing on this unit"),

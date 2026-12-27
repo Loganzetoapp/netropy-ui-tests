@@ -2,6 +2,7 @@ import re
 from typing import Set
 
 from playwright.sync_api import Download, Locator, Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from libraries import settings
 from libraries.base_page import BasePage, port_label, port_number
@@ -44,12 +45,14 @@ class DashboardPage(BasePage):
         before, and goto("/") stays on Settings) and discards unsaved edits.
         Works with a modal left open by a failed step (teardown needs that).
         Already on the dashboard: no reload."""
+        from libraries.run_page import RunPage
+
         self.close_modals()
         self.dismiss_toasts()
         port_status = self.marker
         # The editor has two (page header + the sticky testbed bar); take
         # whichever is on screen.
-        back = self.page.get_by_role("button", name="← Dashboard").filter(visible=True).first
+        back = self.back_button
         # Mid-navigation neither is up yet; give the view a moment to settle
         # before deciding (any other view falls through to goto below).
         try:
@@ -57,9 +60,11 @@ class DashboardPage(BasePage):
         except AssertionError:
             pass
         if back.count() and back.is_visible():
-            back.click()
             # Unsaved edits prompt for Discard; otherwise the dashboard appears.
             discard = self.page.get_by_role("button", name="Discard", exact=True)
+            on_statistics = RunPage(self.page).status().count() > 0
+            self._leave_by(back, arrived=self.testbeds_heading().or_(discard).first,
+                           watch_ms=1_000 if on_statistics else 0)
             expect(port_status.or_(discard).first).to_be_visible(timeout=20_000)
             if discard.is_visible():
                 discard.click()
@@ -67,6 +72,33 @@ class DashboardPage(BasePage):
             self.page.goto("/")
         expect(port_status).to_be_visible(timeout=20_000)
         self.wait_loaded()
+
+    @property
+    def back_button(self) -> Locator:
+        """"← Dashboard", on the editor and on Statistics."""
+        return self.page.get_by_role("button", name="← Dashboard").filter(visible=True).first
+
+    @staticmethod
+    def _leave_by(back, arrived, watch_ms: int, settle_ms: int = 5_000) -> None:
+        """Click `back` until the app has left its page for good. Statistics
+        comes back over the dashboard when it was left while a run's report
+        was loading (5.0.35, REPORT_TAKES_OVER in known_issues.py): `watch_ms`
+        is how long to look out for that. The next click holds."""
+        for _ in range(3):
+            back.click()
+            try:
+                arrived.wait_for(state="visible", timeout=settle_ms)
+            except PlaywrightTimeoutError:
+                if back.is_visible():
+                    continue
+                return  # left, and the dashboard is still loading
+            if not watch_ms:
+                return
+            try:
+                back.wait_for(state="visible", timeout=watch_ms)
+            except PlaywrightTimeoutError:
+                return  # it stayed on the dashboard
+        raise AssertionError('"← Dashboard": still on this page after 3 clicks')
 
     def sign_out(self) -> None:
         """Menu -> Sign out, back to the login form. Only in a context that
@@ -304,31 +336,52 @@ class DashboardPage(BasePage):
 
     def open_editor(self, name: str) -> None:
         """Edit -> the testbed's editor (any module: they share the stepper)."""
-        self.testbed_entry(name).get_by_role("button", name="Edit").click()
+        self.tile_button(name, "Edit").click()
         expect(self.page.get_by_role("tablist", name="Editor steps")).to_be_visible(timeout=15_000)
 
     def open_stats(self, name: str) -> None:
         from libraries.run_page import RunPage
 
-        self.testbed_entry(name).get_by_role("button", name="Stats").click()
+        self.tile_button(name, "Stats").click()
         expect(RunPage.loaded_marker(self.page)).to_be_visible(timeout=30_000)
 
-    def active_cell(self, name: str):
-        """Visible exactly while testbed `name` is active: its row's State
-        cell reads "active" (5.0.16; the header's "M active" count is gone)."""
-        return self.testbed_entry(name).get_by_role("cell", name="active", exact=True)
+    def state_cell(self, name: str, state: str):
+        """Visible exactly while testbed `name`'s State cell reads `state`:
+        "inactive", "active" (on the unit, nothing running) or "Running"."""
+        return self.testbed_entry(name).get_by_role("cell", name=state, exact=True)
 
     def tile_button(self, name: str, label: str):
+        """Exact on purpose: the testbed's name is a button too, and "Edit"
+        would also match one called "T10-EditLive"."""
         return self.testbed_entry(name).get_by_role("button", name=label, exact=True)
 
     def is_running(self, name: str):
-        """A locator that is visible exactly while `name` has traffic running."""
+        """A locator that is visible exactly while `name` has traffic running.
+        Not in the first ~0.1 s after the dashboard opens, when a running
+        testbed's row still reads "active" (5.0.35): don't conclude from its
+        absence there; use finds_running() or wait_for_saved_runs()."""
         return self.tile_button(name, "Stop")
 
-    def keeps_running(self, name: str, seconds: int) -> None:
-        """Assert `name` stays live (Stop visible) for `seconds` more,
-        checked every second: catches a run that silently ends early."""
+    def finds_running(self, name: str, settle_ms: int = 2_000) -> bool:
+        """Is `name` running now? An "active" row gets `settle_ms` to change
+        to "Running" first."""
         stop = self.is_running(name)
+        if self.state_cell(name, "active").count():
+            try:
+                stop.wait_for(state="visible", timeout=settle_ms)
+            except PlaywrightTimeoutError:
+                return False
+        return stop.count() > 0
+
+    def keeps_running(self, name: str, seconds: int, appear_ms: int = 10_000) -> None:
+        """Assert `name` stays live (Stop visible) for `seconds` more,
+        checked every second: catches a run that silently ends early. Right
+        after the dashboard opens, the row can be up before its Stop is."""
+        stop = self.is_running(name)
+        try:
+            stop.wait_for(state="visible", timeout=appear_ms)
+        except PlaywrightTimeoutError:
+            raise AssertionError(f"{name}: not running. Toasts: {self.toasts()!r}") from None
         for elapsed in range(seconds):
             assert stop.count() == 1 and stop.is_visible(), (
                 f"{name}: run ended {elapsed}s into a {seconds}s keep-running check. "
@@ -392,6 +445,13 @@ class DashboardPage(BasePage):
         "View saved runs on the Stats page"."""
         return self.testbed_entry(name).get_by_role("button", name=re.compile(r"^\d+$"))
 
+    def wait_for_saved_runs(self, name: str, count: int, timeout: int = 60_000) -> None:
+        """Until the testbed's row counts `count` saved runs. Open Statistics
+        after this, not right after a run ends: 5.0.35's Statistics page
+        asks for the runs once as it opens and never again."""
+        cell = self.testbed_entry(name).get_by_role("cell", name=str(count), exact=True)
+        expect(cell).to_be_visible(timeout=timeout)
+
     def remove_testbed(self, name: str) -> None:
         """Stop, deactivate (frees its ports) and delete testbed `name` if it
         exists. Only ever touches that one testbed, and only one this
@@ -400,10 +460,8 @@ class DashboardPage(BasePage):
         tile = self.testbed_entry(name)
         if tile.count() == 0:
             return
-        stop = tile.get_by_role("button", name="Stop", exact=True)
-        if stop.count():
-            stop.click()
-            expect(stop).to_have_count(0, timeout=30_000)
+        if self.finds_running(name):
+            self.stop_from_tile(name)
         self.tile_icon(name, "Delete").click()
         # Active testbeds get "Deactivate / Delete" first; deactivate so the
         # ports are released cleanly, then delete the inactive draft.

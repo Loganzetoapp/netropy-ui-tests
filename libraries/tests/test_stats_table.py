@@ -22,6 +22,23 @@ PORT_1_ROW = ["Port 1", "904.6K", "904.6K", "0.000%", "440", "2.1", "500", "36,1
               "440", "2.1", "500", "36,183", "21.401", "9.957", "47.915", "12.422", "36.381"]
 
 
+# The same table while a run is live (2026-12-26): one-second figures, then
+# the run's totals. "Port" is a cell of its own in both header rows.
+LIVE_HEADERS = [
+    [("Port", 2, 1), ("Current (Last 1 s)", 6, 1), ("Totals", 4, 1), ("Latency", 3, 1), ("Jitter", 2, 1)],
+    [("Port ▲ ▼", 1, 1), ("Capture", 1, 1), ("Tx Rate ▲ ▼ Gbps", 1, 1), ("Rx Rate ▲ ▼ Gbps", 1, 1),
+     ("Tx ▲ ▼ pps", 1, 1), ("Rx ▲ ▼ pps", 1, 1), ("Latency ▲ ▼ µs", 1, 1), ("Jitter ▲ ▼ µs", 1, 1),
+     ("Frame Loss ▲ ▼ %", 1, 1), ("Dropped ▲ ▼ Frames", 1, 1), ("Tx ▲ ▼ Frames", 1, 1), ("Rx ▲ ▼ Frames", 1, 1),
+     ("Avg ▲ ▼ µs", 1, 1), ("Min ▲ ▼ µs", 1, 1), ("Max ▲ ▼ µs", 1, 1), ("Avg ▲ ▼ µs", 1, 1), ("Max ▲ ▼ µs", 1, 1)],
+]
+
+
+def test_live_rates_are_the_one_second_figures_not_the_totals():
+    assert stat_column(LIVE_HEADERS, "Current (Last 1 s)", "Tx Rate") == (2, "Gbps")
+    assert stat_column(LIVE_HEADERS, "Current (Last 1 s)", "Rx Rate") == (3, "Gbps")
+    assert stat_column(LIVE_HEADERS, "Totals", "Rx") == (11, "Frames")
+
+
 def test_latency_avg_column_and_unit():
     col, unit = stat_column(PORT_TABLE_HEADERS, "Latency", "Avg")
     assert (col, unit) == (12, "µs") and PORT_1_ROW[col] == "21.401"

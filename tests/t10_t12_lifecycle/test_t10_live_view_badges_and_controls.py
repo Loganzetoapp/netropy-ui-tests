@@ -1,94 +1,84 @@
-"""T10 (live badges/KPIs/dashboard-active) + T11 (stats view controls).
+"""T10 (live view) + T11 (Statistics controls), on one run.
 
-One real run covers both plan areas rather than paying for two separate
-activations. Confirmed by exploration:
-- While a run is live, the Statistics page header shows a `active` pill
-  (lowercase in the DOM, uppercase via CSS — same trap as PASS/FAIL) and
-  a plain-text "LIVE · <elapsed>" badge (e.g. "LIVE · 0:04"); once the
-  run finishes naturally the elapsed clock is replaced with "LIVE ·
-  IDLE" — the testbed stays ACTIVE, it just isn't transmitting.
-- The Scope/Signal/metric-tabs/chart controls only exist while the
-  testbed is ACTIVE (live or idle-after-a-run) — once fully deactivated
-  the whole section is replaced by "Testbed not active." So this test
-  deliberately checks those controls *before* releasing the ports.
-- The dashboard shows the testbed as active while a run is live (5.0.16:
-  its row's State cell; older builds had an "N saved · M active" header).
-- Per-Port Aggregate Statistics shows non-zero current Tx/Rx while
-  running (not just at the end).
+While traffic runs, 5.0.35 shows:
+- on Statistics, the status badge beside the testbed's name ("0:00:03 /
+  0:00:44 Live · running 6%"), a "Live / In progress" row in Test Reports, and
+  one-second rates per port in Port Statistics;
+- on the dashboard, "Running" in the testbed's State cell and a Stop button.
 
-NTG 5.0 rewrite (2026-09-30): setup uses the shared conftest helpers and
-starts via the editor's Start -> "Testbed is Inactive" -> Continue, which
-lands on Statistics just like 4.0's post-Apply Start did. The live/idle
-badges and every T11 control below are unchanged in 5.0.
+The graph and its controls (which graph, Aggregate / Per Stream, Scope,
+Direction, time window) are there while a run is live or a saved run is open;
+an idle page shows only "Ready to start traffic". So they are checked during
+the run. Only the graph's title says which button is picked: the buttons
+expose no pressed state (a finding), so for the rest this checks that they can
+be used and leave the graph up.
 """
-import re
-
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import PortSpec, RunPage, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
+from tests.t10_t12_lifecycle.known_issues import REPORT_TAKES_OVER
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 NAME = "T10-LiveView"
-SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},
-                   streams=[StreamSpec("UDP")], ramp=(5, 15, 5))
+# A 40 s hold: room for the dashboard round trip and every control.
+SPEC = TestbedSpec(ports={A: PortSpec(rate=1), B: PortSpec(rate=1)},
+                   streams=[StreamSpec("UDP")], ramp=(5, 40, 5))
 
 
 @pytest.mark.stateful
 def test_t10_live_badges_and_t11_stats_controls(dashboard: Page, traffic_engine):
-    page, board = dashboard, traffic_engine.dashboard
+    board, runs = traffic_engine.dashboard, traffic_engine.runs
     traffic_engine.create(NAME, SPEC)
     traffic_engine.start(NAME)
 
-    # --- Live: badges + dashboard active counter + non-zero per-port table ---
-    expect(RunPage.loaded_marker(page)).to_be_visible(timeout=15_000)
-    expect(page.locator(".pill", has_text="active")).to_be_visible(timeout=15_000)
-    # "LIVE" alone also matches the testbed name "T10-LiveView" — match the
-    # badge's "LIVE ·" separator instead.
-    expect(page.get_by_text("LIVE ·", exact=False)).to_be_visible(timeout=15_000)
-
+    # --- T10: live on Statistics and on the dashboard ---
+    runs.expect_running()
+    expect(runs.live_row()).to_be_visible()
     board.open()
-    # 5.0.16: the header's "M active" count is gone; the row's State says it.
-    expect(board.active_cell(NAME)).to_be_visible()
+    expect(board.state_cell(NAME, "Running")).to_be_visible()
+    expect(board.is_running(NAME)).to_be_visible()
+    board.open_stats(NAME)
+    for port in (A, B):
+        runs.wait_for_traffic(port)
 
-    board.tile_button(NAME, "Stats").click()
-    per_port_heading = page.get_by_text("Per-Port Aggregate Statistics", exact=False)
-    expect(per_port_heading).to_be_visible(timeout=15_000)
-    # "Port 1" also matches the Stream Statistics table further down —
-    # scope to the table right after this heading.
-    per_port_table = per_port_heading.locator("xpath=following::table[1]")
-    port1_row = per_port_table.get_by_role("row", name=re.compile(r"^Port 1\b"))
-    row_text = ""
-    for _ in range(30):
-        row_text = port1_row.inner_text().replace("Port 1", "")
-        if re.search(r"[1-9]", row_text):
-            break
-        page.wait_for_timeout(500)  # poll interval
-    else:
-        raise AssertionError(f"Port 1 row never showed nonzero traffic while running: {row_text!r}")
+    # --- T11: the graph's controls ---
+    for graph in ("Packet Rate", "Frame Loss", "Latency", "Jitter", "Throughput"):
+        runs.graph_button(graph).click()
+        expect(runs.graph_title(graph)).to_be_visible()
+    for name in ("Per Stream", "Aggregate", "Average", f"Port {A}", f"Port {B}", "All Ports", "Tx", "Rx", "Both"):
+        runs.graph_button(name).click()
+        expect(runs.graph_title("Throughput")).to_be_visible()
+    runs.graph_window().select_option(label="Entire run")
+    expect(runs.graph_title("Throughput")).to_be_visible()
+    runs.expect_running()  # still the same run: the controls were used live
 
-    # --- Natural completion: still ACTIVE, now IDLE ---
-    expect(page.get_by_text("LIVE · IDLE", exact=True)).to_be_visible(timeout=45_000)
-    expect(page.locator(".pill", has_text="active")).to_be_visible()
-    traffic_engine.record(NAME, expected_seconds=SPEC.run_seconds)
+    # --- T10: the run ends on its own: the page opens its report, and the testbed stays active ---
+    expect(runs.status()).to_contain_text("Saved run · #1", timeout=60_000)
+    expect(runs.live_row()).to_have_count(0)
+    board.open()
+    expect(board.state_cell(NAME, "active")).to_be_visible()
+    board.wait_for_saved_runs(NAME, 1)
+    board.open_stats(NAME)
+    row = runs.wait_for_run_to_finish(1)
+    traffic_engine.result(NAME, row, expected_seconds=SPEC.run_seconds).assert_passed()
 
-    # --- T11 stats view controls (only present while ACTIVE) ---
-    for tab_name in ["Packet Rate", "Latency", "Frame Loss", "Jitter", "Throughput"]:
-        page.get_by_role("button", name=tab_name).click()
-        expect(page.get_by_text(tab_name, exact=True).first).to_be_visible()
 
-    page.get_by_role("button", name="Per Stream").click()
-    page.get_by_role("button", name="Aggregate").click()
-
-    for scope_name in ["Average", "Port 1", "Port 2", "All Ports"]:
-        page.get_by_role("button", name=scope_name).click()
-
-    for signal_name in ["Tx", "Rx", "Both"]:
-        page.get_by_role("button", name=signal_name).click()
-
-    for unit_name in ["Gbps", "Mbps", "bps", "Auto"]:
-        # "bps" needs exact=True — it's a substring of "Gbps"/"Mbps".
-        page.get_by_role("button", name=unit_name, exact=(unit_name == "bps")).click()
-        expect(page.get_by_text("Throughput", exact=True).first).to_be_visible()
-
-    page.get_by_role("button", name="Full").click()
-    page.get_by_role("button", name="1.2M").click()
+@pytest.mark.stateful
+@REPORT_TAKES_OVER
+def test_t10_dashboard_stays_open_when_left_as_a_run_is_saved(dashboard: Page, traffic_engine):
+    """Correct behaviour: "← Dashboard" stays on the dashboard, also when the
+    page was left with a run's report still loading. On .135 that takes 0.2 s,
+    too short to hit every time, so the report is held back until after the
+    click, as a slow link would."""
+    board, runs = traffic_engine.dashboard, traffic_engine.runs
+    traffic_engine.create(NAME, TestbedSpec(ports=SPEC.ports, streams=SPEC.streams, ramp=(1, 3, 1)))
+    traffic_engine.start(NAME)
+    with runs.reports_held_back():
+        expect(runs.status()).to_contain_text("Saved run · #1", timeout=60_000)
+        board.back_button.click()
+        expect(board.testbeds_heading()).to_be_visible()
+    dashboard.wait_for_timeout(1_000)  # the report opens within 0.1 s, if at all
+    expect(board.testbeds_heading()).to_be_visible()

@@ -5,7 +5,7 @@
 with − / + buttons; "+" is disabled at 32. 0 is rejected: the field keeps
 its previous value. 5.0.9's testbed-wide Bandwidth cap (disabled, "not
 configurable yet") is gone; per-port Bandwidth in step 1 caps what each
-port sends.
+port sends (T5's line-rate tests).
 
 5.0.35: the field moved to step 1's "Advanced" section and counts frames
 ("TX Burst in frames, 1 to 32", "One frame more"); its behaviour is the same.
@@ -13,8 +13,7 @@ port sends.
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import DashboardPage, TestbedEditorPage
-from tests.removed_features import removed_in_5014
+from libraries import DashboardPage
 
 NAME = "T8-TxBurst"
 
@@ -35,23 +34,3 @@ def test_t8_tx_burst_defaults_to_max_and_rejects_zero(dashboard: Page, clean_up)
     burst.fill("0")
     burst.press("Tab")
     expect(burst).to_have_value("5")
-
-
-@removed_in_5014("step 4's testbed-wide Bandwidth cap field (per-port Bandwidth in step 1 replaces it)")
-@pytest.mark.hardware_free
-def test_t8_bandwidth_cap_not_yet_configurable(dashboard: Page, clean_up):
-    page = dashboard
-    DashboardPage(page).open_draft(NAME, ports=(1, 2), step=3)
-    TestbedEditorPage(page).add_stream("UDP")
-    TestbedEditorPage(page).open_load_profile()
-
-    # Scoped via the data-tip wrapper, not get_by_placeholder("line rate")
-    # — the Ports roster table's per-port Line Rate inputs share that
-    # exact placeholder and stay mounted alongside step 4 (the Ports
-    # panel is the one step that's always pinned open).
-    wrapper = page.locator(
-        '[data-tip="Testbed-wide bandwidth cap is not configurable yet"]'
-    )
-    expect(wrapper).to_have_count(1)
-    bandwidth_cap = wrapper.locator('input[placeholder="line rate"]')
-    expect(bandwidth_cap).to_be_disabled()

@@ -1,60 +1,74 @@
-"""T10 — Stop mid-run: every other lifecycle test in this suite only lets a
-run finish on its own (ramp up → hold → ramp down → natural completion).
-None of them exercise the dashboard tile's "Stop" button while traffic is
-still actively flowing — this is the "Stop mid-run → run ends, result
-recorded" item from the T10 plan section, still untested as of 2026-09-08.
+"""T10 — Stop a run by hand, from the dashboard, well before its natural end.
 
-Uses a deliberately long hold phase (3/60/3 = 66s total) so Stop is clicked
-solidly mid-run (~13s in, ~53s before natural completion would occur) —
-if the Stop button disappears quickly afterward, that's real evidence the
-click actually ended the run rather than coincidentally lining up with
-natural completion.
+What has to hold: the run ends promptly, it is saved, an open Statistics page
+shows it, and its record says it was stopped. 5.0.35 does the first two; the
+others are findings, each with its own test and known-issue marker, so a fixed
+build shows up as an XPASS (every time, for the last one).
 
-Ports 1+2, UDP, 1500-byte frames, 1 Gbps — same low-risk profile as the
-UDP sibling test, since this test's point is the Stop control, not stream
-config.
-
-Stateful: generates real traffic on shared hardware, then interrupts it.
-
-NTG 5.0 rewrite (2026-09-30): built with the shared conftest helpers;
-started via Start -> "Testbed is Inactive" -> Continue (no Apply step).
-The dashboard tile still has Stop while traffic runs. A manually stopped
-run is saved with a "MANUAL STOP" end-reason chip in its Duration cell —
-asserted here as direct evidence Stop ended the run.
+Stateful: generates real traffic, one short run per test.
 """
 import re
 
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, StreamSpec, TestbedSpec, settings
+from tests.t10_t12_lifecycle.known_issues import STOPPED_RUN_NOT_LABELLED, STOPPED_RUN_NOT_SHOWN
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 TESTBED_NAME = "T10-StopMidRun"
-# 3/60/3 = 66s, a long hold so Stop lands solidly mid-run.
+# 66 s, stopped about 10 s in: an end within seconds of Stop isn't the natural one.
 SPEC = TestbedSpec(
-    ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},
+    ports={A: PortSpec(rate=1), B: PortSpec(rate=1)},
     streams=[StreamSpec("UDP")], frame_size=1500, ramp=(3, 60, 3),
 )
 
 
-@pytest.mark.stateful
-def test_t10_stop_mid_run_ends_run_and_records_result(dashboard: Page, traffic_engine):
-    page, board = dashboard, traffic_engine.dashboard
+def _run_and_stop(traffic_engine) -> None:
+    """Start the testbed, let it send for 10 s, and stop it from its row."""
+    board = traffic_engine.dashboard
     traffic_engine.create(TESTBED_NAME, SPEC)
     traffic_engine.start(TESTBED_NAME)
-
     board.open()
-    expect(board.is_running(TESTBED_NAME)).to_be_visible(timeout=15_000)
-    # ~10s into the hold: clear of ramp-up and of the 66s natural end.
-    page.wait_for_timeout(10_000)
-    # The point of the test: Stop ends the run promptly, not ~50s later at
-    # natural completion.
+    board.keeps_running(TESTBED_NAME, 10)
     board.stop_from_tile(TESTBED_NAME, timeout=20_000)
 
-    board.tile_button(TESTBED_NAME, "Stats").click()
+
+@pytest.mark.stateful
+def test_t10_stop_mid_run_ends_run_and_records_result(dashboard: Page, traffic_engine):
+    board = traffic_engine.dashboard
+    _run_and_stop(traffic_engine)
+    board.wait_for_saved_runs(TESTBED_NAME, 1, timeout=30_000)
+    board.open_stats(TESTBED_NAME)
     row = traffic_engine.runs.wait_for_run_to_finish(run_number=1, timeout=30_000)
-    expect(row).to_contain_text(re.compile(r"manual stop", re.I))
     # Summary sheet: traffic flowed before the stop. No run-length check:
     # it was stopped early on purpose.
-    result = traffic_engine.result(TESTBED_NAME, row, label="stopped")
-    assert not result.metrics.failed_checks(), result.metrics.failed_checks()
+    traffic_engine.result(TESTBED_NAME, row, label="stopped").assert_passed()
+
+
+@pytest.mark.stateful
+@STOPPED_RUN_NOT_SHOWN
+def test_t10_statistics_opened_right_after_stop_shows_the_run(dashboard: Page, traffic_engine):
+    """Correct behaviour: Statistics opened while the run is still being saved
+    shows it once it is, without leaving the page and coming back."""
+    board = traffic_engine.dashboard
+    _run_and_stop(traffic_engine)
+    board.open_stats(TESTBED_NAME)
+    expect(traffic_engine.runs.run_row(1)).to_be_visible(timeout=30_000)
+
+
+@pytest.mark.stateful
+@STOPPED_RUN_NOT_LABELLED
+def test_t10_a_stopped_run_says_it_was_stopped(dashboard: Page, traffic_engine):
+    """Correct behaviour: the saved run's row reads "0:00:10 Manual stop". On
+    5.0.35 it does for some stopped runs (2 of 8 in a row); the others read
+    like a run that finished: the configured duration (0:01:06), whatever was
+    really sent. So this one passes now and then."""
+    board = traffic_engine.dashboard
+    _run_and_stop(traffic_engine)
+    board.wait_for_saved_runs(TESTBED_NAME, 1, timeout=30_000)
+    board.open_stats(TESTBED_NAME)
+    row = traffic_engine.runs.wait_for_run_to_finish(run_number=1, timeout=30_000)
+    expect(row).to_contain_text(re.compile(r"stopped|manual stop", re.I))

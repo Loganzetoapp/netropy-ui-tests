@@ -24,8 +24,8 @@ class PortSpec:
     rate: Optional[float] = None          # line rate, in `unit`; None = leave the default
     unit: str = "Gbps"                    # Gbps / Mbps / Kbps (Kbps entered as bps on 5.0.15)
     peer: Optional[int] = None            # 5.0.13 only: ports have no peer since 5.0.14 (set = error)
-    ip: Optional[str] = None              # source IP; None = the editor's default
-    cidr: Optional[int] = None            # 16..32 on 5.0.15 (25..32 on 5.0.9)
+    ip: Optional[str] = None              # source IP, IPv4 or IPv6; None = the editor's default (IPv4)
+    cidr: Optional[int] = None            # IPv4: 16..32 on 5.0.15 (25..32 on 5.0.9). IPv6: 32..128
     dst_ip: Optional[str] = None          # optional; must be the other port's ip (streams address its host)
     gateway_ip: Optional[str] = None      # next hop = gateway instead of dest MAC
     hosts: int = 1                        # consecutive addresses from ip (fit the cidr)
@@ -67,6 +67,12 @@ class TestbedSpec:
         assert self.duration_s or self.ramp, (
             "Give duration_s or ramp: a testbed with neither runs until someone presses Stop."
         )
+        # The unit doesn't complain: it stores "UDP (IPv6)" between IPv4 hosts as IPv4 (5.0.35).
+        ipv6 = [s.protocol for s in self.streams if s.protocol.endswith("(IPv6)")]
+        ipv4_ports = [n for n, p in self.ports.items() if ":" not in (p.ip or "")]
+        if ipv6 and ipv4_ports:
+            raise ValueError(f"{ipv6[0]} streams go out as IPv4 unless every host is IPv6: "
+                             f"give ports {ipv4_ports} an IPv6 address")
 
     @property
     def run_seconds(self) -> int:

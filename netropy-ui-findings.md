@@ -17,6 +17,74 @@ of the dashboard's Findings tab).
 
 ---
 
+## Observed 2026-12-26 (NTG 5.0.35 on .135)
+
+From going through every test against the current UI. New problems first:
+
+1. **Statistics opened right after Stop never shows the saved run.** Stop a run on the dashboard,
+   then open Statistics at once: the page asks the Controller for the saved runs twice in its first
+   two seconds and never again. If the run isn't saved yet by then, Test Reports stays empty until
+   the page is opened again. — `test_t10_statistics_opened_right_after_stop_shows_the_run` (xfail)
+2. **A run stopped by hand is often saved as "completed".** Eight runs in a row were stopped from
+   the dashboard, 3 to 9 s in: two were saved right (`end-reason: stopped`, row "0:00:10 Manual
+   stop"), six as `completed`, with the configured 0:01:06 in the row. So a report can't tell a run
+   someone cut short from one that ran to its end (only the summary's `duration` is measured: 6 s
+   for one of those). No pattern seen: it isn't the time before the stop or how long saving took. — `test_t10_a_stopped_run_says_it_was_stopped` (xfail)
+3. **A "UDP (IPv6)" stream between IPv4 hosts is IPv4.** The Add streams dialog offers the IPv6
+   protocols and labels the stream "UDP (IPv6) … IPv6", but between two IPv4 hosts (the default)
+   it is created, shown and stored with an IPv4 layer (`"protocol": "ipv4"`, 10.0.1.10 to
+   10.0.2.10). Nothing says so. With IPv6 hosts it is IPv6. Our own IPv6 cases (T14) had the same
+   gap and so never sent IPv6 on 5.0.14 and later; they now set IPv6 hosts, and the library refuses
+   an IPv6 stream on IPv4 ports.
+4. **The editor's smallest frame is not the smallest that runs.** Every measured stream also
+   carries a 16-byte latency signature, and HTTP a 68-byte GET. The editor's limits leave these
+   out, so it saves sizes that Start then refuses ("raise frame_size.min to at least 74"). Both
+   sides of each limit were tried:
+
+   | Stream | Editor accepts from | Runs from |
+   |---|---|---|
+   | TCP, HTTPS | 64 B | 74 B |
+   | DNS | 64 B | 91 B |
+   | UDP (IPv6) | 66 B | 82 B |
+   | TCP (IPv6) | 78 B | 94 B |
+   | NTP | 94 B | 110 B |
+   | HTTP | 74 B | 142 B |
+
+   The refusal itself is clear, but it is a long toast that covers "← Dashboard" until closed.
+   — `tests/t14_64b_frame_bad_state/`
+5. **"Delete this run" deletes at once**, with no confirmation, unlike deleting a testbed or a
+   profile. The run's reports go with it.
+6. **The live graph's buttons don't say which one is picked.** Throughput / Packet Rate / …,
+   Aggregate / Per Stream, Scope and Direction are plain buttons with no pressed state, so a screen
+   reader (or a test) can't tell what is shown; only the graph's title changes.
+7. **A double-click on Start does nothing on an inactive testbed.** The first click opens
+   "Testbed is Inactive", the second lands beside it and closes it again within 0.3 s. Nothing
+   starts and nothing says so. On an active testbed a double-click is handled well: one start, one
+   full run. — `test_t10_double_click_start_on_an_inactive_testbed_still_asks` (xfail)
+8. **Leaving Statistics just as a run is saved brings you back.** When a run ends, Statistics loads
+   its report (about 0.2 s on .135, longer on a slow link). Click "← Dashboard" in that time and the
+   dashboard opens, then the report opens over it when it arrives: 4 of 4 clicks inside the 0.2 s,
+   0 of 12 outside it. A second click works. The test holds the report back to hit it every time.
+   — `test_t10_dashboard_stays_open_when_left_as_a_run_is_saved` (xfail)
+
+Still there, checked again: a bad **Bandwidth** ("0", "-5", "15" on a 10 Gbps link, "abc") stays in
+the field unmarked and is not used (T5 line-rate, 4 tests); 5.0.35 only says "Bandwidth must be a
+number above 0." if the Link speed switch is clicked next. A **/25** still offers 128 hosts (T6,
+1 test). These five tests fail on purpose until Travis decides.
+
+Fixed or better than the entries below say:
+
+- A frame too small for its headers is **refused with the reason** instead of losing the run
+  ("NTG 5.0: a frame smaller than the stream's header size…").
+- Starting a testbed whose ports another one holds now **says which testbed holds them**.
+- **Editing, cloning, or creating and deleting another testbed no longer ends a live run**
+  ("Any backend write while a run is live…").
+- **Stop, then Start again** runs its full length ("Restarting Start after Stop…").
+- **A run can be made to FAIL**: a rule it can't meet ("Received rate at least 5 Gbps" on 1 Gbps
+  ports) gives "fail", and one it meets gives "pass" ("Couldn't produce a FAIL result…").
+- Deactivate is **not available while traffic runs**, and says to stop it first ("Deactivate
+  mid-run…"), so it no longer releases the ports or loses the run.
+
 ## Observed 2026-12-24 (NTG 5.0.35 on .135, WAN emulator 5.1.6 on .136)
 
 From the approved WAN batch (T15–T21 and a 12-case T22 sample, Ports 1/2 through Engine 1;
@@ -36,8 +104,8 @@ evidence in `results/golden/2026-12-wan-batch/`). Points worth raising:
    (frame_size 64 less the FCS) — raise frame_size.min to at least 74". This is the validation
    asked for in "a frame smaller than the stream's header size silently loses the run" below (a
    clear refusal instead of a lost run), but only at activation: the editor accepts 64 B for TCP,
-   while it holds HTTP at 74 B. T22's TCP-64B cases fail on it; how T22 should treat the refusal
-   (skip like HTTP-64B, or assert the message) is still to be decided.
+   while it holds HTTP at 74 B. T22's TCP-64B cases failed on it; since 2026-12-26 they
+   skip, and T14 checks the refusal (finding 4 of that day has every protocol's real minimum).
 3. **The saved-run Statistics page has no run-wide figures any more.** The summary cards (Avg
    Latency and the rest) are gone; latency is only per port and per stream in the Port and
    Stream Statistics tables, in µs or ms. The column headers' text runs label, sort arrows and
@@ -225,8 +293,8 @@ rebuilt; `libraries/` was rewritten for it (see its README, "Since NTG
    resets its Bandwidth ("off removes it and its hosts"); a share over 100%
    is clamped to 100, not warned about; a duplicated stream is named
    "udp-2", not "udp-1-copy"; "Show load as" replaces the unit toggle.
-7. Removed controls (tests skipped with `removed_in_5014`, pending a plan
-   decision): per-port Direction and Peer Port, Roster/Topology views,
+7. Removed controls (their tests were replaced on 2026-12-26 by tests of
+   what 5.0.35 has instead, or retired where nothing replaced them): per-port Direction and Peer Port, Roster/Topology views,
    step 2's Cards/Table views, DST IP / Dest MAC and their auto-fill
    buttons, the Gateway / Dest MAC toggle, Interface Port ID and Distribute
    across ports, frame size "Apply to all", the per-stream enabled pill,
@@ -336,6 +404,8 @@ failure intermittent, see below).
 Reproduced directly, not inferred from a single failed run.
 
 ### NTG 5.0: a frame smaller than the stream's header size silently loses the run
+**Fixed by 5.0.35** (checked 2026-12-26): refused with the reason, in the editor or at activation.
+
 Found 2026-10-01 on 5.0.7b (`192.168.173.89`), T14. If a stream's frame
 size is smaller than the headers that stream actually sends (plus the
 4-byte FCS), Start is accepted (activate and start both succeed, Stop is
@@ -466,7 +536,9 @@ Two things worth fixing on the product side:
    claimed by another *active* testbed. The wizard's own Ports step
    correctly labels the port `⚠ in use by testbed X`, but doesn't disable
    the toggle or block Apply — Apply just quietly fails to activate, with
-   no visible error, and the still-running testbed is left unharmed. See
+   no visible error, and the still-running testbed is left unharmed. (Fixed by 5.0.35: the port
+   names the testbed holding it, "can't activate until it stops", and Start
+   is off. Checked 2026-12-26.) See
    `tests/t10_t12_lifecycle/test_t10_port_conflict_while_active.py`.
 
 Status: **root cause confirmed and fixed test-side** (every test that
@@ -475,6 +547,9 @@ see `DashboardPage.create_testbed` and `settings.MAX_TESTBED_NAME_LEN`). Both pr
 still open, pending Travis.
 
 ### VXLAN: activation succeeds but Start intermittently never begins traffic
+**Not seen on 5.0.35** (checked 2026-12-26, alone and in the three-stream mix), so the two tests are
+no longer marked as known failures.
+
 A separate, still-open issue found while adding VXLAN protocol coverage.
 Activation itself works (the testbed goes active, `Deactivate` appears), but
 clicking Start doesn't always actually begin the run — the Statistics view
@@ -498,6 +573,8 @@ three stream types, Apply/Activate) worked cleanly.
 — `tests/t10_t12_lifecycle/test_t10_cross_layer_multistream_arp_dns_vxlan.py`
 
 ### Restarting Start after Stop can silently end a run in a few seconds
+**Not seen on 5.0.35** (checked 2026-12-26): three starts in a row, and the last ran to its end.
+
 Stopping a live run, then clicking Start again on the same still-Applied
 testbed (without Deactivating first), can produce a "run" that silently
 self-terminates after roughly 2–4 seconds instead of running its configured
@@ -520,6 +597,9 @@ before this graduates further.
 — `tests/t10_t12_lifecycle/test_t10_rapid_stop_restart_cycle.py`
 
 ### Start double-click can leave a completed run's Stats view stuck on "never started"
+**Not seen on 5.0.35** (checked 2026-12-26); see finding 7 of that day for what a double-click does
+now.
+
 Rapidly double-clicking Start (a single `click_count=2` gesture, not two
 separate slow clicks) was handled correctly at the network level — exactly
 one `POST .../start` call fired, no duplicate submission — and the run
@@ -541,6 +621,8 @@ worth a deliberate repro, not yet confirmed root cause.
 — `tests/t10_t12_lifecycle/test_t10_double_click_start_race.py`
 
 ### Any backend write while a run is live can silently interrupt it — not scoped to that testbed
+**Fixed by 5.0.35** (checked 2026-12-26 with all three triggers).
+
 **Scope widened 2026-09-15** — originally written up as "any mutating
 action *against* a live testbed" (a write that references that specific
 testbed's ID). A third test built specifically to probe the boundary
@@ -624,6 +706,9 @@ polls in the background (e.g. via network log) rather than only reading
 disappearing UI elements.
 
 ### Deactivate mid-run behaves differently from Stop mid-run
+**No longer possible on 5.0.35** (checked 2026-12-26): Deactivate is refused until the traffic is
+stopped.
+
 Clicking Deactivate directly while a run is live (skipping Stop entirely)
 does cleanly end the run without a crash or stuck state, but has two
 effects Stop mid-run doesn't:
@@ -661,6 +746,9 @@ incidents — worth treating as a real, recurring hardware/driver issue tied
 to that pair rather than a one-off, at this point.
 
 ### Couldn't produce a FAIL result through the UI on this hardware
+**Answered on 5.0.35** (2026-12-26): runs are judged by their rules now, and one the run can't meet
+gives "fail". Traffic at full rate and 64 B still loses nothing.
+
 Three deliberate attempts to force a failing run on Port 3+4 (wrong
 destination IP, wrong destination MAC, and a genuine 10 Gbps/64-byte
 overload for max packet rate) all still reported PASS at 0.000% loss. Rx/loss
@@ -821,12 +909,12 @@ generate real traffic.
 | T2 · Dashboard | Load, port table, license gating display | free |
 | T3 · Port management | Reserve/release, same-account reservation, Reserved By/Test Name while active | mixed |
 | T4 · Testbed lifecycle | Create, validate, duplicate, delete, export/import round-trip | free |
-| T5 · Wizard: Ports | USE toggle, peer port, line rate validation, roster/topology | free |
-| T6 · Wizard: Network Config | Host-count math, IP Inc, MAC auto-fill, Gateway/Dest MAC, Encap | free |
-| T7 · Wizard: Streams | Add/delete/clone, frame size, port distribution, layer editor | free |
-| T8 · Wizard: Traffic/Load | Stream-mix rebalancing, ramp math, TX burst/bandwidth cap | free |
+| T5 · Wizard: Ports | Ports on/off, line rate validation, Start needs ports and streams, all steps / one step | free |
+| T6 · Wizard: Network Config | Host-count math, IP Inc, streams follow their hosts, gateway modes, tagging | free |
+| T7 · Wizard: Streams | Add/delete/clone, frame size, bulk edit, source/destination lists, layer editor | free |
+| T8 · Wizard: Traffic/Load | Stream-mix rebalancing, load per port and in bulk, ramp math, TX burst | free |
 | T9 · Network Profiles | Save from wizard, select-to-populate, export/import | free |
-| T10 · Activation lifecycle | Live badges, dashboard active count, two simultaneous testbeds, default addressing, stop-mid-run, overload fail-path, 7 protocols (UDP/TCP/ICMP/multi-stream/DNS/NTP/ARP + VXLAN xfail), port-conflict-while-active, cross-layer 3-protocol multistream, asymmetric subnet pairing, rapid stop/restart cycling, Start double-click race, deactivate-mid-run, edit-config-while-active, clone-while-active, unrelated-action-during-live-run (boundary test) | stateful |
+| T10 · Activation lifecycle | Live badges, dashboard active count, two simultaneous testbeds, default addressing, stop-mid-run, pass and fail verdicts, 7 protocols (UDP/TCP/ICMP/multi-stream/DNS/NTP/ARP/VXLAN), port-conflict-while-active, cross-layer 3-protocol multistream, asymmetric subnet pairing, rapid stop/restart cycling, Start double-click race, deactivate-mid-run, edit-config-while-active, clone-while-active, unrelated-action-during-live-run (boundary test) | stateful |
 | T11 · Live statistics | Metric tabs, scope/signal filters, unit toggle, zoom | stateful |
 | T12 · Reports & exports | Run history, all 5 export formats, delete run, Reports badge | stateful |
 | T13 · Connectivity diagnostics | DHCP Pre-Acq not-supported state (rest deferred, product WIP) | free |
@@ -3345,3 +3433,68 @@ Action sequence:
 ```
 Screenshot: `webapp-artifacts/82c92982-ab6a-44cb-9f34-acfd9d7a4bea/1/test-failed-1.png`
 Trace: `webapp-artifacts/82c92982-ab6a-44cb-9f34-acfd9d7a4bea/1/trace.zip`
+
+### 2026-12-26 20:43 UTC — tests/t10_t12_lifecycle/test_t10_stop_mid_run.py::test_t10_stop_mid_run_ends_run_and_records_result
+
+**Status:** pending review
+
+Failure message: AssertionError: Run #1 was not saved within 30s. Header: 'T10-StopMidRun\nLive · Idle'; status text: ['Live · Idle']; toasts: []
+
+Trace summary:
+```
+Page error (JS exception): Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.
+Action sequence:
+  BrowserContext.newPage({})
+  Frame.goto({'url': '/', 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'expression': 'to.be.visible', 'timeout': 10000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Testbeds\\s*\\d+/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.queryCount({'selector': '.modal-overlay, [role=dialog]'})
+  Frame.queryCount({'selector': '.toast button'})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/] >> internal:or="internal:role=button[name=\\"\\u2190 Dashboard\\"i] >> visible=true >> nth=0" >> nth=0', 'expression': 'to.be.visible', 'timeout': 5000, 'isNot': False})
+  Frame.queryCount({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0'})
+  Frame.isVisible({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'strict': True, 'timeout': 30000})
+  Frame.isVisible({'selector': 'internal:role=button[name="New Testbed"s] >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Testbeds\\s*\\d+/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.queryCount({'selector': '.tb-tile, tbody tr >> internal:has="internal:text=\\"T10-StopMidRun\\"s" >> internal:has="internal:role=button[name=\\"Edit\\"s]"'})
+  Frame.click({'selector': 'internal:role=button[name="New Testbed"s] >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.fill({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:label="Testbed name"i', 'value': '<redacted>', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:label="Testbed name"i', 'expression': 'to.have.value', 'expectedText': [{'string': 'T10-StopMidRun', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 2000, 'isNot': False})
+  Frame.check({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:role=radiogroup[name="Module"i] >> internal:role=radio[name=/^Traffic\\ Engine\\b/]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i >> internal:role=button[name=/Create$/]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=dialog >> internal:has-text="Create Testbed"i', 'expression': 'to.have.count', 'expectedNumber': 0, 'timeout': 10000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=tablist[name="Editor steps"i]', 'expression': 'to.be.visible', 'timeout': 15000, 'isNot': False})
+  Frame.queryCount({'selector': '.modal-overlay, [role=dialog]'})
+  Frame.queryCount({'selector': '.toast button'})
+  Frame.click({'selector': '.toast button >> nth=0', 'timeout': 1000, 'strict': True})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/] >> internal:or="internal:role=button[name=\\"\\u2190 Dashboard\\"i] >> visible=true >> nth=0" >> nth=0', 'expression': 'to.be.visible', 'timeout': 5000, 'isNot': False})
+  Frame.queryCount({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0'})
+  Frame.isVisible({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=button[name="← Dashboard"i] >> visible=true >> nth=0', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/] >> internal:or="internal:role=button[name=\\"Discard\\"s]" >> nth=0', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.isVisible({'selector': 'internal:role=button[name="Discard"s]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Ports\\s*\\d+$/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': 'internal:role=heading[name=/^Testbeds\\s*\\d+/]', 'expression': 'to.be.visible', 'timeout': 20000, 'isNot': False})
+  Frame.expect({'selector': '.tb-tile, tbody tr >> internal:has="internal:text=\\"T10-StopMidRun\\"s" >> internal:has="internal:role=button[name=\\"Edit\\"s]"', 'expression': 'to.have.count', 'expectedNumber': 1, 'timeout': 10000, 'isNot': False})
+  Frame.click({'selector': '.tb-tile, tbody tr >> internal:has="internal:text=\\"T10-StopMidRun\\"s" >> internal:has="internal:role=button[name=\\"Edit\\"s]" >> internal:role=button[name="Edit"i]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=tablist[name="Editor steps"i]', 'expression': 'to.be.visible', 'timeout': 15000, 'isNot': False})
+  Frame.getAttribute({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'name': 'aria-expanded', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'expression': 'to.have.attribute.value', 'expressionArg': 'aria-expanded', 'expectedText': [{'string': 'true', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 10000, 'isNot': False})
+  Frame.getAttribute({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'name': 'aria-expanded', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'expression': 'to.have.attribute.value', 'expressionArg': 'aria-expanded', 'expectedText': [{'string': 'true', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 10000, 'isNot': False})
+  Frame.isChecked({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 1 on this unit$/]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 1 on this unit$/] >> xpath=..', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 1 on this unit$/]', 'expression': 'to.be.checked', 'timeout': 10000, 'expectedValue': {'value': {'o': [{'k': 'checked', 'v': {'b': True}}], 'id': 1}, 'handles': []}, 'isNot': False})
+  Frame.getAttribute({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'name': 'aria-expanded', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=button[name=/^1 /] >> nth=0', 'expression': 'to.have.attribute.value', 'expressionArg': 'aria-expanded', 'expectedText': [{'string': 'true', 'matchSubstring': False, 'normalizeWhiteSpace': False}], 'timeout': 10000, 'isNot': False})
+  Frame.isChecked({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 2 on this unit$/]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 2 on this unit$/] >> xpath=..', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=checkbox[name=/^(Add|Remove) Port\\ 2 on this unit$/]', 'expression': 'to.be.checked', 'timeout': 10000, 'expectedValue': {'value': {'o': [{'k': 'checked', 'v': {'b': True}}], 'id': 1}, 'handles': []}, 'isNot': False})
+  Frame.isEditable({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this unit\\b/] >> internal:role=textbox[name=/^Bandwidth for port /]', 'strict': True, 'timeout': 30000})
+  Frame.click({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this unit\\b/] >> internal:role=switch[name=/^Link speed/]', 'strict': True, 'timeout': 30000})
+  Frame.expect({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this unit\\b/] >> internal:role=textbox[name=/^Bandwidth for port /]', 'expression': 'to.be.editable', 'timeout': 10000, 'isNot': False})
+  Frame.selectOption({'selector': 'internal:role=row[name=/^(Add|Remove) Port\\ 1 on this 
+...(truncated)
+```
+Screenshot: `webapp-artifacts/df44625e-f424-44b4-9f37-79f3e81446fb/1/test-failed-1.png`
+Trace: `webapp-artifacts/df44625e-f424-44b4-9f37-79f3e81446fb/1/trace.zip`

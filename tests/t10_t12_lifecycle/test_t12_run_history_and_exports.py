@@ -1,70 +1,57 @@
-"""T12 — Run history table, export formats, delete a run, Reports badge.
+"""T12 — the run history table, its exports, deleting a run, and the
+dashboard's saved-run count, all on one run.
 
-One real run, reused for every T12 assertion rather than paying for
-several activations. Confirmed by exploration:
-- The run history row: `#1`/`latest` · Started At · Duration · Total
-  Test Time · Avg Tx · Avg Rx · Loss % · Result (`pass`, lowercase DOM
-  text, styled uppercase — same trap as elsewhere) · a `title` on the
-  Result cell reading "loss-based default (no pass criteria set)" —
-  still true, matches the open PASS-threshold question in project
-  memory. Export buttons scope by their `title` attribute: "Download
-  PDF report" / "Download Excel workbook (all sheets)" / "Download CSV"
-  / "Download report JSON" / "Download all formats (PDF, XLSX, CSV,
-  JSON) as a zip".
-- The dashboard tile only shows a "Reports: N" badge once the testbed
-  is fully deactivated (ports released) — while ACTIVE it shows a
-  "Stats" button instead, even with saved runs. So the Reports-badge
-  checks happen after releasing ports, reusing the same testbed.
-- Delete run has `aria-label="Delete run"` — no confirm dialog observed
-  for a single run's icon delete (unlike testbed/profile delete).
+5.0.35: a Test Reports row is Run / Started / Duration / Result / Report. Its
+"PDF" button downloads at once; "More formats" opens the "Export this run"
+dialog (PDF, CSV, XLSX, JSON, ZIP, Report JSON, with a range and a
+resolution). "Delete this run" deletes at once, with no confirm (a finding).
 
-REWRITTEN 2026-10-11 on the shared libraries/ library (NTG 5.0.9): the 4.0
-click sequence described above (manual Reserve, "Available", Apply,
-positional selectors) is gone; the scenario and its assertions are kept.
-Runs are recorded on the summary sheet (traffic_engine fixture).
+Stateful: generates real traffic.
 """
 import json
 
 import pytest
 from playwright.sync_api import Page, expect
 
-from libraries import PortSpec, StreamSpec, TestbedSpec
+from libraries import PortSpec, RunPage, StreamSpec, TestbedSpec, settings
+
+# The NTG port pair this runs on (.env NTG_TRAFFIC_PORTS; .135 has only Ports 1/2).
+A, B = settings.TRAFFIC_PORTS
 
 NAME = "T12-RunHistory"
-SPEC = TestbedSpec(ports={1: PortSpec(rate=1), 2: PortSpec(rate=1)},
+SPEC = TestbedSpec(ports={A: PortSpec(rate=1), B: PortSpec(rate=1)},
                    streams=[StreamSpec("ICMP")], ramp=(5, 10, 5))
-EXPORTS = {"PDF": ".pdf", "XLSX": ".xlsx", "CSV": ".csv", "JSON": ".json", "ZIP": ".zip", "FULL": None}
+SUFFIX = {"PDF": ".pdf", "CSV": ".csv", "XLSX": ".xlsx", "JSON": ".json", "ZIP": ".zip", "Report JSON": ".json"}
 
 
 @pytest.mark.stateful
 def test_t12_run_history_exports_delete_and_reports_badge(dashboard: Page, traffic_engine, tmp_path):
     board, runs = traffic_engine.dashboard, traffic_engine.runs
-    result = traffic_engine.run(NAME, SPEC)
-    result.assert_passed()
+    traffic_engine.run(NAME, SPEC).assert_passed()
 
     # --- Run history row ---
     row = runs.run_row(1)
-    expect(row).to_contain_text("%")
-    expect(row).to_contain_text("bps")
+    assert runs.started(row)
+    expect(runs.duration_cell(row, "0:00:20")).to_be_visible()
 
     # --- Exports: every format downloads a non-empty file ---
-    for fmt, suffix in EXPORTS.items():
-        download = runs.export(row, fmt)
+    downloads = {fmt: runs.export(row, fmt) for fmt in RunPage.EXPORT_FORMATS}
+    downloads["PDF button"] = runs.download_pdf(row)
+    for fmt, download in downloads.items():
         path = tmp_path / download.suggested_filename
         download.save_as(str(path))
         assert path.stat().st_size > 0, f"{fmt} export is empty"
-        if suffix:
-            assert path.suffix == suffix, f"{fmt} export saved as {path.name}"
-        if fmt == "JSON":
-            assert json.loads(path.read_text()), "JSON report has no content"
+        assert path.suffix == SUFFIX.get(fmt, ".pdf"), f"{fmt} export saved as {path.name}"
+        if path.suffix == ".json":
+            assert json.loads(path.read_text()), f"{fmt} export has no content"
 
-    # --- Reports count on the tile ---
+    # --- Saved-run count on the dashboard ---
     board.open()
-    expect(board.reports_button(NAME)).to_have_text("1")
+    board.wait_for_saved_runs(NAME, 1)
 
     # --- Delete the run ---
-    board.reports_button(NAME).click()
+    board.open_stats(NAME)
     runs.delete_run(runs.run_row(1))
     expect(runs.rows()).to_have_count(0)
     board.open()
-    expect(board.reports_button(NAME)).not_to_have_text("1")
+    board.wait_for_saved_runs(NAME, 0)

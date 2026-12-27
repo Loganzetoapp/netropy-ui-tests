@@ -1,0 +1,246 @@
+{
+  "schema_version": 2,
+  "run_id": "20261226T232408Z",
+  "run_code": "RUN-341",
+  "timestamp": "2026-12-26T23:24:08Z",
+  "git_sha": "0faadd2",
+  "git_branch": "fix/tests-on-5035",
+  "markers": "hardware_free",
+  "target": "http://192.168.173.135",
+  "target_version": "5.0.35",
+  "duration": 184.018,
+  "tests": [
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_dashboard_create_and_remove_testbed[chromium]",
+      "outcome": "pass",
+      "duration": 6.869,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_create_testbed_rejects_names_over_15_chars[chromium]",
+      "outcome": "pass",
+      "duration": 1.943,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ports_step_rate[chromium]",
+      "outcome": "pass",
+      "duration": 7.799,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_stream_direction[chromium]",
+      "outcome": "pass",
+      "duration": 8.131,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_add_stream_route[chromium]",
+      "outcome": "pass",
+      "duration": 7.765,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_host_count[chromium]",
+      "outcome": "pass",
+      "duration": 8.091,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_frame_size_per_protocol[chromium]",
+      "outcome": "pass",
+      "duration": 7.98,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_facade_port_config_rejects_port_direction[chromium]",
+      "outcome": "pass",
+      "duration": 2.353,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_full_spec_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 8.461,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_ipv6_hosts_make_ipv6_streams[chromium]",
+      "outcome": "pass",
+      "duration": 8.395,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_bulk_edit_is_stored[chromium]",
+      "outcome": "pass",
+      "duration": 8.516,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_load_profile_toggle_and_ramp[chromium]",
+      "outcome": "pass",
+      "duration": 6.569,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_editor_gateway_next_hop[chromium]",
+      "outcome": "pass",
+      "duration": 8.097,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_speaker1_facade_builds_their_config[chromium]",
+      "outcome": "pass",
+      "duration": 9.653,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_port_holders_reads_ownership[chromium]",
+      "outcome": "pass",
+      "duration": 3.45,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_show_all_steps_switch.py::test_t5_one_step_at_a_time_shows_only_the_picked_step[chromium]",
+      "outcome": "pass",
+      "duration": 7.375,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_show_all_steps_switch.py::test_t5_an_edit_in_one_view_shows_in_the_other[chromium]",
+      "outcome": "pass",
+      "duration": 7.989,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t5_ports/test_t5_start_needs_ports_and_streams.py::test_t5_start_is_disabled_until_ports_and_a_stream_are_added[chromium]",
+      "outcome": "pass",
+      "duration": 6.08,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_gateway_modes.py::test_t6_gateway_ip_is_kept_between_arp_and_static[chromium]",
+      "outcome": "pass",
+      "duration": 6.009,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_gateway_modes.py::test_t6_no_gateway_has_no_gateway_fields[chromium]",
+      "outcome": "pass",
+      "duration": 6.224,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_stream_follows_host_address.py::test_t6_stream_destination_follows_the_hosts_ip[chromium]",
+      "outcome": "pass",
+      "duration": 5.962,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t6_network_config/test_t6_stream_follows_host_address.py::test_t6_frames_carry_the_hosts_mac[chromium]",
+      "outcome": "pass",
+      "duration": 6.115,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_edit_all_streams.py::test_t7_bulk_frame_size_then_one_row_on_its_own[chromium]",
+      "outcome": "pass",
+      "duration": 6.534,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_edit_all_streams.py::test_t7_bulk_direction_picks_the_sending_port[chromium]",
+      "outcome": "pass",
+      "duration": 7.229,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t7_streams/test_t7_stream_ends.py::test_t7_source_and_destination_exclude_each_other[chromium]",
+      "outcome": "pass",
+      "duration": 6.419,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_load_per_port_and_bulk.py::test_t8_each_port_lists_only_the_streams_it_sends[chromium]",
+      "outcome": "pass",
+      "duration": 7.266,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t8_traffic_load/test_t8_load_per_port_and_bulk.py::test_t8_bulk_load_sets_every_streams_share[chromium]",
+      "outcome": "pass",
+      "duration": 6.166,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_a_port_the_unit_lacks_is_reported_not_timed_out",
+      "outcome": "pass",
+      "duration": 0.447,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    },
+    {
+      "nodeid": "tests/t0_library/test_t0_library_contract.py::test_t0_parse_direction",
+      "outcome": "pass",
+      "duration": 0.035,
+      "failure_message": null,
+      "screenshot": null,
+      "trace": null
+    }
+  ]
+}

@@ -69,43 +69,41 @@ Tag tests `@hardware-free` / `@stateful` and split them into separate Playwright
 - License gating: creating an RFC 2544 or SessionStrike testbed is blocked or hidden while unlicensed
 
 ### T5 — Wizard step 1: Ports (Class A) — P0
-- Stepper shows red ✕ on invalid step, clears when fixed (known trigger: bidirectional port with Peer Port = none)
+- Stepper shows red ✕ on invalid step, clears when fixed; Start stays disabled until then (since 5.0.14: no ports, no streams; Next is never disabled)
 - USE toggle enables/disables the row's controls
 - Toggling a configured port off then on: document and assert whether config clears or is remembered
-- Peer port options exclude self; document valid pairings
+- A stream's Source and Destination lists exclude each other's host (5.0.14 replaced the per-port Peer Port with these)
 - Line rate validation: 0, negative, above max (10), non-numeric; unit dropdown behavior
 - Network profile dropdown + "Save as a new profile…" (see T9)
-- Roster/Topology view toggle renders both views
+- "Show all steps" on and off show the same configuration (replaces the Roster/Topology and Cards/Table toggles, removed in 5.0.14)
 
 ### T6 — Wizard step 2: Network Configuration (Class A) — P0
 Highest-value hardware-free area: the UI computes values live.
 - Host count math: /32 → 1 host, /31 → 2 hosts, /25 → 126 clients, /24, etc. Assert both the circle badge and the inline "x.x.x.x → y.y.y.y (N hosts)" text
 - IP Inc interacts with host count correctly
 - Invalid inputs: malformed IP, out-of-range octet, bad MAC format
-- MAC auto-link: chain icon links Port A's Dest MAC to Port B's Source MAC — change source, assert peer's dest follows; toggle the link off, assert it stops following
-- Gateway vs Dest MAC segmented toggle swaps input; assert whether the hidden value is preserved or cleared
-- Cards/Table view toggle: edit in one view, value shows in the other
+- A stream follows its hosts: change a host's IP or MAC, assert the stream's addresses follow (5.0.14 removed the chain icons)
+- Gateway None / Static / ARP shows the right fields; assert whether an edited value survives a switch
 - Encap dropdown options render (None + whatever VLAN options exist)
 
 ### T7 — Wizard step 3: Streams (Class A) — P0
 - Add Stream → new row, name auto-generated
 - Delete streams down to zero → step 3 flags invalid ("at least one is required to activate"), Activate disabled
 - Duplicate stream → distinct copy, name increments
-- Frame size: "Apply to all" overwrites per-row values; per-row edit sticks until next apply-to-all
+- Frame size: the bulk edit ("Edit N streams") overwrites per-row values; a per-row edit sticks until the next bulk edit
 - Frame size bounds: below 64, jumbo max (confirm limit), non-numeric
-- Distribute across ports: All Ports / Alternate / Sequence — document behavior, assert Interface Port ID assignment per mode
+- Bulk direction: Left sends / Right sends / Both ways applies to every selected stream (5.0.14 removed Distribute across ports)
 - Layer chips (Ethernet/IPv4/UDP/Payload) open their editors — map this sub-surface when first automating (not yet screenshotted)
-- Enable/disable state per stream persists
 
 ### T8 — Wizard step 4: Traffic and Load Profile (Class A) — P0
 - Stream mix must total 100%: assert USED/REMAINING readout; document behavior when over/under (block vs warn vs rebalance)
-- Edit-all vs inline pencil edits
+- Bulk load edit vs one stream's share
 - Unit toggle %/Gbps/Mbps/bps converts values rather than clearing them
-- Per-port selector switches the donut to that port's mix
+- Each port lists only the streams it sends
 - Ramp math: change ramp-up/hold/ramp-down, assert the "a + b + c = total" line and the Total Duration badge update; change units (sec dropdown)
 - Ramp enabled off → assert replacement state (constant load)
 - Iterations: 0, negative, large; total duration scales with iterations
-- TX burst: empty = datapath default (placeholder behavior), 1, 32; bandwidth cap accepts blank = line rate
+- TX burst: empty = datapath default (placeholder behavior), 1, 32 (the bandwidth cap is per port, in T5)
 
 ### T9 — Network Profiles (Class A) — P1
 - Empty state renders with "create one" prompt
@@ -152,7 +150,7 @@ Added 2026-10-01 from Joe's 2026-09-30 email: on the 5.0 build, TCP and HTTP str
 - Unit health checked before and after each run, from the UI only: top bar "online" (not offline / controller offline / RECOVERY), no "disconnected" testbed, run actually saved
 - An unhealthy unit raises `SystemBadStateError` → shown as **system failure** in junit (`failure_kind=system`), run history and the dashboard, separate from an ordinary FAIL
 - After the first system failure the remaining cases skip with that reason; the canary still runs to show whether the unit recovered
-- TCP/HTTP are expected to fail until the bug is fixed and are deliberately not xfail-ed. Recovery after a bad state may need a manual reboot — never run without the user asking, and expect the unit to be unusable afterwards
+- Fixed by 5.0.35: a frame too small for its headers is refused with a reason (TCP and HTTPS under 74 B, HTTP under 142 B), so the cases expect that refusal, or a clean run where the frame fits. Still never run without the user asking
 
 ---
 

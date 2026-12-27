@@ -19,8 +19,9 @@ ports free, links up, the bench engine idle, else skip), then
 WanEmulatorPage.applied(), which always puts the engine back to Emulation off +
 Bypass and deletes the path.
 
-HTTP at 64 B is skipped: the editor's minimum for HTTP is 74 B (its frames
-carry a GET; HTTPS frames are plain TCP to port 443, so 64 B is allowed).
+TCP and HTTPS at 64 B and HTTP at 64 and 128 B are skipped: 5.0.35 refuses to start
+them (T14 checks that). TCP and HTTPS need 74 B: 54 B of headers, the NTG's 16 B latency
+signature and the 4 B FCS. HTTP frames also carry a 68 B GET: 142 B.
 """
 import os
 import re
@@ -57,7 +58,7 @@ PORT_LINE_RATES = {PORT_A: LINE_RATE_VALUE, PORT_B: LINE_RATE_VALUE}
 PROTOCOLS = ("UDP", "TCP", "HTTP", "HTTPS", "ICMP")
 FRAME_SIZES = (64, 128, 256, 512, 1024, 1280, 1500)
 HOST_COUNTS = (1, 32)
-MIN_FRAME_SIZE = {"HTTP": 74}  # the editor's rule (5.0.16)
+MIN_FRAME_SIZE = {"TCP": 74, "HTTPS": 74, "HTTP": 142}  # below it, 5.0.35 refuses the testbed
 
 
 def stream(protocol, size):
@@ -74,7 +75,7 @@ COMBOS = {
                            zip(PROTOCOLS, (64, 256, 512, 1024, 1500)))),
     # every protocol at 1500 B
     "all-1500": ("All1500", tuple(stream(p, 1500) for p in PROTOCOLS)),
-    # every protocol at every frame size: 34 streams (no HTTP at 64 B)
+    # every protocol at every frame size: 31 streams (see MIN_FRAME_SIZE)
     "all-sizes": ("AllSz", tuple(stream(p, s) for p in PROTOCOLS for s in FRAME_SIZES
                                  if s >= MIN_FRAME_SIZE.get(p, 0))),
 }
@@ -140,8 +141,8 @@ def one_stream_cases():
                 marks = []
                 if size < MIN_FRAME_SIZE.get(protocol, 0):
                     marks = [pytest.mark.skip(
-                        reason=f"{protocol} frames are at least {MIN_FRAME_SIZE[protocol]} B in "
-                               "the editor (tests/t0_library checks the rule)")]
+                        reason=f"{protocol} frames are at least {MIN_FRAME_SIZE[protocol]} B "
+                               "(T14 checks that less is refused)")]
                 yield pytest.param(protocol, size, hosts, marks=marks,
                                    id=f"{protocol}-{size}B-{hosts}host")
 

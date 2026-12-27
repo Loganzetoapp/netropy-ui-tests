@@ -31,8 +31,12 @@ class BasePage:
     def dismiss_toasts(self) -> None:
         """Close any toasts. They sit over the top-right controls ("←
         Dashboard") for ~5 s, and a click there waits for them to fade."""
-        for close in self.page.locator(".toast button").all():
+        close = self.page.locator(".toast button")
+        # Always the first one: a closed toast leaves at once and the rest move up.
+        for _ in range(close.count()):
+            if not close.count():
+                return
             try:
-                close.click(timeout=1_000)
+                close.first.click(timeout=1_000)
             except Exception:
                 pass  # already faded

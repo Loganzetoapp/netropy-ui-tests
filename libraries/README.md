@@ -70,8 +70,10 @@ Other editor facts since 5.0.14: prefixes go from /16 to /32; bandwidth units ar
 bps (Kbps is converted); a testbed or profile name is 16 characters at most in the field (15
 for a testbed that will be activated: longer saves but 502s on activate); `set_duration()` is
 "Fixed time" and `set_ramp()` is "Ramp" (Hold is set last, ramp seconds come out of Hold).
-Tests for controls 5.0.14 removed are skipped with `tests/removed_features.py`'s
-`removed_in_5014(...)` marker, pending a test-plan decision.
+
+**IPv6.** Give every port an IPv6 `ip` (`PortSpec(ip="2001:db8:1::1", cidr=64)`). The stream
+picker's "UDP (IPv6)" alone isn't enough: between IPv4 hosts the unit stores and sends IPv4, so
+a `TestbedSpec` with an IPv6 stream and an IPv4 port raises.
 
 `start_test()` fails unless the saved run's verdict is pass **and** frames were sent and
 received, and it records the run on the **summary sheet**. More examples:
@@ -102,13 +104,19 @@ def test_t10_my_scenario(traffic_engine):
 `traffic_engine.run()` checks that nobody else holds the ports (if someone does, the test is
 skipped, never stolen). It then creates and configures the testbed, starts it (a failed start
 is diagnosed as a unit crash or an ordinary failure), waits for the saved run, and reads the run
-through the API onto the **summary sheet**. `assert_passed()` requires the NTG verdict to be
-pass **and** frames to have been sent and received: the NTG says "pass" even when no criteria
-are set. Teardown deletes every testbed the test created, and only those.
+through the API onto the **summary sheet**. `assert_passed()` requires that the NTG didn't fail
+the run ("pass", or "no rules" when nothing judges it) **and** that frames were sent and
+received. Teardown deletes every testbed the test created, and only those.
+
+For a config the unit may refuse, `traffic_engine.run_or_refusal(name, spec)` returns the run or
+the reason it was refused (`tests/t14_64b_frame_bad_state/`).
 
 When a scenario needs to act mid-run (stop, edit, clone, ...), use the pieces directly:
 `traffic_engine.create(name, spec)`, `.start(name)`, `traffic_engine.dashboard.*`, then
-`traffic_engine.result(name, row)` to record the run. See `tests/t10_t12_lifecycle/`.
+`traffic_engine.result(name, row)` to record the run. After a run that ended while you were on
+the dashboard, call `dashboard.wait_for_saved_runs(name, n)` before `open_stats(name)`: the
+Statistics page doesn't pick up a run saved after it opened (5.0.35). See
+`tests/t10_t12_lifecycle/`.
 
 ## Add a Session Strike test
 
@@ -267,7 +275,7 @@ function in `wan_checks.py` and a one-line method on `WanBench` that calls it.
 | `paths.py` | every `results/` path (imports only `pathlib`, so `scripts/` and `webapp/` can use it) |
 | `port_ownership.py` | `held_by_others`: which wanted ports someone else holds, by the Controller's `test-name` (never `mine`); `reserved_by_hand`: whether a port is held by its own Reserve button. `DashboardPage` calls both |
 | `lab_lock.py` | `LabLock`: one pytest run at a time per checkout (`results/.lab.lock`, taken in `scripts/pytest_hooks.py`); a second run exits 3 naming the holder |
-| `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` / `PortsMissingError` (both skip the test) |
+| `settings.py`, `errors.py` | `.env` targets and which ports the tests use (`WAN_ENGINE`, `WAN_NTG_PORTS`, `NTG_DRAFT_PORTS`, `NTG_TRAFFIC_PORTS`, `NTG_SECOND_TRAFFIC_PORTS`, `NTG_SS_PORTS`); `SystemBadStateError`, `PortsBusyError` / `PortsMissingError` (both skip the test) |
 
 ## Rules
 - Selectors only here. Role-based and scoped to a row, tile or modal. No `nth()` on lists of

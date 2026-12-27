@@ -33,14 +33,15 @@ def _case(name, ports, rate, duration, streams):
     )
 
 
+# The names keep the ports the originals were written for.
 CASES = [
-    _case("TE-UDP1500-12", (1, 2), "1", 5,
+    _case("TE-UDP1500-12", (A, B), "1", 5,
           ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500},)),
     _case("TE-UDP1500-34", (A, B), "1", 10,
           ({"protocol": "UDP", "name": "udp-stream", "frame_size": 1500},)),
     _case("TE-TCP1500-34", (A, B), "1", 10,
           ({"protocol": "TCP", "name": "tcp-stream", "frame_size": 1500},)),
-    _case("TE-TCPUDP-12", (1, 2), "1", 10,
+    _case("TE-TCPUDP-12", (A, B), "1", 10,
           ({"protocol": "TCP", "name": "tcp-stream", "frame_size": 1500},
            {"protocol": "UDP", "name": "udp-stream", "frame_size": 1500})),
     # 10 Gbps on Ports 3/4 (requested 2026-10-23); ran at ~9.84 Gbps per port that day.
