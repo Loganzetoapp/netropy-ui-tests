@@ -48,5 +48,5 @@ def test_t10_port_conflict_while_active(dashboard: Page, traffic_engine):
     expect(ed.start_button).to_be_disabled()
 
     board.open()
-    expect(board.is_running(TESTBED_B_NAME)).to_have_count(0)
+    expect(board.state_cell(TESTBED_B_NAME, "inactive")).to_be_visible()
     board.keeps_running(TESTBED_A_NAME, 20)

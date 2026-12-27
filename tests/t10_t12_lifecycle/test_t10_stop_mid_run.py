@@ -3,7 +3,7 @@
 What has to hold: the run ends promptly, it is saved, an open Statistics page
 shows it, and its record says it was stopped. 5.0.35 does the first two; the
 others are findings, each with its own test and known-issue marker, so a fixed
-build shows up as an XPASS.
+build shows up as an XPASS (every time, for the last one).
 
 Stateful: generates real traffic, one short run per test.
 """
@@ -62,9 +62,10 @@ def test_t10_statistics_opened_right_after_stop_shows_the_run(dashboard: Page, t
 @pytest.mark.stateful
 @STOPPED_RUN_NOT_LABELLED
 def test_t10_a_stopped_run_says_it_was_stopped(dashboard: Page, traffic_engine):
-    """Correct behaviour: the saved run's row says it was stopped by hand, as
-    5.0.7's "MANUAL STOP" chip did. 5.0.35's reads like a run that finished:
-    the configured duration (0:01:06), whatever was really sent."""
+    """Correct behaviour: the saved run's row reads "0:00:10 Manual stop". On
+    5.0.35 it does for some stopped runs (2 of 8 in a row); the others read
+    like a run that finished: the configured duration (0:01:06), whatever was
+    really sent. So this one passes now and then."""
     board = traffic_engine.dashboard
     _run_and_stop(traffic_engine)
     board.wait_for_saved_runs(TESTBED_NAME, 1, timeout=30_000)

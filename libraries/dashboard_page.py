@@ -325,8 +325,22 @@ class DashboardPage(BasePage):
         return self.testbed_entry(name).get_by_role("button", name=label, exact=True)
 
     def is_running(self, name: str):
-        """A locator that is visible exactly while `name` has traffic running."""
+        """A locator that is visible exactly while `name` has traffic running.
+        Not in the first ~0.1 s after the dashboard opens, when a running
+        testbed's row still reads "active" (5.0.35): don't conclude from its
+        absence there; use finds_running() or wait_for_saved_runs()."""
         return self.tile_button(name, "Stop")
+
+    def finds_running(self, name: str, settle_ms: int = 2_000) -> bool:
+        """Is `name` running now? An "active" row gets `settle_ms` to change
+        to "Running" first."""
+        stop = self.is_running(name)
+        if self.state_cell(name, "active").count():
+            try:
+                stop.wait_for(state="visible", timeout=settle_ms)
+            except PlaywrightTimeoutError:
+                return False
+        return stop.count() > 0
 
     def keeps_running(self, name: str, seconds: int, appear_ms: int = 10_000) -> None:
         """Assert `name` stays live (Stop visible) for `seconds` more,
@@ -415,10 +429,8 @@ class DashboardPage(BasePage):
         tile = self.testbed_entry(name)
         if tile.count() == 0:
             return
-        stop = tile.get_by_role("button", name="Stop", exact=True)
-        if stop.count():
-            stop.click()
-            expect(stop).to_have_count(0, timeout=30_000)
+        if self.finds_running(name):
+            self.stop_from_tile(name)
         self.tile_icon(name, "Delete").click()
         # Active testbeds get "Deactivate / Delete" first; deactivate so the
         # ports are released cleanly, then delete the inactive draft.

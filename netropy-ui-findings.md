@@ -25,10 +25,11 @@ From going through every test against the current UI. New problems first:
    then open Statistics at once: the page asks the Controller for the saved runs twice in its first
    two seconds and never again. If the run isn't saved yet by then, Test Reports stays empty until
    the page is opened again. — `test_t10_statistics_opened_right_after_stop_shows_the_run` (xfail)
-2. **A run stopped by hand is saved as "completed".** The Controller stores `end-reason:
-   completed`, and the row, `duration-sec` and `stages` all show the configured length, so a report
-   can't tell a run someone cut short from one that ran to its end (only the summary's `duration` is
-   measured: 7 s for a 24 s run stopped early). — `test_t10_a_stopped_run_says_it_was_stopped` (xfail)
+2. **A run stopped by hand is often saved as "completed".** Eight runs in a row were stopped from
+   the dashboard, 3 to 9 s in: two were saved right (`end-reason: stopped`, row "0:00:10 Manual
+   stop"), six as `completed`, with the configured 0:01:06 in the row. So a report can't tell a run
+   someone cut short from one that ran to its end (only the summary's `duration` is measured: 6 s
+   for one of those). No pattern seen: it isn't the time before the stop or how long saving took. — `test_t10_a_stopped_run_says_it_was_stopped` (xfail)
 3. **A "UDP (IPv6)" stream between IPv4 hosts is IPv4.** The Add streams dialog offers the IPv6
    protocols and labels the stream "UDP (IPv6) … IPv6", but between two IPv4 hosts (the default)
    it is created, shown and stored with an IPv4 layer (`"protocol": "ipv4"`, 10.0.1.10 to

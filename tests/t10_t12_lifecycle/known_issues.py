@@ -22,7 +22,7 @@ STOPPED_RUN_NOT_SHOWN = pytest.mark.xfail(
 STOPPED_RUN_NOT_LABELLED = pytest.mark.xfail(
     strict=False,
     reason=(
-        "Finding 'A run stopped by hand is saved as completed' (5.0.35, 2026-12-26): "
+        "Finding 'A run stopped by hand is often saved as completed' (5.0.35, 2026-12-26: 6 of 8): "
         "end-reason \"completed\", and its row shows the configured duration."
     ),
 )

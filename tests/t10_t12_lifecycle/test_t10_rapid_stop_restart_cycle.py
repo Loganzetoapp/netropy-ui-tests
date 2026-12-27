@@ -43,9 +43,8 @@ def test_t10_rapid_stop_restart_cycle(dashboard: Page, traffic_engine):
         if cycle < 3:
             board.keeps_running(TESTBED_NAME, 10)
             board.stop_from_tile(TESTBED_NAME, timeout=20_000)
-        else:
-            expect(board.is_running(TESTBED_NAME)).to_have_count(0, timeout=SPEC.run_seconds * 1000 + 60_000)
-        board.wait_for_saved_runs(TESTBED_NAME, cycle)
+        # The third run is saved when it reaches its own end.
+        board.wait_for_saved_runs(TESTBED_NAME, cycle, timeout=SPEC.run_seconds * 1000 + 60_000)
 
     board.open_stats(TESTBED_NAME)
     runs.wait_for_run_to_finish(run_number=3, timeout=30_000)

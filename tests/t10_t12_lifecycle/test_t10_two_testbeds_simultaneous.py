@@ -42,8 +42,7 @@ def test_t10_two_testbeds_run_simultaneously(dashboard: Page, traffic_engine):
 
     for name, spec, label in ((TESTBED_B_NAME, SPEC_B, "B (TCP)"), (TESTBED_A_NAME, SPEC_A, "A (UDP)")):
         board.open()
-        expect(board.is_running(name)).to_have_count(0, timeout=spec.run_seconds * 1000 + 120_000)
-        board.wait_for_saved_runs(name, 1)
+        board.wait_for_saved_runs(name, 1, timeout=spec.run_seconds * 1000 + 120_000)
         board.open_stats(name)
         row = traffic_engine.runs.wait_for_run_to_finish(1, timeout=60_000)
         traffic_engine.result(name, row, label=label, expected_seconds=spec.run_seconds).assert_passed()
